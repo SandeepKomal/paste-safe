@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The page may only load its own files and may not send data anywhere. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Paste-Safe</title>
+  <meta name="description" content="Hide passwords, keys, tokens and IPs before pasting logs into any AI, then put the real values back into the answer. Free, open source, and runs entirely in your browser.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Paste-Safe">
+  <meta property="og:description" content="Hide secrets in logs before pasting them into any AI. Put the real values back into the answer.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sandeepkomal.github.io/paste-safe/">
+  <meta property="og:image" content="https://sandeepkomal.github.io/paste-safe/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Paste-Safe: a split-flap board turning secrets into labels like [SECRET_1] and [IP_1]">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="src/ui/skin-boot.js"></script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#input">Skip to the tool</a>
+
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="masthead__bar">
+        <a class="wordmark" href="./" aria-label="Paste-Safe, home">
+          <span class="wordmark__mark" aria-hidden="true"></span><span>paste</span><span class="wordmark__safe">safe</span>
+        </a>
+        <nav class="nav" aria-label="Page">
+          <a href="#how">How it works</a>
+          <a href="#limits">Limits</a>
+          <a href="https://github.com/SandeepKomal/paste-safe">GitHub</a>
+        </nav>
+        <div class="skinswitch" id="skinswitch" role="group" aria-label="Theme">
+          <button type="button" data-skin-option="board" aria-pressed="true">Board</button>
+          <button type="button" data-skin-option="lens" aria-pressed="false">Lens</button>
+          <button type="button" data-skin-option="sticker" aria-pressed="false">Sticker</button>
+        </div>
+        <p class="netcheck" id="netcheck" title="Counted from your browser's own network records">
+          <span class="netcheck__dot" aria-hidden="true"></span>
+          <span><b id="netcount">0</b> requests to other sites</span>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="intro__head">
+        <p class="eyebrow">For logs, configs and stack traces</p>
+        <h1>Ask any AI about your logs. <span class="intro__muted">Keep every <span class="h1-word" tabindex="0"><span class="fl">s</span><span class="fl">e</span><span class="fl">c</span><span class="fl">r</span><span class="fl">e</span><span class="fl">t</span></span> to yourself.</span></h1>
+      </div>
+      <div class="intro__side">
+        <div class="gate" id="gate" aria-hidden="true"></div>
+        <div class="hero-animation" role="img" aria-label="Animated illustration of Paste-Safe scanning sample credentials locally, then replacing them with safe labels.">
+          <svg class="hero-animation__art" viewBox="0 0 620 420" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="hero-safe-halo" cx="50%" cy="48%" r="55%">
+                <stop offset="0" stop-color="#dfe8e1" stop-opacity=".66"/>
+                <stop offset=".68" stop-color="#eef2ef" stop-opacity=".24"/>
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hero-safe-core" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset="1" stop-color="#f0f3f1"/>
+              </linearGradient>
+              <filter id="hero-safe-shadow" x="-25%" y="-25%" width="150%" height="170%">
+                <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#232d27" flood-opacity=".10"/>
+              </filter>
+            </defs>
+
+            <ellipse cx="310" cy="210" rx="252" ry="174" fill="url(#hero-safe-halo)"/>
+            <ellipse class="hero-animation__orbit hero-animation__orbit--outer" cx="310" cy="210" rx="235" ry="126" transform="rotate(-19 310 210)" fill="none" stroke="#dfe5e1" stroke-width="1.25" stroke-dasharray="3 8"/>
+            <ellipse class="hero-animation__orbit hero-animation__orbit--inner" cx="310" cy="210" rx="190" ry="94" transform="rotate(27 310 210)" fill="none" stroke="#e4e8e5" stroke-width="1.15" stroke-dasharray="2 9"/>
+
+            <path class="hero-animation__flow" d="M205 117 C229 122 230 147 244 160"/>
+            <path class="hero-animation__flow hero-animation__flow--two" d="M409 122 C389 127 390 145 378 159"/>
+            <path class="hero-animation__flow hero-animation__flow--three" d="M199 313 C222 303 229 281 244 266"/>
+            <path class="hero-animation__flow hero-animation__flow--four" d="M414 315 C393 303 389 282 377 266"/>
+            <circle class="hero-animation__signal" cx="226" cy="140" r="3.5"/>
+            <circle class="hero-animation__signal hero-animation__signal--two" cx="393" cy="139" r="3.5"/>
+            <circle class="hero-animation__signal hero-animation__signal--three" cx="224" cy="292" r="3.5"/>
+            <circle class="hero-animation__signal hero-animation__signal--four" cx="393" cy="291" r="3.5"/>
+
+            <g class="hero-animation__core">
+              <rect x="245" y="133" width="140" height="153" rx="27" fill="#e1e7e2" opacity=".78" transform="translate(0 5)"/>
+              <rect x="238" y="126" width="144" height="153" rx="27" fill="url(#hero-safe-core)" stroke="#dce4de" stroke-width="1.3" filter="url(#hero-safe-shadow)"/>
+              <path class="hero-animation__shield" d="M310 148 L342 160 V185 C342 207 328 224 310 235 C292 224 278 207 278 185 V160 Z" fill="#edf3ee" stroke="#75917f" stroke-width="2"/>
+              <path d="M296 187 L306 197 L325 176" fill="none" stroke="#537660" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <text class="hero-animation__core-brand" x="310" y="250" text-anchor="middle">PASTE-SAFE</text>
+              <rect x="265" y="259" width="90" height="19" rx="9.5" fill="#edf3ee" stroke="#d8e4da"/>
+              <text class="hero-animation__core-tag" x="310" y="272" text-anchor="middle">LOCAL ONLY</text>
+            </g>
+
+            <g class="hero-animation__token hero-animation__token--one" transform="translate(42 73)">
+              <rect class="hero-animation__token-bg" width="166" height="70" rx="13" fill="#ffffff" stroke="#dfe4e0" filter="url(#hero-safe-shadow)"/>
+              <circle cx="15" cy="17" r="3.2" fill="#8fa596"/>
+              <text class="hero-animation__token-label" x="25" y="20">API KEY</text>
+              <text class="hero-animation__value hero-animation__value--raw" x="14" y="47">sk_demo_••••</text>
+              <text class="hero-animation__value hero-animation__value--safe" x="14" y="47">[SECRET_1]</text>
+            </g>
+
+            <g class="hero-animation__token hero-animation__token--two" transform="translate(412 79)">
+              <rect class="hero-animation__token-bg" width="166" height="70" rx="13" fill="#ffffff" stroke="#dfe4e0" filter="url(#hero-safe-shadow)"/>
+              <circle cx="15" cy="17" r="3.2" fill="#8fa596"/>
+              <text class="hero-animation__token-label" x="25" y="20">REMOTE IP</text>
+              <text class="hero-animation__value hero-animation__value--raw" x="14" y="47">192.0.2.10</text>
+              <text class="hero-animation__value hero-animation__value--safe" x="14" y="47">[IP_1]</text>
+            </g>
+
+            <g class="hero-animation__token hero-animation__token--three" transform="translate(34 278)">
+              <rect class="hero-animation__token-bg" width="166" height="70" rx="13" fill="#ffffff" stroke="#dfe4e0" filter="url(#hero-safe-shadow)"/>
+              <circle cx="15" cy="17" r="3.2" fill="#8fa596"/>
+              <text class="hero-animation__token-label" x="25" y="20">EMAIL</text>
+              <text class="hero-animation__value hero-animation__value--raw" x="14" y="47">ops@example.test</text>
+              <text class="hero-animation__value hero-animation__value--safe" x="14" y="47">[EMAIL_1]</text>
+            </g>
+
+            <g class="hero-animation__token hero-animation__token--four" transform="translate(418 282)">
+              <rect class="hero-animation__token-bg" width="166" height="70" rx="13" fill="#ffffff" stroke="#dfe4e0" filter="url(#hero-safe-shadow)"/>
+              <circle cx="15" cy="17" r="3.2" fill="#8fa596"/>
+              <text class="hero-animation__token-label" x="25" y="20">PASSWORD</text>
+              <text class="hero-animation__value hero-animation__value--raw" x="14" y="47">••••••••••</text>
+              <text class="hero-animation__value hero-animation__value--safe" x="14" y="47">[PASS_1]</text>
+            </g>
+          </svg>
+          <div class="hero-animation__caption" aria-hidden="true">
+            <span><i></i> Detect locally</span>
+            <span class="hero-animation__arrow">→</span>
+            <span><i></i> Mask sensitive values</span>
+            <span class="hero-animation__arrow">→</span>
+            <span><i></i> Restore on device</span>
+          </div>
+        </div>
+        <p class="lede">Passwords, keys, tokens, IPs and emails become labels before you share. When the AI answers, your real values go back in. Everything happens in this tab.</p>
+        <div class="badges"><span class="badge">Runs in your browser</span><span class="badge">30+ detectors</span><span class="badge">Free and open source</span></div>
+      </div>
+    </section>
+
+    <section class="bench bench--main panel" aria-labelledby="benchTitle">
+      <h2 class="visually-hidden" id="benchTitle">Hide secrets</h2>
+      <div class="bench__bar">
+        <p class="stats" aria-live="polite">
+          <span><b id="statHidden">0</b> hidden</span>
+          <span class="stats__sep" aria-hidden="true"></span>
+          <span id="statSize">0 B</span>
+          <span id="statPlain" hidden>· highlights off for very large text</span>
+        </p>
+        <div class="bench__actions">
+          <button class="btn btn--flip" id="flip" type="button" aria-pressed="false">Show safe side</button>
+          <button class="btn btn--ghost" id="openFile" type="button">Open file</button>
+          <input class="visually-hidden" id="fileInput" type="file" tabindex="-1" aria-hidden="true" accept=".log,.txt,.env,.yaml,.yml,.json,.conf,.cfg,.ini,.toml,.xml,.properties,.out,.err,text/*">
+          <button class="btn btn--ghost" id="loadExample" type="button">Load example</button>
+          <button class="btn btn--ghost" id="clear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="bench__grid" id="workbench">
+        <div class="pane" id="paneText">
+          <div class="pane__head">
+            <span class="step">1</span>
+            <div>
+              <h3><label for="input">Your text</label></h3>
+              <p class="hint">Secrets are underlined as you type. You can also drop a file here. The example is made up.</p>
+            </div>
+          </div>
+          <div class="editor" id="dropZone">
+            <div class="editor__backdrop" id="backdrop" aria-hidden="true"><div class="editor__mirror" id="mirror"></div></div>
+            <textarea class="editor__input" id="input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste a log, config file, error or code"></textarea>
+          </div>
+        </div>
+
+        <div class="pane pane--safe" id="paneSafe">
+          <div class="pane__head">
+            <span class="step">2</span>
+            <div>
+              <h3 id="safeTitle">Safe to share</h3>
+              <p class="hint">Copy this into ChatGPT, Claude or any AI.</p>
+            </div>
+            <button class="btn btn--primary" id="copySafe" type="button"><span class="btn__label">Copy</span><span class="btn__done" aria-hidden="true">Copied</span></button>
+          </div>
+          <pre class="sheet" id="safe" tabindex="0" aria-labelledby="safeTitle" data-empty="Your safe text appears here."></pre>
+          <label class="check"><input type="checkbox" id="withNote" checked> Copy with a note asking the AI to keep the labels as they are</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="ledger panel" aria-labelledby="ledgerTitle">
+      <div class="ledger__head">
+        <div>
+          <h2 id="ledgerTitle">Findings</h2>
+          <p class="hint">Switch off anything that's fine to share. Hover a row to see where it appears, or hover a label to peek at its value.</p>
+        </div>
+        <div class="categories" id="categories"></div>
+      </div>
+      <div class="table-wrap" id="ledgerWrap">
+        <table id="ledger">
+          <thead>
+            <tr><th scope="col">Hide</th><th scope="col">Label</th><th scope="col">Kind</th><th scope="col" class="num">Seen</th><th scope="col">Value</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty" id="ledgerEmpty" hidden></p>
+      <details class="words">
+        <summary>Always hide your own words</summary>
+        <div class="words__body">
+          <label class="hint" for="words">One per line, such as your company, client or server names. They become labels like <code>[PRIVATE_1]</code>. Saved in this browser only.</label>
+          <textarea class="words__input" id="words" rows="4" spellcheck="false" autocomplete="off" placeholder="Acme Payments&#10;prod-eu-cluster"></textarea>
+        </div>
+      </details>
+    </section>
+
+    <section class="bench bench--restore panel" aria-labelledby="restoreTitle">
+      <h2 class="visually-hidden" id="restoreTitle">Restore the answer</h2>
+      <div class="bench__grid">
+        <div class="pane">
+          <div class="pane__head">
+            <span class="step">3</span>
+            <div>
+              <h3><label for="answer">The AI's answer</label></h3>
+              <p class="hint">Paste the reply. Labels are only remembered while this tab is open.</p>
+            </div>
+          </div>
+          <div class="editor editor--plain">
+            <textarea class="editor__input" id="answer" spellcheck="false" placeholder="Paste the AI's answer here"></textarea>
+          </div>
+        </div>
+        <div class="pane pane--safe">
+          <div class="pane__head">
+            <span class="step step--done" aria-hidden="true">✓</span>
+            <div>
+              <h3 id="restoredTitle">With your real values</h3>
+              <p class="hint" id="restoreNote">Real values come back highlighted.</p>
+            </div>
+            <button class="btn btn--primary" id="copyRestored" type="button"><span class="btn__label">Copy</span><span class="btn__done" aria-hidden="true">Copied</span></button>
+          </div>
+          <pre class="sheet" id="restored" tabindex="0" aria-labelledby="restoredTitle" data-empty="The answer with your real values appears here."></pre>
+        </div>
+      </div>
+    </section>
+
+    <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+
+    <section class="scroll-story" id="how" aria-labelledby="storyTitle" data-scroll-story>
+      <header class="scroll-story__intro">
+        <p class="eyebrow">A safer round trip</p>
+        <h2 id="storyTitle">From raw log to useful answer. <span>Without handing over the secrets.</span></h2>
+        <p>Scroll through the journey. Paste-Safe keeps the original values in this tab while the AI works with consistent labels.</p>
+      </header>
+
+      <div class="scroll-story__layout">
+        <div class="scroll-story__stage-shell">
+          <div class="scroll-story__stage" data-story-stage data-active-step="detect" aria-hidden="true">
+            <div class="scroll-story__stage-top">
+              <span class="scroll-story__brand"><i></i> PASTE-SAFE / LOCAL MODE</span>
+              <span data-stage-count>01 / 03</span>
+            </div>
+            <div class="scroll-story__progress" aria-hidden="true"><span data-story-progress></span></div>
+
+            <div class="scroll-story__scene" data-story-scene="detect">
+              <div class="scroll-story__scene-heading">
+                <span>STEP 01 · FIND</span>
+                <h3>Spot what should stay private.</h3>
+                <p>Patterns scan the text on your device.</p>
+              </div>
+              <div class="scroll-story__window">
+                <div class="scroll-story__window-top"><span>deploy-error.log</span><i><b></b><b></b><b></b></i></div>
+                <div class="scroll-story__code">
+                  <p><span>01</span><code>Authorization: Bearer <b class="scroll-story__risk">sk_example_••••••</b></code></p>
+                  <p><span>02</span><code>remote_ip = <b class="scroll-story__risk">192.0.2.10</b></code></p>
+                  <p><span>03</span><code>contact = <b class="scroll-story__risk">demo@example.com</b></code></p>
+                </div>
+                <div class="scroll-story__scan"><i></i> 3 sensitive values found in this example</div>
+              </div>
+            </div>
+
+            <div class="scroll-story__scene" data-story-scene="mask">
+              <div class="scroll-story__scene-heading">
+                <span>STEP 02 · MASK</span>
+                <h3>Keep the meaning. Remove the exposure.</h3>
+                <p>Each value gets a stable label.</p>
+              </div>
+              <div class="scroll-story__transform">
+                <div class="scroll-story__transform-row">
+                  <span class="scroll-story__value scroll-story__value--raw">sk_example_••••</span>
+                  <span class="scroll-story__transform-arrow">→</span>
+                  <span class="scroll-story__value scroll-story__value--safe">[SECRET_1]</span>
+                </div>
+                <div class="scroll-story__transform-row">
+                  <span class="scroll-story__value scroll-story__value--raw">192.0.2.10</span>
+                  <span class="scroll-story__transform-arrow">→</span>
+                  <span class="scroll-story__value scroll-story__value--safe">[IP_1]</span>
+                </div>
+                <div class="scroll-story__transform-row">
+                  <span class="scroll-story__value scroll-story__value--raw">demo@example.com</span>
+                  <span class="scroll-story__transform-arrow">→</span>
+                  <span class="scroll-story__value scroll-story__value--safe">[EMAIL_1]</span>
+                </div>
+                <div class="scroll-story__privacy-note"><i></i> The originals never leave this tab.</div>
+              </div>
+            </div>
+
+            <div class="scroll-story__scene" data-story-scene="restore">
+              <div class="scroll-story__scene-heading">
+                <span>STEP 03 · RESTORE</span>
+                <h3>Bring the context back when you need it.</h3>
+                <p>Paste the AI's reply. Resolve known labels locally.</p>
+              </div>
+              <div class="scroll-story__answer-window">
+                <div class="scroll-story__window-top"><span>assistant-reply.txt</span><i><b></b><b></b><b></b></i></div>
+                <p>Rotate <b class="scroll-story__answer-label">[SECRET_1]</b> and inspect traffic from <b class="scroll-story__answer-label">[IP_1]</b>.</p>
+                <div class="scroll-story__answer-result">
+                  <span>RESTORED ON YOUR DEVICE</span>
+                  <code>sk_example_••••</code>
+                  <code>192.0.2.10</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="scroll-story__stage-foot">
+              <span class="scroll-story__live-dot"></span>
+              <span data-stage-caption>Find sensitive values in the text.</span>
+              <span class="scroll-story__stage-lock">LOCAL ONLY</span>
+            </div>
+          </div>
+          <p class="scroll-story__scroll-hint"><span>Scroll to follow the flow</span><span aria-hidden="true">↓</span></p>
+        </div>
+
+        <div class="scroll-story__chapters">
+          <article class="scroll-story__chapter is-active" data-story-step="detect" aria-current="step">
+            <p class="scroll-story__index">01 <span>/ FIND</span></p>
+            <h3>Find the details that shouldn't travel.</h3>
+            <p>Paste-Safe looks for common key and token formats, passwords, IP addresses, emails and other sensitive patterns entirely in your browser. Detection is not perfect, so always review the safe text before sharing.</p>
+            <p class="scroll-story__micro"><span></span> Your text stays in this tab.</p>
+          </article>
+          <article class="scroll-story__chapter" data-story-step="mask">
+            <p class="scroll-story__index">02 <span>/ MASK</span></p>
+            <h3>Give the AI context, not credentials.</h3>
+            <p>Each distinct value gets a consistent placeholder. The AI can reason about the same key or host across multiple lines without seeing the original value.</p>
+            <p class="scroll-story__micro"><span></span> Read the masked output before you copy it.</p>
+          </article>
+          <article class="scroll-story__chapter" data-story-step="restore">
+            <p class="scroll-story__index">03 <span>/ RESTORE</span></p>
+            <h3>Make the answer useful again.</h3>
+            <p>Bring the AI's response back into Paste-Safe. Known labels are resolved to their original values locally, so you can review the result before using it.</p>
+            <p class="scroll-story__micro"><span></span> Labels are kept in memory for this tab.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="limits" id="limits" aria-labelledby="limitsTitle">
+      <h2 id="limitsTitle">What to know</h2>
+      <dl class="facts">
+        <div><dt>It can miss things.</dt><dd>Detection is pattern-based. Read the safe text before you paste it anywhere.</dd></div>
+        <div><dt>Nothing leaves this tab.</dt><dd>There is no server. The page's security policy blocks it from sending data, and the counter at the top shows requests to other sites.</dd></div>
+        <div><dt>Nothing is saved.</dt><dd>Close or reload the tab and your text and labels are gone.</dd></div>
+        <div><dt>Open source.</dt><dd>MIT licensed. Read every line on <a href="https://github.com/SandeepKomal/paste-safe">GitHub</a>.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Paste-Safe · MIT License · Original design and code · Uses your device's own fonts</p>
+  </footer>
+
+  <div class="peek" id="peek" aria-hidden="true" hidden><span class="peek__label">Real value</span><span id="peekValue"></span></div>
+  <noscript><p class="noscript">Paste-Safe needs JavaScript to find and hide secrets.</p></noscript>
+</body>
+</html>

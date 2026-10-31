@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Security: the detection worker ignores messages from any origin but its own page, and messages of the wrong shape (CodeQL alert 6). The test server checks and reads each file through one open handle, so the file can't be swapped in between (CodeQL alert 7)
 - The README explains how masking and restoring work, walks through the tool with new screenshots of the current design, and lists the privacy and security guarantees with how each is enforced
 - Security: the offline cache only stores the site's own files, each under its own path, so links with made-up query strings can't fill it. Offline answers come only from Paste-Safe's own cache, and a missing script or file fails instead of being answered with the page
 - Security: updating Paste-Safe no longer deletes the offline caches of other sites on sandeepkomal.github.io, which share its origin

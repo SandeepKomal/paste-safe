@@ -40,6 +40,8 @@ test("every page loads scripts and styles only from this site", () => {
     }
     assert.match(html, /font-src 'none'/, `${page}: security policy should block fonts`);
     assert.match(html, /connect-src 'none'/, `${page}: security policy should block network requests`);
+    assert.match(html, /frame-src 'none'/, `${page}: security policy should block embedded frames`);
+    assert.match(html, /object-src 'none'/, `${page}: security policy should block plugins`);
   }
 });
 

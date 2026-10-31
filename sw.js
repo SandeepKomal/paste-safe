@@ -50,25 +50,40 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      // Other sites on sandeepkomal.github.io share this origin, so only our own old caches go.
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("paste-safe-") && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
+
+// Only the files above are cached, each under its own path, so query strings can't
+// fill the cache with copies. Offline, a page visit falls back to the tool; any other
+// request that misses fails instead of being answered with HTML.
+const SHELL = new Set(FILES.map(f => new URL(f, self.location.href).pathname));
 
 self.addEventListener("fetch", e => {
   const req = e.request;
   // Videos stream in ranges straight from the network and are not kept offline.
   if (req.method !== "GET" || req.destination === "video" || req.headers.has("range")) return;
-  if (new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  const known = SHELL.has(url.pathname);
+  if (!known && req.mode !== "navigate") return;
   e.respondWith(
     fetch(req)
       .then(res => {
-        if (res.ok) {
+        if (known && res.ok && res.type === "basic") {
           const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
+          caches.open(CACHE).then(c => c.put(url.pathname, copy));
         }
         return res;
       })
-      .catch(async () => (await caches.match(req, { ignoreSearch: true })) ?? (await caches.match("index.html")) ?? Response.error()),
+      .catch(async () => {
+        // Look only in our own cache; a search across all caches would include other sites' caches.
+        const cache = await caches.open(CACHE);
+        return (known ? await cache.match(url.pathname) : undefined) ??
+          (req.mode === "navigate" ? await cache.match("index.html") : undefined) ??
+          Response.error();
+      }),
   );
 });

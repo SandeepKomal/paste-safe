@@ -1,38 +1,107 @@
-# Paste-Safe
+<p align="center">
+  <img src="assets/logo.svg" alt="Paste-Safe" width="320">
+</p>
 
-[![Try it](https://img.shields.io/badge/try_it-online-ffb000)](https://sandeepkomal.github.io/paste-safe/)
-[![CI](https://github.com/SandeepKomal/paste-safe/actions/workflows/ci.yml/badge.svg)](https://github.com/SandeepKomal/paste-safe/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/SandeepKomal/paste-safe/actions/workflows/codeql.yml/badge.svg)](https://github.com/SandeepKomal/paste-safe/actions/workflows/codeql.yml)
-[![Deploy](https://github.com/SandeepKomal/paste-safe/actions/workflows/pages.yml/badge.svg)](https://github.com/SandeepKomal/paste-safe/actions/workflows/pages.yml)
-[![Release](https://img.shields.io/github/v/release/SandeepKomal/paste-safe)](https://github.com/SandeepKomal/paste-safe/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Runs in your browser](https://img.shields.io/badge/runs_in-your_browser-2ea043)](#privacy)
-[![Works offline](https://img.shields.io/badge/works-offline-2ea043)](#install-it-or-use-it-offline)
+<p align="center">
+  Mask secrets in logs before you paste them into an AI, then put the real values back into its answer.<br>
+  Runs entirely in your browser. Nothing leaves the tab.
+</p>
 
-Strip secrets out of logs and configs before pasting them into ChatGPT, Claude or whatever AI you use, then put the real values back into its answer.
+<p align="center">
+  <a href="https://sandeepkomal.github.io/paste-safe/"><img alt="Try it online" src="https://img.shields.io/badge/try_it-online-5039ee?style=flat-square"></a>
+  <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/ci.yml?branch=main&label=CI&style=flat-square"></a>
+  <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/codeql.yml?branch=main&label=CodeQL&style=flat-square"></a>
+  <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/pages.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/pages.yml?branch=main&label=deploy&style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/github/package-json/v/SandeepKomal/paste-safe?style=flat-square&color=3f2bd6"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/SandeepKomal/paste-safe?style=flat-square&color=3f2bd6"></a>
+</p>
 
-**Use it now: https://sandeepkomal.github.io/paste-safe/** (free, no sign-up, nothing to install)
+<p align="center">
+  <a href="#privacy-and-security"><img alt="0 requests to other sites" src="https://img.shields.io/badge/requests_to_other_sites-0-3db8ff?style=flat-square"></a>
+  <a href="#privacy-and-security"><img alt="No backend" src="https://img.shields.io/badge/backend-none-3db8ff?style=flat-square"></a>
+  <a href="package.json"><img alt="Runtime dependencies: 0" src="https://img.shields.io/badge/runtime_dependencies-0-3db8ff?style=flat-square"></a>
+  <a href="#what-gets-hidden"><img alt="53 detectors" src="https://img.shields.io/badge/detectors-53-f968cf?style=flat-square"></a>
+  <a href="docs/ACCURACY.md"><img alt="94.5% hidden in benchmark" src="https://img.shields.io/badge/benchmark-94.5%25_hidden-f968cf?style=flat-square"></a>
+  <a href="#install-it-or-use-it-offline"><img alt="Works offline" src="https://img.shields.io/badge/works-offline-f968cf?style=flat-square"></a>
+</p>
 
-![Paste-Safe on desktop: your text on the left, the safe text with labels on the right](docs/screenshot-desktop.png)
+<p align="center">
+  <b><a href="https://sandeepkomal.github.io/paste-safe/">Open Paste-Safe</a></b> · free, no sign-up, nothing to install
+</p>
 
-<img src="docs/screenshot-mobile.png" alt="Paste-Safe on a phone" width="300">
+![Paste-Safe home page: "Ask any AI about your logs. Keep every secret to yourself."](docs/screenshots/hero.jpg)
 
-## Usage
+## Contents
 
-1. Paste a log, config or stack trace. Anything that looks secret gets underlined.
-2. Copy the safe version. Secrets become labels like `[AWS_KEY_1]`; the same value always gets the same label.
-3. Paste the AI's reply into the bottom box and the labels turn back into your values. If the AI changed a label beyond recognition, Paste-Safe says so ("5 labels put back. 1 still looks like a label.") and highlights it, so you don't use a half-restored answer.
+- [Why](#why)
+- [How it works](#how-it-works)
+- [A walk through](#a-walk-through)
+- [What gets hidden](#what-gets-hidden)
+- [Privacy and security](#privacy-and-security)
+- [Install it or use it offline](#install-it-or-use-it-offline)
+- [Run your own copy](#run-your-own-copy)
+- [FAQ](#faq)
+- [Development](#development)
+- [License](#license)
 
-You can switch individual findings off if they're fine to share. Hovering a label shows the value behind it. **Plain mode** (in the toolbar) hides every real value on the page for when you share your screen; copying the restored answer then asks first.
+## Why
 
-The links under the safe text open an empty ChatGPT, Claude or Gemini chat. They don't carry your text.
+Pasting a failing deploy log into ChatGPT, Claude or Gemini is the fastest way to debug it. It also sends every password, key, token, internal hostname and email in that log to a third party, where it may be stored, reviewed or used for training.
 
-You can also open or drop a file (`.log`, `.env`, `.yaml`, `.json` and other text files up to 50 MB). Large files are checked in a background worker so the page doesn't freeze.
+Paste-Safe sits in between. It swaps each secret for a stable label such as `[AWS_KEY_1]`, so the AI still sees the structure of the problem but none of the values. When the answer comes back, it swaps the labels back, so you get a reply you can act on straight away.
 
-By default, copying adds one line on top asking the AI to keep labels like `[IP_1]` as they are. If the AI still changes them a little (`IP_1`, `[ip-1]`), they're put back anyway.
+## How it works
 
+```mermaid
+flowchart LR
+    A["Your log<br/>password=Tr0ub4dor"] -->|detect and mask| B["Safe text<br/>password=[SECRET_1]"]
+    B -->|you paste| C["Any AI"]
+    C -->|its answer| D["Answer with labels<br/>rotate [SECRET_1]"]
+    D -->|restore| E["Answer with your values<br/>rotate Tr0ub4dor"]
+    M[("Label map<br/>kept in this tab only")] -.-> B
+    M -.-> E
+```
+
+1. **Detect.** 53 rules for known key and token formats, connection strings, auth headers, personal details and network addresses run in your browser, followed by a check for long random-looking strings. Large files are checked in a background worker so the page stays responsive.
+2. **Mask.** Each distinct value gets one label, used everywhere it appears, so the AI can still tell that two log lines mention the same host.
+3. **Restore.** Labels in the reply are matched even when the AI changes them slightly (`IP_1`, `[ip-1]`, `[IP 1]`). Anything that still looks like a label afterwards is flagged, so you never act on a half-restored answer.
+
+The label map lives only in memory. Close or reload the tab and it is gone.
+
+## A walk through
+
+**1. Paste a log, config or stack trace.** Anything that looks secret is underlined as you type, and the safe version appears next to it. Hover or tap a label to peek at the value behind it.
+
+![Your text on the left with secrets underlined, the safe text with labels on the right](docs/screenshots/mask.png)
+
+**2. Review the findings.** Every value is listed with its label, kind and how often it appears. Switch off anything that is fine to share. The text updates instantly.
+
+![The findings table: each label with its category, kind, count and a shortened preview of the value](docs/screenshots/findings.png)
+
+**3. Paste the AI's answer.** The labels turn back into your real values, highlighted so you can see what was restored. Copy the result in one click.
+
+![The AI's answer with labels on the left, the same answer with the real values put back on the right](docs/screenshots/restore.png)
+
+**On a phone** the panes stack, the menu folds behind a button, and a bar with the hidden count and Copy follows you while the tool is on screen.
+
+<p align="center">
+  <img src="docs/screenshots/phone.jpg" alt="Paste-Safe on a phone: the home page, and the tool with the safe text" width="640">
+</p>
+
+### Other things you can do
+
+- **Open or drop a file:** `.log`, `.env`, `.yaml`, `.json` and other text files up to 50 MB.
+- **Add your own words:** client, company or server names that no pattern could know (Findings → Words). The list is saved in your browser only and can be imported or exported as a text file, so a team can share one without sharing any logs. Lines starting with `#` are notes.
+- **Use Plain mode** when you share your screen. It hides every real value on the page, and copying the restored answer asks first.
+- **Keep the note on.** By default, copying adds one line asking the AI to keep labels like `[IP_1]` exactly as written.
+- **Open an empty chat:** the links under the safe text open a new ChatGPT, Claude or Gemini chat. They carry none of your text.
 
 ## What gets hidden
+
+The page's "What this copy catches" section runs the real detector on made-up samples in your browser and shows what it catches and misses:
+
+![What this copy catches: each sample format with its masked output and whether it was caught](docs/screenshots/coverage.png)
+
 
 - Keys and tokens: AWS, Azure (account and shared access keys), Google Cloud, GitHub, GitLab, npm, PyPI, Slack, Stripe, SendGrid, Mailgun, Twilio, Shopify, Hugging Face, Discord, Google, OpenAI/Anthropic, JWTs, private key blocks (including PGP)
 - DevOps and platform: HashiCorp Vault, DigitalOcean, Doppler, Grafana, New Relic, Sentry DSNs, SonarQube, Databricks, Supabase, Postman, Atlassian, Linear, kubeconfig client keys, AWS account IDs in ARNs, secrets passed as `--password` / `--token` flags
@@ -50,30 +119,32 @@ In a benchmark of 618 made-up secrets across 48 formats, 94.5% were hidden, and 
 
 Detection is pattern-based, so it can miss things. **Names of people and companies are not detected** unless they are on your word list. The page's "What this copy catches" section runs the detector on fake samples in your browser and lists what it misses. Check the output before you paste it anywhere.
 
-## Privacy
+## Privacy and security
 
-Everything runs in your browser. There's no backend, no analytics and no account.
+Everything runs in your browser. There is no backend, no analytics and no account.
 
-- The page's security policy (`connect-src 'none'`) stops it from sending data anywhere, and the header shows a live count of requests to other sites. It should stay at 0.
-- Your text and the labels are never saved. Close or reload the tab and they're gone.
-- Only your settings are kept in your browser: your own words list, plain mode, and whether copy adds the note.
-- The header shows the version, and on the live site the commit, of the code running in your tab. Compare it with the [changelog](CHANGELOG.md).
-- The offline cache holds only the site's own files.
-- Read the [privacy notice](https://sandeepkomal.github.io/paste-safe/privacy.html) and [terms](https://sandeepkomal.github.io/paste-safe/terms.html). The privacy page has a button that erases everything the site saved. For India's DPDP Act, see the [compliance checklist](docs/DPDP-COMPLIANCE.md).
+| Guarantee | How it is enforced |
+| --- | --- |
+| Your text can't be sent anywhere | The Content Security Policy sets `connect-src 'none'`, so the browser blocks every network request the page might try. The header shows a live count of requests to other sites; it should stay at 0. |
+| Only this site's code runs | `script-src 'self'` and `style-src 'self'`; no inline scripts, CDNs, fonts or analytics. Pasted text is only ever inserted as text, never as HTML. |
+| Nothing can frame or redirect the page | `frame-src 'none'`, `form-action 'none'`, `base-uri 'none'`, `object-src 'none'`, and the tool refuses to run inside another site's frame. |
+| Your text is never stored | Text and labels live in memory only. Settings (your word list, plain mode, the note) are the only things saved, in this browser. The privacy page has a button that erases them. |
+| You can check which code is running | The header shows the version and, on the live site, the commit. Compare it with the [changelog](CHANGELOG.md) and the source. |
+| The offline cache stays small and private | The service worker caches only the site's own files, reads only from its own cache, and never touches other sites' caches. |
+
+The build is hardened as well: every GitHub Action is pinned to a commit, checkouts don't keep the token, CodeQL runs the extended security queries, and the tests fail on any request to another site.
+
+Read the [privacy notice](https://sandeepkomal.github.io/paste-safe/privacy.html), the [terms](https://sandeepkomal.github.io/paste-safe/terms.html) and, for India's DPDP Act, the [compliance checklist](docs/DPDP-COMPLIANCE.md). To report a vulnerability privately, see [SECURITY.md](SECURITY.md).
 
 ## Install it or use it offline
 
-After your first visit, Paste-Safe works with no internet connection. In Chrome or Edge, use **Install** in the address bar (or the menu); on iPhone, **Share → Add to Home Screen**. It then opens like an app.
+After your first visit, Paste-Safe works with no internet connection. In Chrome or Edge, use **Install** in the address bar or the menu; on iPhone, **Share → Add to Home Screen**. It then opens like an app.
 
-## Browser support
+Supported browsers: current Chrome, Edge, Firefox and Safari 16.4 or newer, on desktop and mobile.
 
-Current Chrome, Edge, Firefox and Safari (16.4 or newer), on desktop and mobile.
+## Run your own copy
 
-## FAQ
-
-**Is it safe to paste real secrets into this page?** The page can't send them anywhere, and you can check: the request counter, the CSP in `index.html`, and the source code are all public. Still, treat it like any tool: use it on a device you trust, and check the safe text before you share it.
-
-**Can I run it on my own server?** Yes, and if you want to be sure which code you run, you should. It's static files with no build step and no runtime dependencies:
+It is static files with no build step and no runtime dependencies:
 
 ```bash
 git clone https://github.com/SandeepKomal/paste-safe
@@ -81,7 +152,13 @@ cd paste-safe
 python3 -m http.server 8080   # or any static web server
 ```
 
-Review the files, then serve that folder. You can also fork it and turn on GitHub Pages (see below). [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) covers which files to copy, security headers, and example nginx, Apache and Docker setups.
+Review the files, then serve that folder. [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) covers which files to copy, the security headers a real server can add, caching, and nginx, Apache and Docker examples. To host a fork on GitHub Pages, turn on **Settings → Pages → Source: GitHub Actions** and push to `main`.
+
+## FAQ
+
+**Is it safe to paste real secrets into this page?** The page can't send them anywhere, and you can check: the request counter, the CSP in `index.html`, and the source code are all public. Still, treat it like any tool: use it on a device you trust, and check the safe text before you share it.
+
+**Can I run it on my own server?** Yes, and if you want to be sure which code you run, you should. See [Run your own copy](#run-your-own-copy).
 
 **Is there a browser extension?** Not yet. An add-on that masks text as you paste it into an AI chat would use the same detection code and still have no server; the website stays the version anyone can audit.
 
@@ -89,26 +166,30 @@ Review the files, then serve that folder. You can also fork it and turn on GitHu
 
 ## Development
 
-Node 22 and Python 3. No build step.
+Requires Node 22 and Python 3. There is no build step.
 
 ```bash
 npm ci
-npm start              # localhost:8080
-npm run check          # eslint + tsc + unit tests
+npm start              # serves the site at localhost:8080
+npm run check          # eslint, tsc (JSDoc types) and unit tests
 npx playwright install chromium firefox webkit
-npm run test:e2e
+npm run test:e2e       # Chromium, Firefox and WebKit, desktop and phone
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a detector. Detection lives in `src/core/` (no DOM, tested in Node). UI code is in `src/ui/`, wired together in `src/main.js`. Types are in `types/index.d.ts`.
+| Path | What it holds |
+| --- | --- |
+| `src/core/` | Detection, masking and restoring. No DOM; tested in Node. |
+| `src/ui/` | Page behaviour, wired together in `src/main.js`. |
+| `types/index.d.ts` | Shared types for the JSDoc checks. |
+| `css/style.css` | One stylesheet; colours and sizes are tokens on `:root`. |
+| `sw.js` | Offline support and install as an app. |
+| `tests/unit/`, `tests/e2e/` | Node unit tests and Playwright browser tests. |
+| `tools/promo/` | Source of the film on the home page. |
 
-The film on the home page is drawn in `tools/promo/scene.html` (open it in a browser to watch it play). `node tools/promo/render.mjs <out-dir>` renders it frame by frame and encodes it with ffmpeg; copy the 4K files into `assets/film/`.
-
-To host a fork, enable **Settings → Pages → Source: GitHub Actions** and push to `main`.
-
-## Security
-
-Found a way to make the page leak data? Please report it privately, see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a detector. The film is drawn in `tools/promo/scene.html` (open it in a browser to watch it); `node tools/promo/render.mjs <out-dir>` renders it frame by frame with ffmpeg, and the 4K files go in `assets/film/`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). No third-party code, fonts or images are shipped; the site uses system fonts. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+MIT, see [LICENSE](LICENSE). No third-party code, fonts or images are shipped; the site uses your device's own fonts. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+Made by [Sandeep Komal](https://github.com/SandeepKomal).

@@ -47,3 +47,21 @@ server code, no build step, no network requests.
 - Let CI finish on all six browser projects before merging.
 - Code comments are plain sentences about what the code does and why. Match the
   surrounding style.
+
+## Branches, commits and pull requests
+
+- Name branches `devopsnimbus/<topic>`, for example `devopsnimbus/slack-webhook-rule`.
+- Author commits as `SandeepKomal <99358567+SandeepKomal@users.noreply.github.com>` and
+  end every commit message with exactly these trailers:
+
+  ```
+  Co-authored-by: SandeepKomal <99358567+SandeepKomal@users.noreply.github.com>
+  Co-authored-by: DevopsNimbus <324168627+DevopsNimbus@users.noreply.github.com>
+  ```
+
+- No AI attribution anywhere: no AI co-author or session lines in commits, no
+  "generated with" footers or tool links in pull request descriptions, comments or
+  merge messages. If a tool adds one, edit it out before finishing.
+- Write commits, pull requests and code comments as a careful senior engineer would:
+  plain, specific and short. No filler, no emoji, no headings for one-line answers,
+  no leftover debug code, commented-out code or unused exports.

@@ -202,7 +202,7 @@ test("the page links are in the header, behind a menu button on narrow screens",
   await expect(links.first()).toBeHidden();
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(links).toHaveText(["How it works", "Coverage", "Verify", "GitHub"]);
+  await expect(links).toHaveText(["How it works", "Coverage", "Verify", "Sandeep Komal"]);
   // Phones have no room for the version pill in the header, so the menu shows it.
   await expect(page.locator("#buildMenu")).toHaveText(/^v\d+\.\d+\.\d+/);
   await expect(page.locator("#buildMenu")).toBeVisible({ visible: (viewport?.width ?? 1280) <= 640 });

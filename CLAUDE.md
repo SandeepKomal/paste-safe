@@ -27,8 +27,11 @@ server code, no build step, no network requests.
 
 ## Design
 
-- White and light grey, in the style of Apple's product pages. Use no red, orange or
-  green tints, including warm beiges. Ink is `#1d1d1f`; greys are neutral or slightly cool.
+- White first, in the style of Apple's product pages, with three accents set as tokens
+  on `:root`: violet `#5039ee` marks hidden values, pink `#f968cf` marks values that came
+  back, and visor blue `#3db8ff` marks only what is live or scanning (keep it small). Text
+  uses the `-ink` shades, never the bright ones. Use no red, orange or green tints,
+  including warm beiges. Ink is `#1d1d1f`; greys are neutral or slightly cool.
 - Every change must work on desktop and phones, with no sideways scrolling.
 - Scroll effects run only under `html.has-motion`; reduced motion gets a static page.
 - Pages about the site (`privacy`, `terms`, `security`, `changelog`, `source`) share a

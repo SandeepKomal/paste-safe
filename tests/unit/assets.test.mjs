@@ -40,6 +40,8 @@ test("every page loads scripts and styles only from this site", () => {
     }
     assert.match(html, /font-src 'none'/, `${page}: security policy should block fonts`);
     assert.match(html, /connect-src 'none'/, `${page}: security policy should block network requests`);
+    assert.match(html, /frame-src 'none'/, `${page}: security policy should block embedded frames`);
+    assert.match(html, /object-src 'none'/, `${page}: security policy should block plugins`);
   }
 });
 
@@ -55,6 +57,10 @@ test("the privacy notice lists every key the site stores", async () => {
 test("scripts never fetch or import from other sites", () => {
   // sw.js may fetch, but only this site's own files (it checks the origin).
   assert.match(read("sw.js"), /origin !== self\.location\.origin\) return;/);
+  // Other sites on the same github.io origin keep their own caches: ours must not touch them,
+  // and offline answers must come only from our own cache.
+  assert.match(read("sw.js"), /k\.startsWith\("paste-safe-"\)/);
+  assert.doesNotMatch(read("sw.js"), /caches\.match\(/);
   for (const f of files.filter(f => f.endsWith(".js") && f !== "sw.js")) {
     const js = read(f);
     assert.doesNotMatch(js, /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|importScripts/, `${f} makes network requests`);

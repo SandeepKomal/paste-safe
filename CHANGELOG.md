@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Security: the offline cache only stores the site's own files, each under its own path, so links with made-up query strings can't fill it. Offline answers come only from Paste-Safe's own cache, and a missing script or file fails instead of being answered with the page
+- Security: updating Paste-Safe no longer deletes the offline caches of other sites on sandeepkomal.github.io, which share its origin
+- Security: every page's policy also blocks embedded frames (`frame-src 'none'`) and names where workers, media and the app manifest may come from
+- Security: the build and deploy workflows pin each GitHub Action to a commit and don't leave the access token on disk; CodeQL runs the extended security queries
+- A richer palette on the white page: violet for hidden values, pink for values that came back, and a touch of visor blue for what is live, like the request light and the editor while you type. Headlines, buttons, switches and card edges pick up the violet to pink blend, and soft colour fields sit behind the hero
+- The logo's shield is now drawn as a vector in the violet to pink blend with a visor-blue check, and "Safe" carries the same blend. The favicon, app icons and link preview use the new shield, and the app background is white instead of beige
+- The header credits Sandeep Komal with a link to the GitHub profile, and GitHub is its own button (an icon on phones); the footer name links to the profile too
 - The tool and the privacy page refuse to run inside another site's frame, so a page on top can't trick you into typing or clicking in them
 - A 24-second film under the hero: Ctrl C, Ctrl V, the secrets turn into labels, the AI answers and the values come back. 4K, silent, with a wide cut for larger screens and a tall cut for phones. As you scroll it pins, the headline steps back and the film grows until it fills the screen. It plays only while on screen, has a pause button, and waits for a press under reduced motion. Its source is `tools/promo/`
 - The gallery moves on by one card every few seconds, holds under the pointer or focus, and stops once you scroll it or press pause

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; worker-src 'self'; media-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Security · Paste-Safe</title>
   <meta name="description" content="How Paste-Safe keeps your text in your tab, and how to report a problem.">
@@ -42,6 +42,7 @@
         <div><dt><code>style-src 'self'</code> · <code>font-src 'none'</code></dt><dd>No third-party styles or fonts, so nothing is fetched that could tell another site you are here.</dd></div>
         <div><dt><code>form-action 'none'</code></dt><dd>No form can submit your text to another address.</dd></div>
         <div><dt><code>base-uri 'none'</code> · <code>object-src 'none'</code></dt><dd>Links cannot be redirected and no plugins can load.</dd></div>
+        <div><dt><code>frame-src 'none'</code></dt><dd>The page cannot embed any other page, its own included.</dd></div>
         <div><dt>No framing</dt><dd>The tool will not run inside another site's frame, where a page on top could trick you into typing or clicking. It shows a link to open it in its own tab instead.</dd></div>
         <div><dt><code>referrer: no-referrer</code></dt><dd>Links you follow from here do not tell the other site where you came from.</dd></div>
       </dl>
@@ -71,7 +72,7 @@
     <div class="footer__inner">
       <div class="footer__brand">
         <img src="assets/logo.svg" alt="Paste-Safe" width="134" height="32" loading="lazy">
-        <p>© 2026 Paste-Safe · Sandeep Komal Pothu · MIT License</p>
+        <p>© 2026 Paste-Safe · <a href="https://github.com/SandeepKomal">Sandeep Komal Pothu</a> · MIT License</p>
       </div>
       <p class="footer__links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="security.html">Security</a> · <a href="changelog.html">Changelog</a> · <a href="source.html">Source</a></p>
     </div>

@@ -23,9 +23,15 @@ const TYPES = {
 };
 
 createServer(async (req, res) => {
-  let path = normalize(join(ROOT, decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname)));
-  // Never serve anything outside the project folder.
-  if (path !== ROOT && !path.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) {
+  let path;
+  try {
+    path = normalize(join(ROOT, decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname)));
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
+  // Never serve anything outside the project folder, or hidden files such as .git.
+  if ((path !== ROOT && !path.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) || path.slice(ROOT.length).split(sep).some(p => p.startsWith("."))) {
     res.writeHead(403).end();
     return;
   }

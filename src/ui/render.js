@@ -68,7 +68,7 @@ export function renderMirror(el, text, spans, shown, categoryOf = new Map()) {
   el.replaceChildren(frag);
 }
 
-export function preview(/** @type {string} */ value) {
+function preview(/** @type {string} */ value) {
   const v = value.replace(/\s+/g, " ");
   if (v.length <= 10) return v[0] + "•".repeat(Math.max(3, v.length - 1));
   return `${v.slice(0, 4)}••••${v.slice(-3)}`;

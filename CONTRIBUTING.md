@@ -28,7 +28,7 @@ Use fake values in tests. GitHub flags key-shaped strings even when they're fake
 - User text goes into the DOM as text only (`h()` in `src/ui/dom.js`). ESLint blocks `innerHTML`.
 - Keep `src/core/` free of DOM code.
 
-Colours, fonts and radii are tokens on `:root` at the top of `css/style.css`. There is one light theme; keep to the white and grey palette.
+Colours, fonts and radii are tokens on `:root` at the top of `css/style.css`. There is one light theme: white surfaces, with violet (hidden values), pink (values that came back) and visor blue (live or scanning) as accents. Use the `-ink` shades for text.
 
 When a detector change catches or misses one of the fake samples in `src/coverage.js`, update that sample's `gap` flag. A unit test checks the card matches the detector.
 

@@ -27,8 +27,11 @@ server code, no build step, no network requests.
 
 ## Design
 
-- White and light grey, in the style of Apple's product pages. Use no red, orange or
-  green tints, including warm beiges. Ink is `#1d1d1f`; greys are neutral or slightly cool.
+- White first, in the style of Apple's product pages, with three accents set as tokens
+  on `:root`: violet `#5039ee` marks hidden values, pink `#f968cf` marks values that came
+  back, and visor blue `#3db8ff` marks only what is live or scanning (keep it small). Text
+  uses the `-ink` shades, never the bright ones. Use no red, orange or green tints,
+  including warm beiges. Ink is `#1d1d1f`; greys are neutral or slightly cool.
 - Every change must work on desktop and phones, with no sideways scrolling.
 - Scroll effects run only under `html.has-motion`; reduced motion gets a static page.
 - Pages about the site (`privacy`, `terms`, `security`, `changelog`, `source`) share a
@@ -44,3 +47,21 @@ server code, no build step, no network requests.
 - Let CI finish on all six browser projects before merging.
 - Code comments are plain sentences about what the code does and why. Match the
   surrounding style.
+
+## Branches, commits and pull requests
+
+- Name branches `devopsnimbus/<topic>`, for example `devopsnimbus/slack-webhook-rule`.
+- Author commits as `SandeepKomal <99358567+SandeepKomal@users.noreply.github.com>` and
+  end every commit message with exactly these trailers:
+
+  ```
+  Co-authored-by: SandeepKomal <99358567+SandeepKomal@users.noreply.github.com>
+  Co-authored-by: DevopsNimbus <324168627+DevopsNimbus@users.noreply.github.com>
+  ```
+
+- No AI attribution anywhere: no AI co-author or session lines in commits, no
+  "generated with" footers or tool links in pull request descriptions, comments or
+  merge messages. If a tool adds one, edit it out before finishing.
+- Write commits, pull requests and code comments as a careful senior engineer would:
+  plain, specific and short. No filler, no emoji, no headings for one-line answers,
+  no leftover debug code, commented-out code or unused exports.

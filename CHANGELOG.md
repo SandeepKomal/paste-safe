@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The README explains how masking and restoring work, walks through the tool with new screenshots of the current design, and lists the privacy and security guarantees with how each is enforced
 - Security: the offline cache only stores the site's own files, each under its own path, so links with made-up query strings can't fill it. Offline answers come only from Paste-Safe's own cache, and a missing script or file fails instead of being answered with the page
 - Security: updating Paste-Safe no longer deletes the offline caches of other sites on sandeepkomal.github.io, which share its origin
 - Security: every page's policy also blocks embedded frames (`frame-src 'none'`) and names where workers, media and the app manifest may come from

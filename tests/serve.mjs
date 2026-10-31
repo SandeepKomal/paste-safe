@@ -2,7 +2,7 @@
 // It stands in for "python3 -m http.server" so the tests need nothing but Node,
 // which lets CI run them in Playwright's own image.
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { open } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 
 const ROOT = normalize(new URL("../", import.meta.url).pathname);
@@ -22,6 +22,23 @@ const TYPES = {
   ".md": "text/markdown; charset=utf-8",
 };
 
+/**
+ * Checks and reads a file through one open handle, so it can't be swapped between
+ * the check and the read. A folder is served as its index.html.
+ * @param {string} path
+ * @returns {Promise<{ path: string, body: Buffer }>}
+ */
+async function read(path, inFolder = false) {
+  const handle = await open(path, "r");
+  try {
+    if (!(await handle.stat()).isDirectory()) return { path, body: await handle.readFile() };
+  } finally {
+    await handle.close();
+  }
+  if (inFolder) throw new Error(`${path} is a folder`);
+  return read(join(path, "index.html"), true);
+}
+
 createServer(async (req, res) => {
   let path;
   try {
@@ -36,9 +53,8 @@ createServer(async (req, res) => {
     return;
   }
   try {
-    if ((await stat(path)).isDirectory()) path = join(path, "index.html");
-    const body = await readFile(path);
-    res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" }).end(body);
+    const file = await read(path);
+    res.writeHead(200, { "content-type": TYPES[extname(file.path)] ?? "application/octet-stream" }).end(file.body);
   } catch {
     res.writeHead(404).end("Not found");
   }

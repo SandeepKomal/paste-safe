@@ -52,10 +52,14 @@ export function wireSwitches() {
       eatClick(track.closest("label") ?? track);
       const v = path.speed() / THROW;
       const on = Math.abs(v) > 3 ? v > 0 : t > 0.5;
+      track.classList.add("is-settling");
       spring({
         from: t, to: on ? 1 : 0, velocity: v, damping: 0.8, response: 0.3,
         onUpdate: x => track.style.setProperty("--t", String(x)),
-        onDone: () => track.style.removeProperty("--t"),
+        onDone: () => {
+          track.style.removeProperty("--t");
+          track.classList.remove("is-settling");
+        },
       });
       if (on !== input.checked) {
         input.checked = on;

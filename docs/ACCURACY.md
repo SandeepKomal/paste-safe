@@ -26,6 +26,8 @@ People's names and company names are not detected automatically.
 
 ## Results by kind of secret
 
+<p align="center"><img src="diagrams/accuracy.svg" alt="Bar chart of the table below: every kind at 100% except password settings, password hashes, command-line flags and Slack webhook URLs." width="880"></p>
+
 | Kind | Hidden |
 | --- | --- |
 | AWS access key ID, AWS secret key | 36 / 36 |

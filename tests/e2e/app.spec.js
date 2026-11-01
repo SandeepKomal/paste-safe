@@ -122,7 +122,10 @@ test("hovering a label peeks at its real value", async ({ page }) => {
 });
 
 test("plain mode hides real values and asks before copying them", async ({ page }) => {
-  await page.locator("#plainMode").check({ force: true });
+  // Click the visible switch, as a person would. A forced check on the hidden 1px input
+  // skips the wait for a settled layout, and on Firefox it could miss.
+  await page.locator("#plainMode + .toggle__track").click();
+  await expect(page.locator("#plainMode")).toBeChecked();
   await expect(page.locator("html")).toHaveClass(/is-plain/);
   await expect(page.locator("#plainModeAnswer")).toBeChecked();
   await page.locator('#safe .redact[data-ph="[IP_1]"]').hover();
@@ -656,7 +659,8 @@ test.describe("privacy and terms", () => {
     await expect(page.locator("#safe .redact").first()).toBeAttached();
     await page.locator("#wordsPanel summary").click();
     await page.locator("#words").fill("Globex");
-    await page.locator("#plainMode").check({ force: true });
+    await page.locator("#plainMode + .toggle__track").click();
+    await expect(page.locator("#plainMode")).toBeChecked();
     await expect.poll(() => page.evaluate(() => localStorage.getItem("paste-safe:words"))).toBe("Globex");
     await page.locator('.footer a[href="privacy.html"]').click();
     await expect(page.locator("h1")).toHaveText("Privacy");

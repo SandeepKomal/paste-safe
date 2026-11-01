@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The statement that lights up word by word stays whole on screen while it is pinned, on short windows and phones too: it is sized by the screen's height as well as its width and sits below the header. The number tiles follow it in their own section
 - The README's "How it works" diagram is a drawn SVG instead of a Mermaid chart: each step lights up in turn, out along the top and back along the bottom, and it follows light and dark mode and stays still under reduced motion. The accuracy report and the README gain a bar chart of results by kind of secret
 - A closed phone sheet no longer shows the top of its panel once the findings fill it in; it tucks away again whenever its contents change size
 - A tap on a switch that wobbles a few pixels still toggles it, and switches no longer capture the pointer before a real drag starts

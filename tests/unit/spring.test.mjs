@@ -14,6 +14,17 @@ test("a spring settles even when every frame carries the same timestamp", async 
   assert.equal(end, 420);
 });
 
+test("a spring lands even when the page stops sending frames", async () => {
+  // WebKit in CI sometimes stopped frames during a gallery drag, which left it settling.
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  const end = await new Promise(resolve => {
+    let last = 0;
+    spring({ from: 0, to: 420, onUpdate: x => (last = x), onDone: () => resolve(last) });
+  });
+  assert.equal(end, 420);
+});
+
 test("speed comes from the last two positions even when they arrive far apart", () => {
   const path = tracker(0, 0);
   path.add(300, 30);

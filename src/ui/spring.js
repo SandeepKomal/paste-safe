@@ -19,6 +19,14 @@ export function spring({ from, to, velocity = 0, damping = 1, response = 0.4, on
   const friction = 4 * Math.PI * damping / response;
   const first = performance.now();
   let x = from - to, v = velocity, last = first, frame = 0;
+  // A spring always lands: if frames stall or stop, a timer puts it at rest.
+  const finish = () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    onUpdate(to);
+    onDone?.();
+  };
+  const timer = setTimeout(finish, 3000);
   const step = () => {
     // Time comes from performance.now(), not the frame's timestamp: some engines hand
     // every frame the same timestamp, which would freeze the spring. Small fixed steps
@@ -30,18 +38,14 @@ export function spring({ from, to, velocity = 0, damping = 1, response = 0.4, on
       x += v * dt;
     }
     last = now;
-    // A spring always lands, even if frames stall: after a few seconds it is put at rest.
-    if ((Math.abs(x) < 0.5 && Math.abs(v) < 5) || now - first > 3000) {
-      onUpdate(to);
-      onDone?.();
-      return;
-    }
+    if (Math.abs(x) < 0.5 && Math.abs(v) < 5) return finish();
     onUpdate(to + x);
     frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
   return () => {
     cancelAnimationFrame(frame);
+    clearTimeout(timer);
     return v;
   };
 }

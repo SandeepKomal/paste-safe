@@ -572,8 +572,15 @@ python3 -m http.server 8080</code></pre>
   </footer>
 
   <div class="actionbar" id="actionbar" inert>
-    <span><b id="actionHidden">0</b> hidden</span>
-    <button class="btn btn--primary" id="actionCopy" type="button"><span class="btn__label">Copy safe text</span><span class="btn__done" aria-hidden="true">Copied</span></button>
+    <div class="actionbar__row">
+      <button class="actionbar__grip" type="button" data-sheet-grip aria-expanded="false" aria-controls="sheetPanel" aria-label="Show what is hidden"><i aria-hidden="true"></i><span><b id="actionHidden">0</b> hidden</span></button>
+      <button class="btn btn--primary" id="actionCopy" type="button"><span class="btn__label">Copy safe text</span><span class="btn__done" aria-hidden="true">Copied</span></button>
+    </div>
+    <div class="actionbar__panel" id="sheetPanel" data-sheet-panel>
+      <p class="actionbar__title">What the AI won't see</p>
+      <div class="categories" id="sheetCats"></div>
+      <p class="actionbar__links"><a href="#ledgerWrap">Review findings</a><a href="#answer">Paste the AI's answer</a></p>
+    </div>
   </div>
   <div class="peek" id="peek" aria-hidden="true" hidden><span class="peek__label">Real value</span><span id="peekValue"></span></div>
   <noscript><p class="noscript">Paste-Safe needs JavaScript to find and hide secrets.</p></noscript>

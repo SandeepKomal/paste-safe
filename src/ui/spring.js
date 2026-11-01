@@ -12,7 +12,7 @@
  * @param {number} [opts.response]  seconds to reach the target, roughly
  * @param {(value: number) => void} opts.onUpdate
  * @param {() => void} [opts.onDone]
- * @returns {() => void} stops the spring where it is
+ * @returns {() => number} stops the spring where it is and returns its velocity, to hand on
  */
 export function spring({ from, to, velocity = 0, damping = 1, response = 0.4, onUpdate, onDone }) {
   const stiffness = (2 * Math.PI / response) ** 2;
@@ -35,7 +35,10 @@ export function spring({ from, to, velocity = 0, damping = 1, response = 0.4, on
     frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
-  return () => cancelAnimationFrame(frame);
+  return () => {
+    cancelAnimationFrame(frame);
+    return v;
+  };
 }
 
 /** Where a flick at this velocity would come to rest, as scrolling decelerates. */

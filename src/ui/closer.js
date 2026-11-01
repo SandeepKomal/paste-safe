@@ -1,5 +1,5 @@
 // @ts-check
-import { project, rubberband, spring } from "./spring.js";
+import { project, rubberband, spring, tracker } from "./spring.js";
 
 // The "Take a closer look" gallery. It moves on by one card every few seconds
 // while it is on screen, holds still under the pointer or keyboard focus, and
@@ -78,7 +78,7 @@ export function wireCloser() {
  * @param {() => void} stop    stops the autoplay
  */
 function wireDrag(track, step, end, stop) {
-  /** @type {{ id: number, x: number, left: number, moved: boolean, history: [number, number][] } | null} */
+  /** @type {{ id: number, x: number, left: number, moved: boolean, path: ReturnType<typeof tracker> } | null} */
   let drag = null;
   let cancel = () => 0;
   const offset = (/** @type {number} */ px) => track.style.setProperty("--pull", `${px}px`);
@@ -100,7 +100,7 @@ function wireDrag(track, step, end, stop) {
   track.addEventListener("pointerdown", e => {
     if (e.pointerType === "touch" || e.button !== 0) return;
     cancel();
-    drag = { id: e.pointerId, x: e.clientX, left: track.scrollLeft - (Number.parseFloat(track.style.getPropertyValue("--pull")) || 0), moved: false, history: [[e.timeStamp, e.clientX]] };
+    drag = { id: e.pointerId, x: e.clientX, left: track.scrollLeft - (Number.parseFloat(track.style.getPropertyValue("--pull")) || 0), moved: false, path: tracker(e.timeStamp, e.clientX) };
   });
   track.addEventListener("pointermove", e => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -116,16 +116,13 @@ function wireDrag(track, step, end, stop) {
     const clamped = Math.max(0, Math.min(end(), want));
     track.scrollLeft = clamped;
     offset(-rubberband(want - clamped, track.clientWidth));
-    drag.history = [...drag.history.filter(([t]) => e.timeStamp - t < 100), [e.timeStamp, e.clientX]];
+    drag.path.add(e.timeStamp, e.clientX);
   });
   const release = (/** @type {PointerEvent} */ e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const { moved, history } = drag;
+    const { moved, path } = drag;
     drag = null;
-    if (!moved) return;
-    const [t0, x0] = history[0];
-    const [t1, x1] = history[history.length - 1];
-    settle(t1 > t0 ? -((x1 - x0) / (t1 - t0)) * 1000 : 0);
+    if (moved) settle(-path.speed());
   };
   track.addEventListener("pointerup", release);
   track.addEventListener("pointercancel", release);

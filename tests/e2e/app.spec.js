@@ -250,32 +250,43 @@ test("the phone action bar appears over the tool and copies the safe text", asyn
   await expect(bar).not.toHaveClass(/is-shown/);
 });
 
-test("the phone action bar opens as a sheet by tap, drag or flick", async ({ page, viewport }) => {
+test("the phone action bar opens as a sheet by tap, drag or keyboard", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 1280) > 640, "The action bar is for phones.");
   const bar = page.locator("#actionbar");
   const grip = page.locator("[data-sheet-grip]");
-  await page.goto("/");
-  await page.locator(".ledger").evaluate(e => e.scrollIntoView({ block: "start" }));
-  await expect(bar).toHaveClass(/is-shown/);
-  await expect(page.locator("#sheetCats")).toContainText("Credential");
-  await grip.click();
-  await expect(bar).toHaveClass(/is-open/);
-  await expect(grip).toHaveAttribute("aria-expanded", "true");
-  const flick = async (/** @type {number} */ dy) => {
+  // Where the sheet sits: 0 when open, the panel's height when closed. It waits for the
+  // spring to settle, so slow machines don't race it.
+  const at = () => bar.evaluate(e => {
+    const y = Number.parseFloat(e.style.getPropertyValue("--sheet"));
+    const closed = e.querySelector("[data-sheet-panel]")?.getBoundingClientRect().height ?? 0;
+    return Math.abs(y) < 1 ? "open" : Math.abs(y - closed) < 1 ? "closed" : "moving";
+  });
+  // Drags further than half the panel, so the outcome doesn't depend on the drag's speed.
+  const drag = async (/** @type {number} */ dy) => {
     const box = await grip.boundingBox();
     if (!box) throw new Error("no grip");
     await page.mouse.move(box.x + 20, box.y + box.height / 2);
     await page.mouse.down();
-    for (let i = 1; i <= 3; i++) await page.mouse.move(box.x + 20, box.y + box.height / 2 + (dy * i) / 3);
+    for (let i = 1; i <= 6; i++) await page.mouse.move(box.x + 20, box.y + box.height / 2 + (dy * i) / 6);
     await page.mouse.up();
   };
-  await flick(40);
-  await expect(bar).not.toHaveClass(/is-open/);
-  await flick(-40);
+  await page.goto("/");
+  await page.locator(".ledger").evaluate(e => e.scrollIntoView({ block: "start" }));
+  await expect(bar).toHaveClass(/is-shown/);
+  await expect(page.locator("#sheetCats")).toContainText("Credential");
+  await expect.poll(at).toBe("closed");
+  await grip.click();
+  await expect(grip).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(at).toBe("open");
+  await drag(100);
+  await expect.poll(at).toBe("closed");
+  await drag(-100);
+  await expect.poll(at).toBe("open");
   await expect(bar).toHaveClass(/is-open/);
   await grip.focus();
   await page.keyboard.press("Enter");
   await expect(grip).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(at).toBe("closed");
 });
 
 test("switches follow a drag, a flick decides them, and a tap still works", async ({ page }) => {

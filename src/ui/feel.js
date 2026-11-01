@@ -71,7 +71,7 @@ export function wireSheet(/** @type {HTMLElement} */ bar) {
   const grip = bar.querySelector("[data-sheet-grip]");
   const panel = bar.querySelector("[data-sheet-panel]");
   if (!(grip instanceof HTMLElement) || !(panel instanceof HTMLElement)) return;
-  let y = 0, stop = () => 0;
+  let y = 0, target = 0, stop = () => 0;
   const closed = () => panel.offsetHeight;
   const set = (/** @type {number} */ v) => {
     y = v;
@@ -80,6 +80,7 @@ export function wireSheet(/** @type {HTMLElement} */ bar) {
   };
   const settle = (/** @type {number} */ to, velocity = 0) => {
     stop();
+    target = to;
     stop = spring({ from: y, to, velocity, damping: 0.8, response: 0.3, onUpdate: set });
     grip.setAttribute("aria-expanded", String(to === 0));
   };
@@ -100,7 +101,8 @@ export function wireSheet(/** @type {HTMLElement} */ bar) {
     };
     const up = () => {
       grip.removeEventListener("pointermove", move);
-      if (!moved) return settle(y > closed() / 2 ? 0 : closed());
+      // A tap reverses where the sheet is heading, even mid-motion.
+      if (!moved) return settle(target ? 0 : closed());
       eatClick(grip);
       const v = path.speed();
       const to = y + project(v) < closed() / 2 ? 0 : closed();
@@ -114,11 +116,11 @@ export function wireSheet(/** @type {HTMLElement} */ bar) {
   grip.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      settle(y > 0 ? 0 : closed());
+      settle(target ? 0 : closed());
     }
   });
   // Starts closed, and closes again whenever the bar hides.
-  set(closed());
+  set((target = closed()));
   new MutationObserver(() => { if (!bar.classList.contains("is-shown")) settle(closed()); }).observe(bar, { attributes: true, attributeFilter: ["class"] });
 }
 

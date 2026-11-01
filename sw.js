@@ -12,6 +12,7 @@ const FILES = [
   "changelog.html",
   "source.html",
   "manifest.webmanifest",
+  "sitemap.xml",
   "css/style.css",
   "assets/logo.svg",
   "assets/favicon.png",

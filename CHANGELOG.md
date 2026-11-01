@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Search engines get a sitemap of the six pages and a canonical address for each, and the tool's page title says what it does
 - Security: the lint tooling uses minimatch 11.0.3, which fixes a denial of service through crafted glob patterns (Dependabot alert 1). It is a development tool only and never ships with the site
 - A spring that stops getting animation frames still comes to rest on time, so the gallery can't be left mid-settle with snapping off
 - The pictures in "Take a closer look" all sit on the same small white card, and their chips match the tool: violet labels, a pink value put back, dashed raw values

@@ -7,7 +7,7 @@ import { join, extname } from "node:path";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 /** Everything the Pages workflow publishes. */
-const SHIPPED = ["index.html", "privacy.html", "terms.html", "security.html", "changelog.html", "source.html", "sw.js", "manifest.webmanifest", "css", "src", "assets"];
+const SHIPPED = ["index.html", "privacy.html", "terms.html", "security.html", "changelog.html", "source.html", "sw.js", "manifest.webmanifest", "sitemap.xml", "css", "src", "assets"];
 
 const walk = p => (statSync(join(ROOT, p)).isDirectory() ? readdirSync(join(ROOT, p)).flatMap(f => walk(join(p, f))) : [p]);
 const files = SHIPPED.flatMap(walk);
@@ -19,7 +19,7 @@ test("no font files are shipped", () => {
 });
 
 test("only expected kinds of files are shipped", () => {
-  const unexpected = files.filter(f => ![".html", ".css", ".js", ".svg", ".png", ".mp4", ".webm", ".webmanifest"].includes(extname(f)));
+  const unexpected = files.filter(f => ![".html", ".css", ".js", ".svg", ".png", ".mp4", ".webm", ".webmanifest", ".xml"].includes(extname(f)));
   assert.deepEqual(unexpected, []);
 });
 
@@ -35,7 +35,8 @@ test("styles declare no web fonts and import nothing", () => {
 test("every page loads scripts and styles only from this site", () => {
   for (const page of files.filter(f => f.endsWith(".html"))) {
     const html = read(page);
-    for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/gi)) {
+    // A canonical link names the page's address for search engines; nothing is loaded from it.
+    for (const [, url] of html.matchAll(/<(?:script|link(?![^>]*rel="canonical"))\b[^>]*\b(?:src|href)="([^"]+)"/gi)) {
       assert.ok(!/^(?:https?:)?\/\//i.test(url), `${page} loads ${url}`);
     }
     assert.match(html, /font-src 'none'/, `${page}: security policy should block fonts`);
@@ -148,4 +149,12 @@ test("the README diagrams are inert and match the accuracy report", () => {
   }
   const [, hidden, total] = read("docs/ACCURACY.md").match(/\*\*Total\*\*\s*\|\s*\*\*(\d+) \/ (\d+)/) ?? [];
   assert.match(read("docs/diagrams/accuracy.svg"), new RegExp(`${hidden} of ${total} made-up secrets hidden`));
+});
+
+test("the sitemap lists every page under the address its canonical link gives", () => {
+  const pages = files.filter(f => f.endsWith(".html"));
+  const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  const canonical = pages.map(f => read(f).match(/<link rel="canonical" href="([^"]+)">/)?.[1]);
+  assert.deepEqual([...listed].sort(), [...canonical].sort());
+  for (const url of listed) assert.match(url, /^https:\/\/sandeepkomal\.github\.io\/paste-safe\//);
 });

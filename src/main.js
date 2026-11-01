@@ -1,7 +1,7 @@
 // @ts-check
 import { detect } from "./core/detect.js";
 import { RULES, wordRules } from "./core/rules.js";
-import { markLeftovers, mask, restore, toText, withNote } from "./core/transform.js";
+import { markLeftovers, markOffsite, mask, restore, toText, withNote } from "./core/transform.js";
 import { SAMPLES } from "./coverage.js";
 import { EXAMPLE, exampleAnswer } from "./example.js";
 import { COMMIT, REPO, VERSION } from "./version.js";
@@ -190,15 +190,17 @@ function paint() {
 
 function paintAnswer() {
   const active = state.detection.findings.filter(f => !state.shown.has(f.value));
-  const segments = markLeftovers(restore(el.answer.value, active), TYPES);
+  const segments = markOffsite(markLeftovers(restore(el.answer.value, active), TYPES), el.input.value);
   state.restoredText = toText(segments);
   renderSegments(el.restored, segments, seenLabels);
   const n = segments.filter(s => s.restored).length;
   const left = segments.filter(s => s.leftover).length;
+  const offsite = segments.filter(s => s.offsite).length;
   el.restoreNote.textContent = el.answer.value
-    ? `${n} label${n === 1 ? "" : "s"} put back.${left ? ` ${left} still look${left === 1 ? "s" : ""} like a label.` : ""}`
+    ? `${n} label${n === 1 ? "" : "s"} put back.${left ? ` ${left} still look${left === 1 ? "s" : ""} like a label.` : ""}` +
+      (offsite ? ` ${offsite} went into a link to a site your text never named. Check it before you open or run it.` : "")
     : "Real values come back highlighted.";
-  el.restoreNote.classList.toggle("is-warn", left > 0);
+  el.restoreNote.classList.toggle("is-warn", left > 0 || offsite > 0);
 }
 
 function syncScroll() {
@@ -471,6 +473,9 @@ wireMotion();
 wireSwitches();
 wireSheet(el.actionbar);
 wireMaterial();
+// The text boxes ship disabled and open only here, after the frame check: a frame
+// that blocks scripts would otherwise show a tool that takes text and masks nothing.
+for (const box of [el.input, el.words, el.answer]) box.disabled = false;
 loadExample();
 
 // Offline support and "install as an app". Only works over https or localhost.

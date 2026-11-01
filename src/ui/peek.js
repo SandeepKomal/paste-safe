@@ -2,7 +2,8 @@
 import { spring } from "./spring.js";
 
 /**
- * The value is looked up on hover so it never sits in the DOM. The bubble is
+ * The value is looked up on hover and cleared when the bubble hides, so it sits in
+ * the DOM only while it is shown. The bubble is
  * anchored to the label, not the pointer: on touch devices hovering scrolls the
  * page, and a pointer-anchored bubble closed immediately. It grows out of the
  * first label it opens on, then glides from label to label on two springs, one
@@ -35,6 +36,7 @@ export function wirePeek({ container, bubble, valueEl, lookup }) {
   const hide = () => {
     anchor = null;
     bubble.hidden = true;
+    valueEl.textContent = "";
   };
 
   container.addEventListener("pointerover", e => {

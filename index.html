@@ -238,7 +238,7 @@ alert sent to <em>[EMAIL_1]</em></pre>
             </div>
             <div class="editor" id="dropZone">
               <div class="editor__backdrop" id="backdrop" aria-hidden="true"><div class="editor__mirror" id="mirror"></div></div>
-              <textarea class="editor__input" id="input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste a log, config file, error or code"></textarea>
+              <textarea class="editor__input" id="input" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste a log, config file, error or code"></textarea>
             </div>
           </div>
 
@@ -286,7 +286,7 @@ alert sent to <em>[EMAIL_1]</em></pre>
           <summary>Words <span>Always hide your own names and terms</span></summary>
           <div class="words__body">
             <p class="hint">Names of people and companies are <strong>not detected</strong> unless they are on this list. One per line; lines starting with # are notes. They become labels like <code>[PRIVATE_1]</code>. Saved in this browser only.</p>
-            <textarea class="words__input" id="words" rows="5" spellcheck="false" autocomplete="off" placeholder="Acme Payments&#10;prod-eu-cluster" aria-label="Words to always hide"></textarea>
+            <textarea class="words__input" id="words" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Acme Payments&#10;prod-eu-cluster" aria-label="Words to always hide"></textarea>
             <div class="words__actions">
               <button class="btn btn--sm" id="importWords" type="button">Import list</button>
               <input class="visually-hidden" id="wordsFile" type="file" tabindex="-1" aria-hidden="true" accept=".txt,text/plain">
@@ -313,7 +313,7 @@ alert sent to <em>[EMAIL_1]</em></pre>
               </div>
             </div>
             <div class="editor editor--plain">
-              <textarea class="editor__input" id="answer" spellcheck="false" placeholder="Paste the AI's answer here"></textarea>
+              <textarea class="editor__input" id="answer" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste the AI's answer here"></textarea>
             </div>
           </div>
           <div class="pane pane--safe">

@@ -43,4 +43,6 @@ export interface Segment {
   restored?: string;
   /** Set when this run still looks like a label after restoring. */
   leftover?: boolean;
+  /** Set when a real value was put back inside a link to a host that isn't in the input. */
+  offsite?: string;
 }

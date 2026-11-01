@@ -1,8 +1,12 @@
 // @ts-check
+import { spring } from "./spring.js";
+
 /**
  * The value is looked up on hover so it never sits in the DOM. The bubble is
  * anchored to the label, not the pointer: on touch devices hovering scrolls the
- * page, and a pointer-anchored bubble closed immediately.
+ * page, and a pointer-anchored bubble closed immediately. It grows out of the
+ * first label it opens on, then glides from label to label on two springs, one
+ * per axis, each starting from where the bubble is.
  * @param {object} opts
  * @param {HTMLElement} opts.container
  * @param {HTMLElement} opts.bubble
@@ -13,11 +17,20 @@ export function wirePeek({ container, bubble, valueEl, lookup }) {
   /** @type {Element | null} */
   let anchor = null;
 
-  const place = () => {
+  const at = { x: 0, y: 0 };
+  /** @type {Record<"x" | "y", () => number>} */
+  const stop = { x: () => 0, y: () => 0 };
+  const move = (/** @type {"x" | "y"} */ axis, /** @type {number} */ to, /** @type {boolean} */ glide) => {
+    const velocity = stop[axis]();
+    const set = (/** @type {number} */ v) => bubble.style.setProperty(`--${axis}`, `${Math.round((at[axis] = v))}px`);
+    if (!glide || matchMedia("(prefers-reduced-motion: reduce)").matches) return set(to);
+    stop[axis] = spring({ from: at[axis], to, velocity, response: 0.3, onUpdate: set });
+  };
+  const place = (glide = false) => {
     if (!anchor?.isConnected) return hide();
     const r = anchor.getBoundingClientRect();
-    bubble.style.setProperty("--x", `${Math.round(r.left + r.width / 2)}px`);
-    bubble.style.setProperty("--y", `${Math.round(r.top)}px`);
+    move("x", r.left + r.width / 2, glide);
+    move("y", r.top, glide);
   };
   const hide = () => {
     anchor = null;
@@ -29,10 +42,11 @@ export function wirePeek({ container, bubble, valueEl, lookup }) {
     if (label === anchor) return;
     const value = label ? lookup(label.getAttribute("data-ph") ?? "") : undefined;
     if (!label || !value) return hide();
+    const glide = !bubble.hidden;
     anchor = label;
     valueEl.textContent = value;
     bubble.hidden = false;
-    place();
+    place(glide);
   });
   container.addEventListener("pointerleave", hide);
   addEventListener("scroll", () => anchor && place(), { passive: true, capture: true });

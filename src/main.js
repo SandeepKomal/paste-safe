@@ -13,6 +13,7 @@ import { wireCloser } from "./ui/closer.js";
 import { wireFilm } from "./ui/film.js";
 import { refuseFrames } from "./ui/frame.js";
 import { wireMenu } from "./ui/menu.js";
+import { buzz, wireMaterial, wireSheet, wireSwitches } from "./ui/feel.js";
 import { wireMotion } from "./ui/motion.js";
 import { wirePrivacyReel } from "./ui/privacy-reel.js";
 import { wireScrollStory } from "./ui/scroll-story.js";
@@ -48,6 +49,7 @@ const el = {
   ledgerWrap: req("#ledgerWrap", HTMLElement),
   ledgerEmpty: req("#ledgerEmpty", HTMLElement),
   categories: req("#categories", HTMLElement),
+  sheetCats: req("#sheetCats", HTMLElement),
   statHidden: req("#statHidden", HTMLElement),
   statSize: req("#statSize", HTMLElement),
   statPlain: req("#statPlain", HTMLElement),
@@ -182,6 +184,7 @@ function paint() {
     chip.textContent = `${n} ${CATEGORY_NAMES[/** @type {keyof typeof CATEGORY_NAMES} */ (cat)]}`;
     return chip;
   }));
+  el.sheetCats.replaceChildren(...[...el.categories.children].map(n => n.cloneNode(true)));
   paintAnswer();
 }
 
@@ -233,6 +236,7 @@ function wireCopy(button, getText, fallback, doneMessage, allow = () => true) {
     if (!allow()) return;
     const result = await copyText(text, fallback);
     button.dataset.state = result === "copied" ? "done" : "";
+    if (result === "copied") buzz();
     el.status.textContent = result === "copied" ? doneMessage() : "Your browser blocked copying. The text is selected: press Ctrl+C, or Cmd+C on a Mac.";
     clearTimeout(reset);
     reset = setTimeout(() => (button.dataset.state = ""), 2000);
@@ -464,6 +468,9 @@ wireCloser();
 wireFilm();
 wireMenu();
 wireMotion();
+wireSwitches();
+wireSheet(el.actionbar);
+wireMaterial();
 loadExample();
 
 // Offline support and "install as an app". Only works over https or localhost.

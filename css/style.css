@@ -1031,3 +1031,39 @@ h2 { font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem); letter-spacing: -.045em; l
   .masthead { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: #1d1d1f; }
   .card, .product, .closer__card, .compare__col, .coverage__card { border: 1px solid #1d1d1f; }
 }
+
+/* Switches: the thumb follows --t (0 off, 1 on) while held or settling; the
+   colour fills in with it, so a half-dragged switch looks half on. */
+.toggle__track, .switch__track { --t: 0; background: #d9d9de; isolation: isolate; touch-action: pan-y; }
+.toggle__input:checked + .toggle__track, .switch__input:checked + .switch__track { --t: 1; background: #d9d9de; }
+.toggle__track::before, .switch__track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--brand-grad); opacity: var(--t); transition: opacity .25s; }
+.toggle__track::after, .switch__track::after, .toggle__input:checked + .toggle__track::after, .switch__input:checked + .switch__track::after { transform: translateX(calc(var(--t) * 14px)); }
+.toggle__track[style*="--t"]::before, .switch__track[style*="--t"]::before, .toggle__track[style*="--t"]::after, .switch__track[style*="--t"]::after, .is-held::before, .is-held::after { transition: none; }
+.is-held::after { scale: 1.12 1; }
+
+/* The value preview grows out of its label like a material arriving. */
+.peek { transform-origin: 50% 100%; }
+.peek:not([hidden]) { animation: materialize .32s var(--spring); }
+@keyframes materialize { from { opacity: 0; scale: .9; filter: blur(6px); } }
+
+/* Over a dark section the header is a dark material, eased in, never cut. */
+.masthead { transition: background-color .4s, border-color .4s, color .4s; }
+.masthead.is-over-dark { background: rgb(22 22 23 / 72%); border-bottom-color: rgb(255 255 255 / 8%); }
+.masthead.is-over-dark .nav a, .masthead.is-over-dark .nav .nav__author { color: #e8e8ed; }
+.masthead.is-over-dark .wordmark img { filter: invert(1) hue-rotate(180deg) brightness(1.15); }
+.masthead.is-over-dark .build, .masthead.is-over-dark .netcheck { background: rgb(255 255 255 / 10%); color: #e8e8ed; box-shadow: none; }
+.masthead.is-over-dark .github { background: #f5f5f7; color: #1d1d1f; }
+.masthead.is-over-dark .menu-toggle { color: #f5f5f7; }
+@media (prefers-reduced-transparency: reduce) { .masthead.is-over-dark { background: #161617; } }
+
+/* Phone action bar: a sheet. Its grip opens it by drag or tap; --sheet is how
+   far the panel sits below the bar (its own height when closed). */
+.actionbar { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; translate: 0 var(--sheet, 0px); transition: opacity .25s, transform .35s var(--ease-out), border-radius .3s; }
+.actionbar.is-open { border-radius: 26px; }
+.actionbar__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 12px; }
+.actionbar__grip { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: inherit; cursor: grab; touch-action: none; }
+.actionbar__grip i { width: 22px; height: 4px; border-radius: 2px; background: var(--rule-strong); transition: rotate .3s var(--spring); }
+.actionbar.is-open .actionbar__grip i { rotate: 180deg; }
+.actionbar__panel { display: grid; gap: 14px; padding: 6px 20px 22px; }
+.actionbar__title { color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
+.actionbar__links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .9375rem; }

@@ -80,7 +80,7 @@ export function wireCloser() {
 function wireDrag(track, step, end, stop) {
   /** @type {{ id: number, x: number, left: number, moved: boolean, history: [number, number][] } | null} */
   let drag = null;
-  let cancel = () => {};
+  let cancel = () => 0;
   const offset = (/** @type {number} */ px) => track.style.setProperty("--pull", `${px}px`);
   const settle = (/** @type {number} */ velocity) => {
     const target = Math.max(0, Math.min(end(), Math.round((track.scrollLeft + project(velocity)) / step()) * step()));

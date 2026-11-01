@@ -82,16 +82,17 @@ The label map lives only in memory. Close or reload the tab and it is gone.
 
 ![The AI's answer with labels on the left, the same answer with the real values put back on the right](docs/screenshots/restore.png)
 
-**On a phone** the panes stack, the menu folds behind a button, and a bar with the hidden count and Copy follows you while the tool is on screen.
+**On a phone** the panes stack and the menu folds behind a button. While the tool is on screen, a bar with the hidden count and Copy stays at the bottom. Pull it up, or tap it, and it opens as a sheet showing what the AI won't see.
 
 <p align="center">
-  <img src="docs/screenshots/phone.jpg" alt="Paste-Safe on a phone: the home page, and the tool with the safe text" width="640">
+  <img src="docs/screenshots/phone.jpg" alt="Paste-Safe on a phone: the home page, and the findings with the sheet pulled up" width="640">
 </p>
 
 ### Other things you can do
 
 - **Open or drop a file:** `.log`, `.env`, `.yaml`, `.json` and other text files up to 50 MB.
 - **Add your own words:** client, company or server names that no pattern could know (Findings → Words). The list is saved in your browser only and can be imported or exported as a text file, so a team can share one without sharing any logs. Lines starting with `#` are notes.
+- **Drag or flick any switch**, or tap it. A finding switched off shows its value in the safe text again.
 - **Use Plain mode** when you share your screen. It hides every real value on the page, and copying the restored answer asks first.
 - **Keep the note on.** By default, copying adds one line asking the AI to keep labels like `[IP_1]` exactly as written.
 - **Open an empty chat:** the links under the safe text open a new ChatGPT, Claude or Gemini chat. They carry none of your text.
@@ -179,7 +180,7 @@ npm run test:e2e       # Chromium, Firefox and WebKit, desktop and phone
 | Path | What it holds |
 | --- | --- |
 | `src/core/` | Detection, masking and restoring. No DOM; tested in Node. |
-| `src/ui/` | Page behaviour, wired together in `src/main.js`. |
+| `src/ui/` | Page behaviour, wired together in `src/main.js`. `spring.js` and `feel.js` hold the motion: switches, the phone sheet and the gallery follow the pointer and settle on springs. |
 | `types/index.d.ts` | Shared types for the JSDoc checks. |
 | `css/style.css` | One stylesheet; colours and sizes are tokens on `:root`. |
 | `sw.js` | Offline support and install as an app. |

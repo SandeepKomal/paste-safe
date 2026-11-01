@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- A closed phone sheet no longer shows the top of its panel once the findings fill it in; it tucks away again whenever its contents change size
+- A tap on a switch that wobbles a few pixels still toggles it, and switches no longer capture the pointer before a real drag starts
+- Drags and flicks read their speed correctly on slow devices, and a spring always comes to rest even if animation frames stall
 - A redesign in the manner of a product page. The header is a translucent bar with a Start masking button, and it turns dark while a dark section passes under it. The film, the statement and "Check the copy you're running" sit in full-width black sections, the figures are tiles, and headlines are larger with tighter letter-spacing
 - Controls you can handle directly. Switches follow your finger, fill in as they move and are decided by a flick; a tap still works. The gallery can be dragged and thrown with a mouse, settles on a card, and stretches at its ends. Every button reacts the moment it is pressed
 - On phones the action bar is a sheet: pull it up or tap it to see what the AI won't see, with links to the findings and the answer box. It follows your finger, a flick opens or closes it, and it stretches past either end

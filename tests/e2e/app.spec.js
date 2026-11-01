@@ -331,6 +331,7 @@ test("the gallery can be dragged and settles on a card", async ({ page, viewport
   for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width - 60 - i * 30, box.y + 120);
   await page.mouse.up();
   await expect(track).not.toHaveClass(/is-dragging/);
+  await expect(track).not.toHaveClass(/is-settling/);
   const { left, step, end } = await track.evaluate(e => ({
     left: e.scrollLeft, end: e.scrollWidth - e.clientWidth,
     step: (e.querySelector(".closer__card")?.getBoundingClientRect().width ?? 0) + 20,

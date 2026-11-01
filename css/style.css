@@ -303,28 +303,33 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .closer__card p { color: var(--muted); font-size: 1.0625rem; line-height: 1.5; }
 .closer__art { display: grid; place-items: center; height: 260px; border-radius: 24px; background: #fff; overflow: hidden; }
 .closer__art code { font-size: .8125rem; }
-.art-plain { display: grid; gap: 10px; width: 64%; padding: 22px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-card); }
+/* Every tile's picture is the same small white card, and its chips use the tool's own
+   styles: violet for a label, pink for a value put back, a dashed outline for a raw value. */
+.art-plain, .art-restore, .art-left, .art-cover, .art-words, .art-offline {
+  display: grid; gap: 10px; width: 66%; padding: 20px 22px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-card);
+}
+.art-restore, .art-words, .art-offline { justify-items: center; }
 .art-plain span { height: 12px; border-radius: 6px; background: #c7c7cc; filter: blur(3px); }
 .art-plain .is-short { width: 60%; }
 .art-switch { justify-self: end; width: 36px; height: 22px; margin-top: 6px; border-radius: 99px; background: var(--brand-grad); position: relative; }
 .art-switch::after { content: ""; position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
-.art-restore, .art-words { display: grid; justify-items: center; gap: 10px; }
 .art-restore b, .art-words b { color: var(--faint); font-weight: 400; }
-.art-label, .art-words code { padding: 5px 10px; border-radius: 8px; background: #fff; box-shadow: var(--shadow-card); font-weight: 600; }
-.art-value { padding: 5px 10px; border-radius: 8px; background: #fff; box-shadow: inset 0 -1.5px 0 var(--ink), var(--shadow-card); }
-.art-left { display: grid; gap: 8px; justify-items: start; padding: 20px 22px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-card); font-size: .875rem; color: var(--muted); }
+.art-label, .art-value, .art-words code, .art-left code { padding: 4px 10px; border-radius: 7px; font: 600 .8125rem/1.4 var(--font-mono); }
+.art-label, .art-words code { background: var(--violet-50); color: var(--violet-ink); box-shadow: inset 0 0 0 1px var(--violet-100); }
+.art-value { background: var(--pink-50); color: var(--pink-ink); box-shadow: inset 0 -1.5px 0 var(--pink); }
+.art-left { justify-items: start; gap: 8px; font-size: .875rem; color: var(--muted); }
 .art-left b { color: var(--ink); }
-.art-left code { padding: 3px 8px; border-radius: 6px; outline: 1.5px dashed var(--ink); outline-offset: -1.5px; font-weight: 600; }
-.art-cover { display: grid; gap: 10px; width: 66%; padding: 20px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-card); font-size: .875rem; }
+.art-left code { color: var(--ink); outline: 1.5px dashed var(--ink); outline-offset: -1.5px; }
+.art-cover { font-size: .875rem; }
 .art-cover p { display: flex; align-items: center; gap: 10px; }
 .art-cover i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--violet); color: #fff; font-size: .625rem; font-style: normal; }
 .art-cover .is-gap { color: var(--muted); }
 .art-cover .is-gap i { background: #fff; color: var(--raw-ink); outline: 1px dashed var(--raw-line); outline-offset: -1px; }
-.art-words p { padding: 4px 10px; border-radius: 6px; background: #fff; color: var(--raw-ink); outline: 1px dashed var(--raw-line); outline-offset: -1px; font: .8125rem/1.4 var(--font-mono); }
-.art-offline { display: grid; justify-items: center; gap: 14px; }
-.art-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: #fff; box-shadow: var(--shadow-card); font: 600 .875rem/1 var(--font-mono); }
+.art-words p { padding: 4px 10px; border-radius: 7px; background: #fff; color: var(--raw-ink); outline: 1px dashed var(--raw-line); outline-offset: -1px; font: .8125rem/1.4 var(--font-mono); }
+.art-offline { gap: 14px; }
+.art-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--bg-soft); font: 600 .875rem/1 var(--font-mono); }
 .art-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--visor); box-shadow: var(--visor-glow); }
-.art-offline code { color: var(--muted); }
+.art-offline code { color: var(--muted); font-size: .8125rem; }
 
 /* The turning ring of use cases in the hero. privacy-reel.js sets the geometry. */
 @property --reel-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }

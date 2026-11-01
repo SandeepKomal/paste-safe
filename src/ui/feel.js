@@ -8,8 +8,16 @@ import { project, rubberband, spring, tracker } from "./spring.js";
 /** A short tap on phones that support it, only for things that happened. */
 export const buzz = () => navigator.vibrate?.(8);
 
-/** Swallows the click that ends a drag, so a dragged switch isn't toggled again. */
-const eatClick = (/** @type {Element} */ el) => el.addEventListener("click", e => e.preventDefault(), { capture: true, once: true });
+/**
+ * Swallows the click that ends a drag, so the drag doesn't also act as a click. The
+ * click follows the release in the same task, so the guard is gone by the next one
+ * and can never eat a later, real click.
+ */
+export function eatClick(/** @type {Element} */ el) {
+  const eat = (/** @type {Event} */ e) => e.preventDefault();
+  el.addEventListener("click", eat, true);
+  setTimeout(() => el.removeEventListener("click", eat, true));
+}
 
 export function wireSwitches() {
   const THROW = 14;
@@ -20,14 +28,16 @@ export function wireSwitches() {
     const from = input.checked ? 1 : 0;
     const path = tracker(e.timeStamp, e.clientX);
     let moved = false, t = from;
-    track.classList.add("is-held");
-    // Moves are followed on the document, so nothing is captured and a tap stays an
-    // ordinary click on the label, which toggles the switch by itself.
+    // Moves are followed on the document and nothing changes until a real drag starts,
+    // so a tap stays an ordinary click on the label, which toggles the switch by itself.
     const move = (/** @type {PointerEvent} */ ev) => {
       if (ev.pointerId !== e.pointerId) return;
       const want = from + (ev.clientX - e.clientX) / THROW;
-      if (!moved && Math.abs(want - from) < 0.3) return;
-      moved = true;
+      if (!moved) {
+        if (Math.abs(want - from) < 0.3) return;
+        moved = true;
+        track.classList.add("is-held");
+      }
       t = Math.max(0, Math.min(1, want));
       track.style.setProperty("--t", String(t + rubberband(want - t, 1, 0.3)));
       path.add(ev.timeStamp, ev.clientX);

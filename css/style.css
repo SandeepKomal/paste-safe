@@ -293,7 +293,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .closer__track::-webkit-scrollbar { display: none; }
 .closer__track:focus-visible { outline-offset: 4px; }
 .closer__track > * { transform: translateX(var(--pull, 0)); }
-.closer__track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.closer__track.is-dragging, .closer__track.is-settling { scroll-snap-type: none; }
+.closer__track.is-dragging { cursor: grabbing; user-select: none; }
 .closer__card { scroll-snap-align: start; display: grid; align-content: start; gap: 8px; padding: 28px 28px 32px; border-radius: 28px; background: var(--bg-soft); }
 .closer__card h3 { margin-top: 6px; font-size: 1.5rem; letter-spacing: -.03em; }
 .closer__card p { color: var(--muted); font-size: 1.0625rem; line-height: 1.5; }
@@ -435,9 +436,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .toggle__input:checked + .toggle__track, .switch__input:checked + .switch__track { --t: 1; }
 /* The colour fills in with the thumb's position, so a half-dragged switch looks half on. */
 .toggle__track::before, .switch__track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--brand-grad); opacity: var(--t); transition: opacity .25s; }
-/* While held or settling, feel.js drives --t directly. */
-.toggle__track[style*="--t"]::before, .switch__track[style*="--t"]::before, .toggle__track[style*="--t"]::after, .switch__track[style*="--t"]::after, .is-held::before, .is-held::after { transition: none; }
-.is-held::after { scale: 1.12 1; }
+/* While held or settling, feel.js drives --t directly, so the transitions step aside. */
+.is-held::before, .is-held::after, .is-settling::before, .is-settling::after { transition: none; }
+/* The thumb widens while pressed, as a physical switch gives under a finger. */
+.switch:active .switch__track::after, .toggle:active .toggle__track::after, .is-held::after { scale: 1.12 1; }
 .toggle__input:focus-visible + .toggle__track, .switch__input:focus-visible + .switch__track { outline: 2px solid var(--accent); outline-offset: 2px; }
 .switch { position: relative; display: inline-flex; cursor: pointer; }
 

@@ -3,25 +3,21 @@
 // flick decides them, the phone action bar is a sheet you can pull up, and the
 // header turns to a dark material over dark sections. Everything settles on a
 // spring that starts from where it is on screen, so a new touch never jumps.
-import { project, rubberband, spring } from "./spring.js";
+import { project, rubberband, spring, tracker } from "./spring.js";
 
 /** A short tap on phones that support it, only for things that happened. */
 export const buzz = () => navigator.vibrate?.(8);
 
-/** History of pointer positions in the last 100 ms, and the speed it gives. */
-function tracker(/** @type {number} */ t, /** @type {number} */ v) {
-  let points = [[t, v]];
-  return {
-    add: (/** @type {number} */ t, /** @type {number} */ v) => (points = [...points.filter(([pt]) => t - pt < 100), [t, v]]),
-    speed: () => {
-      const [t0, v0] = points[0], [t1, v1] = points[points.length - 1];
-      return t1 > t0 ? ((v1 - v0) / (t1 - t0)) * 1000 : 0;
-    },
-  };
+/**
+ * Swallows the click that ends a drag, so the drag doesn't also act as a click. The
+ * click follows the release in the same task, so the guard is gone by the next one
+ * and can never eat a later, real click.
+ */
+export function eatClick(/** @type {Element} */ el) {
+  const eat = (/** @type {Event} */ e) => e.preventDefault();
+  el.addEventListener("click", eat, true);
+  setTimeout(() => el.removeEventListener("click", eat, true));
 }
-
-/** Swallows the click that ends a drag, so a dragged switch isn't toggled again. */
-const eatClick = (/** @type {Element} */ el) => el.addEventListener("click", e => e.preventDefault(), { capture: true, once: true });
 
 export function wireSwitches() {
   const THROW = 14;
@@ -32,27 +28,38 @@ export function wireSwitches() {
     const from = input.checked ? 1 : 0;
     const path = tracker(e.timeStamp, e.clientX);
     let moved = false, t = from;
-    track.classList.add("is-held");
-    track.setPointerCapture(e.pointerId);
+    // Moves are followed on the document and nothing changes until a real drag starts,
+    // so a tap stays an ordinary click on the label, which toggles the switch by itself.
     const move = (/** @type {PointerEvent} */ ev) => {
+      if (ev.pointerId !== e.pointerId) return;
       const want = from + (ev.clientX - e.clientX) / THROW;
-      if (!moved && Math.abs(want - from) < 0.15) return;
-      moved = true;
+      if (!moved) {
+        if (Math.abs(want - from) < 0.3) return;
+        moved = true;
+        track.classList.add("is-held");
+      }
       t = Math.max(0, Math.min(1, want));
       track.style.setProperty("--t", String(t + rubberband(want - t, 1, 0.3)));
       path.add(ev.timeStamp, ev.clientX);
     };
-    const up = () => {
-      track.removeEventListener("pointermove", move);
+    const up = (/** @type {PointerEvent} */ ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
       track.classList.remove("is-held");
       if (!moved) return;
       eatClick(track.closest("label") ?? track);
       const v = path.speed() / THROW;
       const on = Math.abs(v) > 3 ? v > 0 : t > 0.5;
+      track.classList.add("is-settling");
       spring({
         from: t, to: on ? 1 : 0, velocity: v, damping: 0.8, response: 0.3,
         onUpdate: x => track.style.setProperty("--t", String(x)),
-        onDone: () => track.style.removeProperty("--t"),
+        onDone: () => {
+          track.style.removeProperty("--t");
+          track.classList.remove("is-settling");
+        },
       });
       if (on !== input.checked) {
         input.checked = on;
@@ -60,9 +67,9 @@ export function wireSwitches() {
         buzz();
       }
     };
-    track.addEventListener("pointermove", move);
-    track.addEventListener("pointerup", up, { once: true });
-    track.addEventListener("pointercancel", up, { once: true });
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", up);
   });
 }
 
@@ -119,8 +126,10 @@ export function wireSheet(/** @type {HTMLElement} */ bar) {
       settle(target ? 0 : closed());
     }
   });
-  // Starts closed, and closes again whenever the bar hides.
+  // Starts closed, and closes again whenever the bar hides. A closed sheet stays tucked
+  // away as its contents change size.
   set((target = closed()));
+  new ResizeObserver(() => { if (target) { stop(); set((target = closed())); } }).observe(panel);
   new MutationObserver(() => { if (!bar.classList.contains("is-shown")) settle(closed()); }).observe(bar, { attributes: true, attributeFilter: ["class"] });
 }
 

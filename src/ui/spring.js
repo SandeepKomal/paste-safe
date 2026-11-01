@@ -17,16 +17,21 @@
 export function spring({ from, to, velocity = 0, damping = 1, response = 0.4, onUpdate, onDone }) {
   const stiffness = (2 * Math.PI / response) ** 2;
   const friction = 4 * Math.PI * damping / response;
-  let x = from - to, v = velocity, last = performance.now(), frame = 0;
-  const step = (/** @type {number} */ now) => {
-    // Small fixed steps keep the integration stable on slow frames.
+  const first = performance.now();
+  let x = from - to, v = velocity, last = first, frame = 0;
+  const step = () => {
+    // Time comes from performance.now(), not the frame's timestamp: some engines hand
+    // every frame the same timestamp, which would freeze the spring. Small fixed steps
+    // keep the integration stable on slow frames.
+    const now = performance.now();
     for (let t = Math.min((now - last) / 1000, 0.064); t > 0; t -= 0.004) {
       const dt = Math.min(t, 0.004);
       v += (-stiffness * x - friction * v) * dt;
       x += v * dt;
     }
     last = now;
-    if (Math.abs(x) < 0.5 && Math.abs(v) < 5) {
+    // A spring always lands, even if frames stall: after a few seconds it is put at rest.
+    if ((Math.abs(x) < 0.5 && Math.abs(v) < 5) || now - first > 3000) {
       onUpdate(to);
       onDone?.();
       return;
@@ -38,6 +43,24 @@ export function spring({ from, to, velocity = 0, damping = 1, response = 0.4, on
   return () => {
     cancelAnimationFrame(frame);
     return v;
+  };
+}
+
+/**
+ * Pointer positions over the last 100 ms, and the speed they give in units per second.
+ * The last two positions are always kept, so a slow device that reports moves far
+ * apart still yields the real speed instead of none.
+ */
+export function tracker(/** @type {number} */ t, /** @type {number} */ v) {
+  let points = [[t, v]];
+  return {
+    add: (/** @type {number} */ t, /** @type {number} */ v) => {
+      points = [...points.filter(([pt], i) => t - pt < 100 || i === points.length - 1), [t, v]];
+    },
+    speed: () => {
+      const [t0, v0] = points[0], [t1, v1] = points[points.length - 1];
+      return t1 > t0 ? ((v1 - v0) / (t1 - t0)) * 1000 : 0;
+    },
   };
 }
 

@@ -528,6 +528,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .redact:hover { background: var(--violet-100); }
 .redact.is-new { animation: settle .5s calc(var(--i, 0) * 30ms) var(--ease-out) both; }
 .restored { padding: 1px 5px; border-radius: 6px; background: var(--pink-50); color: var(--pink-ink); box-shadow: inset 0 -1.5px 0 var(--pink); animation: settle .5s var(--ease-out) both; }
+.restored.is-offsite { outline: 1.5px dashed var(--ink); outline-offset: 1px; }
 .leftover { padding: 1px 5px; border-radius: 6px; background: #fff; color: var(--ink); font-weight: 600; outline: 1.5px dashed var(--ink); outline-offset: -1.5px; }
 .redact.is-linked, .restored.is-linked { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--violet); }
 .copy-note { min-height: 1.2em; margin-top: -4px; color: var(--ok); font-size: .8125rem; font-weight: 500; }
@@ -590,7 +591,7 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
 .peek__label { display: block; margin-bottom: 4px; color: rgb(255 255 255 / 60%); font: 500 11px/1 var(--font-body); }
 
 /* Plain mode: no real value is readable on screen */
-.is-plain #input, .is-plain .editor__mirror, .is-plain .restored, .is-plain .preview { filter: blur(5px); }
+.is-plain #input, .is-plain #words, .is-plain .editor__mirror, .is-plain .restored, .is-plain .preview { filter: blur(5px); }
 
 .is-plain .restored { user-select: none; }
 .is-plain .peek { display: none; }

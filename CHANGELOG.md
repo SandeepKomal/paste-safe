@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Security: a real value put back inside a link to a site your text never named is outlined, and the note says so. A log can carry text that asks the AI to build such a link, which would hand a real key to that site once restored
+- Security: the text boxes stay disabled until the page has checked it is not inside another site's frame, so a frame that blocks scripts can't show a tool that takes text and masks nothing
+- Security: the AI's answer box is no longer kept in the browser's form history, plain mode also blurs the word list, and the hover preview clears the value it showed when it closes
+- The privacy notice says that other pages on sandeepkomal.github.io share the browser storage that holds the word list
 - Security: the lint tooling uses minimatch 11.0.3, which fixes a denial of service through crafted glob patterns (Dependabot alert 1). It is a development tool only and never ships with the site
 - A spring that stops getting animation frames still comes to rest on time, so the gallery can't be left mid-settle with snapping off
 - The pictures in "Take a closer look" all sit on the same small white card, and their chips match the tool: violet labels, a pink value put back, dashed raw values

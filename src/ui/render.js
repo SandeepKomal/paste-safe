@@ -34,7 +34,11 @@ export function renderSegments(el, segments, seen, categoryOf = new Map()) {
       }));
       seen.add(s.placeholder);
     } else if (s.restored) {
-      frag.append(h("span", { className: "restored", text: s.text, attrs: { "data-ph": s.restored, title: `Was ${s.restored}` } }));
+      frag.append(h("span", {
+        className: s.offsite ? "restored is-offsite" : "restored",
+        text: s.text,
+        attrs: { "data-ph": s.restored, title: s.offsite ? `Was ${s.restored}. Put into a link to ${s.offsite}, which your text never named` : `Was ${s.restored}` },
+      }));
     } else if (s.leftover) {
       frag.append(h("mark", { className: "leftover", text: s.text, attrs: { title: "Still looks like a label: no real value was put back here" } }));
     } else {

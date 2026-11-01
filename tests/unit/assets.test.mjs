@@ -140,3 +140,12 @@ test("the changelog page lists every release and change in CHANGELOG.md", () => 
   assert.equal([...page.matchAll(/<section class="release"/g)].length, releases.length, "changelog.html has another number of releases; run node tools/changelog.mjs");
   assert.equal([...page.matchAll(/<li>/g)].length, [...md.matchAll(/^- /gm)].length, "changelog.html has another number of changes than CHANGELOG.md");
 });
+
+test("the README diagrams are inert and match the accuracy report", () => {
+  for (const f of walk("docs/diagrams")) {
+    const svg = read(f);
+    assert.doesNotMatch(svg, /<script|<foreignObject|\son\w+\s*=|(?:href|src)\s*=|url\(\s*["']?(?:https?:)?\/\//i, `${f} must not run code or load anything`);
+  }
+  const [, hidden, total] = read("docs/ACCURACY.md").match(/\*\*Total\*\*\s*\|\s*\*\*(\d+) \/ (\d+)/) ?? [];
+  assert.match(read("docs/diagrams/accuracy.svg"), new RegExp(`${hidden} of ${total} made-up secrets hidden`));
+});

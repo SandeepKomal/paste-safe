@@ -52,15 +52,7 @@ Paste-Safe sits in between. It swaps each secret for a stable label such as `[AW
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["Your log<br/>password=Tr0ub4dor"] -->|detect and mask| B["Safe text<br/>password=[SECRET_1]"]
-    B -->|you paste| C["Any AI"]
-    C -->|its answer| D["Answer with labels<br/>rotate [SECRET_1]"]
-    D -->|restore| E["Answer with your values<br/>rotate Tr0ub4dor"]
-    M[("Label map<br/>kept in this tab only")] -.-> B
-    M -.-> E
-```
+<p align="center"><img src="docs/diagrams/flow.svg" alt="How it works: 1. your log has password=Tr0ub4dor; 2. the safe text reads password=[SECRET_1]; any AI sees labels, never values; 3. its answer says rotate [SECRET_1]; 4. Paste-Safe puts the value back: rotate Tr0ub4dor. The label map is kept only in this tab." width="880"></p>
 
 1. **Detect.** 53 rules for known key and token formats, connection strings, auth headers, personal details and network addresses run in your browser, followed by a check for long random-looking strings. Large files are checked in a background worker so the page stays responsive.
 2. **Mask.** Each distinct value gets one label, used everywhere it appears, so the AI can still tell that two log lines mention the same host.
@@ -117,6 +109,8 @@ The page's "What this copy catches" section runs the real detector on made-up sa
 Things like `localhost`, commit hashes, UUIDs, file paths and `${VAR}` references are left alone.
 
 In a benchmark of 618 made-up secrets across 48 formats, 94.5% were hidden, and 2 of 30 harmless lines were masked by mistake. See [docs/ACCURACY.md](docs/ACCURACY.md) for the method, the misses and the known limits.
+
+<p align="center"><img src="docs/diagrams/accuracy.svg" alt="Detection accuracy: 94.5% of 618 made-up secrets hidden. Every kind is at 100% except password settings 30 of 36, password hashes 8 of 12, command-line flags 6 of 18 and Slack webhook URLs 0 of 12." width="880"></p>
 
 Detection is pattern-based, so it can miss things. **Names of people and companies are not detected** unless they are on your word list. The page's "What this copy catches" section runs the detector on fake samples in your browser and lists what it misses. Check the output before you paste it anywhere.
 

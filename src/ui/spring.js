@@ -17,11 +17,13 @@
 export function spring({ from, to, velocity = 0, damping = 1, response = 0.4, onUpdate, onDone }) {
   const stiffness = (2 * Math.PI / response) ** 2;
   const friction = 4 * Math.PI * damping / response;
-  let x = from - to, v = velocity, first = -1, last = 0, frame = 0;
-  const step = (/** @type {number} */ now) => {
-    // Time runs from the first frame, on the frame clock. Small fixed steps keep the
-    // integration stable on slow frames.
-    if (first < 0) first = last = now;
+  const first = performance.now();
+  let x = from - to, v = velocity, last = first, frame = 0;
+  const step = () => {
+    // Time comes from performance.now(), not the frame's timestamp: some engines hand
+    // every frame the same timestamp, which would freeze the spring. Small fixed steps
+    // keep the integration stable on slow frames.
+    const now = performance.now();
     for (let t = Math.min((now - last) / 1000, 0.064); t > 0; t -= 0.004) {
       const dt = Math.min(t, 0.004);
       v += (-stiffness * x - friction * v) * dt;

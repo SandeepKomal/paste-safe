@@ -249,6 +249,85 @@ test("the phone action bar appears over the tool and copies the safe text", asyn
   await page.locator("#copySafe").evaluate(e => e.scrollIntoView({ block: "center" }));
   await expect(bar).not.toHaveClass(/is-shown/);
 });
+
+test("the phone action bar opens as a sheet by tap, drag or flick", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 1280) > 640, "The action bar is for phones.");
+  const bar = page.locator("#actionbar");
+  const grip = page.locator("[data-sheet-grip]");
+  await page.goto("/");
+  await page.locator(".ledger").evaluate(e => e.scrollIntoView({ block: "start" }));
+  await expect(bar).toHaveClass(/is-shown/);
+  await expect(page.locator("#sheetCats")).toContainText("Credential");
+  await grip.click();
+  await expect(bar).toHaveClass(/is-open/);
+  await expect(grip).toHaveAttribute("aria-expanded", "true");
+  const flick = async (/** @type {number} */ dy) => {
+    const box = await grip.boundingBox();
+    if (!box) throw new Error("no grip");
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 3; i++) await page.mouse.move(box.x + 20, box.y + box.height / 2 + (dy * i) / 3);
+    await page.mouse.up();
+  };
+  await flick(40);
+  await expect(bar).not.toHaveClass(/is-open/);
+  await flick(-40);
+  await expect(bar).toHaveClass(/is-open/);
+  await grip.focus();
+  await page.keyboard.press("Enter");
+  await expect(grip).toHaveAttribute("aria-expanded", "false");
+});
+
+test("switches follow a drag, a flick decides them, and a tap still works", async ({ page }) => {
+  await page.goto("/");
+  const plain = page.locator("#plainMode");
+  const track = page.locator("#plainMode + .toggle__track");
+  await track.scrollIntoViewIfNeeded();
+  const drag = async (/** @type {import("@playwright/test").Locator} */ t, /** @type {number} */ from, /** @type {number} */ to) => {
+    const box = await t.boundingBox();
+    if (!box) throw new Error("no switch");
+    await page.mouse.move(box.x + from, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i++) await page.mouse.move(box.x + from + ((to - from) * i) / 5, box.y + box.height / 2);
+    await page.mouse.up();
+  };
+  await drag(track, 6, 30);
+  await expect(plain).toBeChecked();
+  await expect(page.locator("#plainModeAnswer")).toBeChecked();
+  await expect(page.locator("html")).toHaveClass(/is-plain/);
+  await drag(track, 30, 6);
+  await expect(plain).not.toBeChecked();
+  await track.click();
+  await expect(plain).toBeChecked();
+  await track.click();
+  await expect(plain).not.toBeChecked();
+  // Dragging a finding's switch off shows that value in the safe text.
+  const row = page.locator("#ledger tbody tr").first().locator(".switch__track");
+  await row.scrollIntoViewIfNeeded();
+  await drag(row, 30, 4);
+  await expect(page.locator("#statHidden")).toHaveText("10");
+});
+
+test("the gallery can be dragged and settles on a card", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 1280) <= 640, "Phones swipe the gallery natively.");
+  await page.goto("/");
+  const track = page.locator("#closerTrack");
+  await track.scrollIntoViewIfNeeded();
+  const box = await track.boundingBox();
+  if (!box) throw new Error("no gallery");
+  await page.mouse.move(box.x + box.width - 60, box.y + 120);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width - 60 - i * 30, box.y + 120);
+  await page.mouse.up();
+  await expect(track).not.toHaveClass(/is-dragging/);
+  const { left, step, end } = await track.evaluate(e => ({
+    left: e.scrollLeft, end: e.scrollWidth - e.clientWidth,
+    step: (e.querySelector(".closer__card")?.getBoundingClientRect().width ?? 0) + 20,
+  }));
+  expect(left).toBeGreaterThan(0);
+  // It comes to rest on a card, or at the very end.
+  expect(Math.abs(left - end) < 2 || Math.abs(left / step - Math.round(left / step)) < 0.02).toBe(true);
+});
 });
 
 test.describe("scroll effects", () => {

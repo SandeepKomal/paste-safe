@@ -29,7 +29,7 @@
   <b><a href="https://sandeepkomal.github.io/paste-safe/">Open Paste-Safe</a></b> · free, no sign-up, nothing to install
 </p>
 
-![Paste-Safe home page: "Ask any AI about your logs. Keep every secret to yourself."](docs/screenshots/hero.jpg)
+![Paste-Safe home page: "Paste logs into AI. Keep the secrets." above the film](docs/screenshots/hero.jpg)
 
 ## Contents
 
@@ -91,9 +91,9 @@ The label map lives only in memory. Close or reload the tab and it is gone.
 
 ## What gets hidden
 
-The page's "What this copy catches" section runs the real detector on made-up samples in your browser and shows what it catches and misses:
+The page's "What does it catch?" question runs the real detector on made-up samples in your browser and shows what it catches and misses:
 
-![What this copy catches: each sample format with its masked output and whether it was caught](docs/screenshots/coverage.png)
+![What does it catch: each sample format with its masked output and whether it was caught](docs/screenshots/coverage.png)
 
 
 - Keys and tokens: AWS, Azure (account and shared access keys), Google Cloud, GitHub, GitLab, npm, PyPI, Slack, Stripe, SendGrid, Mailgun, Twilio, Shopify, Hugging Face, Discord, Google, OpenAI/Anthropic, JWTs, private key blocks (including PGP)
@@ -112,7 +112,7 @@ In a benchmark of 618 made-up secrets across 48 formats, 94.5% were hidden, and 
 
 <p align="center"><img src="docs/diagrams/accuracy.svg" alt="Detection accuracy: 94.5% of 618 made-up secrets hidden. Every kind is at 100% except password settings 30 of 36, password hashes 8 of 12, command-line flags 6 of 18 and Slack webhook URLs 0 of 12." width="880"></p>
 
-Detection is pattern-based, so it can miss things. **Names of people and companies are not detected** unless they are on your word list. The page's "What this copy catches" section runs the detector on fake samples in your browser and lists what it misses. Check the output before you paste it anywhere.
+Detection is pattern-based, so it can miss things. **Names of people and companies are not detected** unless they are on your word list. The page's "What does it catch?" question runs the detector on fake samples in your browser and lists what it misses. Check the output before you paste it anywhere.
 
 ## Privacy and security
 
@@ -180,6 +180,7 @@ npm run test:e2e       # Chromium, Firefox and WebKit, desktop and phone
 | `sw.js` | Offline support and install as an app. |
 | `tests/unit/`, `tests/e2e/` | Node unit tests and Playwright browser tests. |
 | `tools/promo/` | Source of the film on the home page. |
+| `tools/screenshots.mjs` | Retakes the screenshots in `docs/screenshots/` from a running copy of the site. |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a detector. The film is drawn in `tools/promo/scene.html` (open it in a browser to watch it); `node tools/promo/render.mjs <out-dir>` renders it frame by frame with ffmpeg, and the 4K files go in `assets/film/`.
 

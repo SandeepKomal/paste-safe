@@ -43,6 +43,11 @@ cut of it (under 3 MB) only when they scroll to it. To leave it out, delete the 
 `.mp4` and `.webm` files but keep the two `.png` posters: the film then shows a still
 image (and the browser logs a "not found" for the missing video).
 
+On Cloudflare Pages you can skip the copying and the headers below: connect the
+repository and use the build command `npm test && sh tools/build-site.sh` with the
+output directory `_site`. The script copies these files, stamps the commit, and adds
+`_headers`, which Cloudflare sends as the security headers in step 4.
+
 ## 3. Serve it over HTTPS
 
 HTTPS is needed for the offline mode and app install (the service worker), and for
@@ -152,7 +157,7 @@ on Azure, or a `_headers` file on Cloudflare Pages).
 3. Check the response headers on `index.html` include the ones from step 4.
 4. The version pill in the header shows the version you deployed. (GitHub Pages also
    adds the commit; on your own server it shows the version only, unless you set
-   `COMMIT` in `src/version.js` during deployment as `.github/workflows/pages.yml` does.)
+   `COMMIT` in `src/version.js` during deployment as `tools/build-site.sh` does.)
 
 ## 7. Updating
 

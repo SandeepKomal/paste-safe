@@ -33,8 +33,8 @@
       <a class="wordmark" href="./" aria-label="Paste-Safe, home"><img src="assets/logo.svg" alt="" width="133" height="32"></a>
       <nav class="nav" id="pageNav" aria-label="Page">
         <a href="#how">How it works</a>
-        <a href="#coverage">Coverage</a>
-        <a href="#verify">Verify</a>
+        <a href="#faq">FAQ</a>
+        <a href="privacy.html">Privacy</a>
         <a class="nav__author" href="https://github.com/SandeepKomal" title="Sandeep Komal on GitHub">Sandeep Komal</a>
         <a class="nav__build" id="buildMenu" href="changelog.html" title="Version of the code running in this tab. Opens the changelog.">v2.1.0</a>
       </nav>
@@ -44,7 +44,6 @@
           <span class="netcheck__dot" aria-hidden="true"></span>
           <span><b id="netcount">0</b> <span class="netcheck__long">requests to other sites</span><span class="netcheck__short" aria-hidden="true">requests</span></span>
         </p>
-        <a class="btn btn--primary btn--sm masthead__cta" href="#tool">Start masking</a>
         <a class="github" href="https://github.com/SandeepKomal/paste-safe" title="Paste-Safe on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="github__text">GitHub</span></a>
         <button class="menu-toggle" type="button" data-menu-toggle aria-controls="pageNav" aria-expanded="false" aria-label="Open the menu"><span aria-hidden="true"></span></button>
       </div>
@@ -52,95 +51,19 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero__top" data-hero-top>
-        <p class="eyebrow">For logs, configs and stack traces</p>
-        <h1 id="heroTitle">Ask any AI about your logs. <span>Keep every secret to yourself.</span></h1>
-        <p class="hero__lede">Passwords, keys, tokens, IPs and emails become labels before you share. When the AI answers, your real values go back in. Everything happens in this tab.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary btn--lg" href="#tool">Start masking</a>
-          <a class="btn btn--quiet btn--lg" href="#coverage">See what it catches <span aria-hidden="true">›</span></a>
-        </div>
-        <ul class="hero__facts">
-          <li>Runs in your browser</li>
-          <li>No server, no account</li>
-          <li>Open source, MIT</li>
-        </ul>
-      </div>
-      <div class="reel" data-reveal>
-        <p class="reel__title">One tool for every IT team that pastes logs into AI</p>
-        <div class="reel__stage" data-privacy-reel-stage role="img" aria-label="Cards for ten kinds of IT work, each showing a secret from that work turned into a label: DevOps, kubectl logs: [SECRET_1]; Developer, stack trace: [DB_PASSWORD_1]; QA, API test run: [JWT_1]; Security, firewall log: [IP_1]; Platform, vault login: [VAULT_TOKEN_1]; Data, signed S3 link: [URL_TOKEN_1]; SRE, alert config: [SLACK_TOKEN_1]; Mobile, app config: [GOOGLE_KEY_1]; CI/CD, workflow log: [GITHUB_TOKEN_1]; Payments, checkout service: [STRIPE_KEY_1].">
-          <div class="reel__tilt" aria-hidden="true">
-            <div class="reel__track" data-privacy-reel>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>DevOps</b> kubectl logs</p>
-                <code class="reel__raw">DB_PASSWORD=Tr0u••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[SECRET_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>Developer</b> stack trace</p>
-                <code class="reel__raw">postgres://app:hunt••••@db</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[DB_<wbr>PASSWORD_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>QA</b> API test run</p>
-                <code class="reel__raw">Bearer eyJhbGci••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[JWT_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>Security</b> firewall log</p>
-                <code class="reel__raw">src=10.20.4.17</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[IP_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>Platform</b> vault login</p>
-                <code class="reel__raw">hvs.CAESIJ1o••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[VAULT_<wbr>TOKEN_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>Data</b> signed S3 link</p>
-                <code class="reel__raw">X-Amz-Signature=8f2c••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[URL_<wbr>TOKEN_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>SRE</b> alert config</p>
-                <code class="reel__raw">xoxb-1234••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[SLACK_<wbr>TOKEN_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>Mobile</b> app config</p>
-                <code class="reel__raw">AIzaSyD-9tSr••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[GOOGLE_<wbr>KEY_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>CI/CD</b> workflow log</p>
-                <code class="reel__raw">ghp_8fJ2kLmQ••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[GITHUB_<wbr>TOKEN_1]</code>
-              </article>
-              <article class="reel__card" data-privacy-card>
-                <p class="reel__who"><b>Payments</b> checkout service</p>
-                <code class="reel__raw">sk_live_51Hx••••</code>
-                <span class="reel__arrow" aria-hidden="true">↓</span>
-                <code class="reel__label">[STRIPE_<wbr>KEY_1]</code>
-              </article>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="pin pin--film is-dark" aria-labelledby="filmTitle" data-pin="film">
-      <div class="pin__stage film__stage">
-        <h2 class="film__title" id="filmTitle">Ctrl C. Ctrl V. <span>Nothing leaves your screen.</span></h2>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="film__stage">
+        <div class="hero__copy">
+          <p class="hero__badge"><span class="hero__dot" aria-hidden="true"></span>Free and open source. Runs in your browser.</p>
+          <h1 id="heroTitle">Paste logs into AI. <span>Keep the secrets.</span></h1>
+          <p class="hero__lede">Keys, passwords, tokens, IPs and emails become labels before you share. The AI's answer comes back with your real values in it. Nothing leaves this tab.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="#tool" data-start>Paste a log</a>
+            <a class="btn btn--quiet btn--lg" href="#how">See how it works <span aria-hidden="true">›</span></a>
+          </div>
+          <p class="hero__facts"><b id="figRequests">0</b> requests to other sites <span aria-hidden="true">·</span> <b id="figRules">53</b> kinds of secret <span aria-hidden="true">·</span> MIT licence</p>
+        </div>
         <div class="film__frame">
           <video class="film__video film__video--wide" data-film muted loop playsinline poster="assets/film/paste-safe-wide.png" aria-describedby="filmText">
             <source data-src="assets/film/paste-safe-wide.webm" type="video/webm">
@@ -156,55 +79,8 @@
       <p class="visually-hidden" id="filmText">A 24-second film without sound. You copy a log with Ctrl C and paste it into Paste-Safe with Ctrl V. Its password, host, IP address, AWS key and email turn into labels such as [HOST_1]. You ask an AI about the masked log, paste its answer back, and the labels turn back into your real values.</p>
     </section>
 
-    <section class="pin pin--product" aria-labelledby="maskTitle" data-pin="product">
-      <div class="pin__stage">
-        <div class="pin__panel">
-          <h2 class="pin__title" id="maskTitle">Every secret becomes a label. <span>Right here, on your device.</span></h2>
-          <figure class="product" aria-labelledby="productCaption">
-            <div class="product__bar" aria-hidden="true"><i></i><i></i><i></i><span>deploy-error.log</span></div>
-            <div class="product__grid">
-              <div class="product__pane">
-                <p class="product__label">Your log <span>stays on your device</span></p>
-                <pre id="heroRaw"><span class="c">09:12:44Z</span> connecting to postgres://app:<mark>Tr0ub4dor&amp;3xyz</mark>@<mark>prod-db.internal</mark>/orders
-<span class="c">09:12:49Z</span> ERROR timeout from <mark>10.20.4.17</mark>
-AWS_ACCESS_KEY_ID=<mark>AKIAIOSFODNN7EXAMPLE</mark>
-alert sent to <mark>ops@acme-pay.io</mark></pre>
-              </div>
-              <div class="product__arrow" aria-hidden="true"><span>→</span></div>
-              <div class="product__pane product__pane--safe">
-                <p class="product__label">What the AI sees <b id="heroCount">5 hidden</b></p>
-                <pre id="heroSafe"><span class="c">09:12:44Z</span> connecting to postgres://app:<em>[DB_PASSWORD_1]</em>@<em>[HOST_1]</em>/orders
-<span class="c">09:12:49Z</span> ERROR timeout from <em>[IP_1]</em>
-AWS_ACCESS_KEY_ID=<em>[AWS_KEY_1]</em>
-alert sent to <em>[EMAIL_1]</em></pre>
-              </div>
-            </div>
-            <figcaption id="productCaption" class="product__caption">A made-up log, masked by the same code that runs in the tool below.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="pin pin--statement is-dark" aria-label="What Paste-Safe does" data-pin="statement">
-      <div class="pin__stage">
-        <p class="statement" data-words="pin">Paste-Safe turns passwords, keys and tokens into labels before they leave your screen. So you can ask any AI about real logs, configs and stack traces, and still get answers you can use. <strong>Private AI debugging is here.</strong></p>
-      </div>
-    </section>
-
-    <section class="highlights is-dark" aria-label="Paste-Safe in numbers">
-      <dl class="figures" data-reveal>
-        <div><dt id="figRequests">0</dt><dd>requests from this page to other sites, counted live</dd></div>
-        <div><dt id="figRules" data-count>53</dt><dd>secret formats detected, from cloud keys to password hashes</dd></div>
-        <div><dt>0</dt><dd>accounts, cookies or trackers</dd></div>
-        <div><dt>MIT</dt><dd>open source, so you can read every line</dd></div>
-      </dl>
-    </section>
-
     <section class="tool" id="tool" aria-labelledby="toolTitle">
-      <div class="section-head" data-reveal>
-        <h2 id="toolTitle">Mask, ask, restore.</h2>
-        <p>Paste on the left. Copy the safe text on the right into any AI.</p>
-      </div>
+      <h2 class="visually-hidden" id="toolTitle">Mask, ask, restore</h2>
 
       <div class="card bench">
         <div class="bench__bar">
@@ -338,6 +214,7 @@ alert sent to <em>[EMAIL_1]</em></pre>
 
     <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
 
+
     <section class="closer" aria-labelledby="closerTitle">
       <div class="closer__head" data-reveal>
         <h2 id="closerTitle">Take a closer look.</h2>
@@ -390,33 +267,6 @@ alert sent to <em>[EMAIL_1]</em></pre>
           <h3>Offline and open</h3>
           <p>No server, no account, works without internet. Every line is on GitHub to read or run yourself.</p>
         </article>
-      </div>
-    </section>
-
-    <section class="compare" aria-labelledby="cmpTitle">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">Why not just paste it?</p>
-        <h2 id="cmpTitle" data-words>Same answer. None of the exposure.</h2>
-      </div>
-      <div class="compare__grid">
-        <div class="card compare__col" data-reveal>
-          <p class="compare__tag compare__tag--bad">Pasting the raw log</p>
-          <ul>
-            <li>Keys and passwords are kept in the AI service's chat history</li>
-            <li>Depending on your plan and settings, chats may be used to train models</li>
-            <li>Anyone with access to that account can read them</li>
-            <li>Every secret you shared should be rotated afterwards</li>
-          </ul>
-        </div>
-        <div class="card compare__col compare__col--good" data-reveal>
-          <p class="compare__tag">Pasting through Paste-Safe</p>
-          <ul>
-            <li>The AI only sees labels like [AWS_KEY_1]</li>
-            <li>The same value keeps the same label, so the answer still makes sense</li>
-            <li>Real values go back into the answer on your device</li>
-            <li>Masked values never leave this tab, so they need no rotating</li>
-          </ul>
-        </div>
       </div>
     </section>
 
@@ -528,39 +378,29 @@ alert sent to <em>[EMAIL_1]</em></pre>
       </div>
     </section>
 
-    <section class="coverage" id="coverage" aria-labelledby="coverageTitle">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">Coverage</p>
-        <h2 id="coverageTitle" data-words>What this copy catches.</h2>
-        <p>Your browser just ran the detector on these fake samples. Misses are listed too: one you can see is safer than one you can't.</p>
-      </div>
-      <div class="card coverage__card" data-reveal>
+    <section class="faq" id="faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">Questions</h2>
+      <details>
+        <summary>Does my text leave my browser?</summary>
+        <p>No. There is no server. The page's security policy blocks it from sending data anywhere, and the header counts every request to another site. Close the tab and your text is gone. Read the <a href="privacy.html">privacy notice</a>.</p>
+      </details>
+      <details>
+        <summary>What does it catch?</summary>
+        <p>Your browser runs the detector on these fake samples. Misses are listed too.</p>
         <ul class="coverage__list" id="coverageList"></ul>
         <p class="coverage__foot" id="coverageFoot"></p>
-      </div>
-    </section>
-
-    <section class="verify is-dark" id="verify" aria-labelledby="verifyTitle">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">Trust, but verify</p>
-        <h2 id="verifyTitle" data-words>Check the copy you're running.</h2>
-      </div>
-      <div class="verify__grid">
-        <dl class="facts" data-reveal>
-          <div><dt>Nothing leaves this tab.</dt><dd>There is no server. The page's security policy blocks it from sending data, and the header counts every request to another site.</dd></div>
-          <div><dt>You can see which version runs.</dt><dd>The header shows <b id="verifyVersion">v2.1.0</b><span id="verifyCommit"></span>. Compare it with the <a href="changelog.html">changelog</a> and the source.</dd></div>
-          <div><dt>Nothing is saved.</dt><dd>Close or reload the tab and your text and labels are gone. Only your word list and settings stay in this browser, and you can <a href="privacy.html">erase them</a>. Read the <a href="privacy.html">privacy notice</a>.</dd></div>
-          <div><dt>It can miss things.</dt><dd>Detection is pattern-based. Names of people and companies are not detected unless they are on your word list. Read the safe text before you paste it anywhere.</dd></div>
-        </dl>
-        <div class="card selfhost" data-reveal>
-          <h3>Run your own copy</h3>
-          <p class="hint">Serve the exact files you reviewed. No build step, no dependencies at runtime.</p>
-          <pre class="selfhost__code"><code>git clone https://github.com/SandeepKomal/paste-safe
+      </details>
+      <details>
+        <summary>Can it miss something?</summary>
+        <p>Yes. Detection is pattern-based, and names of people and companies are hidden only if you add them to your word list. Read the safe text before you paste it anywhere.</p>
+      </details>
+      <details>
+        <summary>How do I check the code I'm running?</summary>
+        <p>This tab runs <b id="verifyVersion">v2.1.0</b><span id="verifyCommit"></span>. Compare it with the <a href="changelog.html">changelog</a>, or run your own copy:</p>
+        <pre class="selfhost__code"><code>git clone https://github.com/SandeepKomal/paste-safe
 cd paste-safe
 python3 -m http.server 8080</code></pre>
-          <p class="hint">Then open <code>localhost:8080</code>. Any static web server works.</p>
-        </div>
-      </div>
+      </details>
     </section>
   </main>
 

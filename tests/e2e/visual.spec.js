@@ -1,0 +1,45 @@
+import { test, expect } from "@playwright/test";
+import { watchProblems } from "./problems.js";
+
+// Every page in every browser project: no sideways scrolling, nothing past the right
+// edge unless a scroller clips it, and a full-page screenshot that CI keeps as the
+// visual audit. Reduced motion keeps the fade-ins from leaving sections blank.
+const PAGES = ["/", "/privacy.html", "/terms.html", "/security.html", "/changelog.html", "/source.html"];
+
+for (const path of PAGES) {
+  test(`${path} renders within the screen`, async ({ page }, info) => {
+    const problems = watchProblems(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await page.waitForLoadState("load");
+    const overflow = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      const clipped = (/** @type {Element} */ el) => {
+        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowX !== "visible") return true;
+        }
+        return false;
+      };
+      const out = [];
+      for (const el of document.body.querySelectorAll("*")) {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.right > vw + 1 && !clipped(el) && !el.closest(".visually-hidden, [hidden]")) out.push(`${el.tagName.toLowerCase()}.${el.className}`);
+      }
+      return { page: document.documentElement.scrollWidth - vw, elements: out.slice(0, 10) };
+    });
+    expect(overflow).toEqual({ page: 0, elements: [] });
+    // Checked before the screenshot: WebKit's screenshot adds a stylesheet that the page's CSP refuses.
+    expect(problems).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`${path === "/" ? "home" : path.slice(1, -5)}.png`), fullPage: true });
+  });
+}
+
+test("the hero and the film are on the first screen", async ({ page }, info) => {
+  await page.goto("/");
+  const vh = page.viewportSize()?.height ?? 0;
+  await expect(page.locator("#heroTitle")).toBeInViewport();
+  await expect(page.locator("[data-start]")).toBeInViewport();
+  const frame = await page.locator(".film__frame").boundingBox();
+  expect(frame?.y ?? vh).toBeLessThan(vh);
+  await page.screenshot({ path: info.outputPath("home-first-screen.png") });
+});

@@ -1,5 +1,5 @@
 // @ts-check
-// The short film under the hero. The page holds a wide cut and a tall cut and
+// The short film in the hero. The page holds a wide cut and a tall cut and
 // CSS shows one of them. The shown cut plays, muted, while it is on screen, and
 // the button pauses or plays it. When the visitor prefers reduced motion it
 // waits on its first frame until they press play. The sources have no URL until
@@ -53,7 +53,7 @@ export function wireFilm() {
     clearTimeout(timer);
     if (seen && !settled) timer = setTimeout(() => { settled = seen; sync(); }, 300);
     sync();
-  }, { threshold: 0.4 }).observe(frame);
+  }, { threshold: 0.2 }).observe(frame);
   document.addEventListener("visibilitychange", sync);
   matchMedia("(max-width: 640px)").addEventListener("change", sync);
   show(false);

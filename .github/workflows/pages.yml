@@ -57,15 +57,7 @@ jobs:
 
       - name: Assemble site
         if: steps.pages.outputs.enabled == 'true'
-        run: |
-          mkdir -p _site
-          cp -r index.html privacy.html terms.html security.html changelog.html source.html sw.js manifest.webmanifest css src assets _site/
-          # Show the deployed commit in the header, and give each deploy a fresh offline cache.
-          sha="${GITHUB_SHA::7}"
-          sed -i "s/export const COMMIT = \"dev\";/export const COMMIT = \"$sha\";/" _site/src/version.js
-          sed -i "s/const CACHE = \"paste-safe-\([0-9.]*\)\";/const CACHE = \"paste-safe-\1-$sha\";/" _site/sw.js
-          grep -q "COMMIT = \"$sha\"" _site/src/version.js
-          touch _site/.nojekyll
+        run: sh tools/build-site.sh
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: steps.pages.outputs.enabled == 'true'

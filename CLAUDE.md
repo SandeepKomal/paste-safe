@@ -21,7 +21,9 @@ server code, no build step, no network requests.
   tags, no fetch, and nothing loaded from another site.
 - A new shipped file must be added in three places: the `FILES` list in `sw.js`,
   `SHIPPED` in `tests/unit/assets.test.mjs`, and the `cp` line in
-  `.github/workflows/pages.yml`.
+  `tools/build-site.sh`, which builds the site for GitHub Pages and Cloudflare Pages.
+- `_headers` sends the security headers on Cloudflare Pages. Its CSP must match the
+  pages' own `<meta>` CSP plus `frame-ancestors 'none'`; a unit test checks this.
 - The version appears in `src/version.js`, `index.html` and the cache name in `sw.js`.
 - Tests that use `watchProblems` fail on any console error or request to another site.
 

@@ -1,5 +1,5 @@
 // @ts-check
-// The short film under the hero. The page holds a wide cut and a tall cut and
+// The short film in the hero. The page holds a wide cut and a tall cut and
 // CSS shows one of them. The shown cut plays, muted, while it is on screen, and
 // the button pauses or plays it. When the visitor prefers reduced motion it
 // waits on its first frame until they press play. The sources have no URL until

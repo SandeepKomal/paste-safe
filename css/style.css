@@ -110,8 +110,6 @@ code { font-family: var(--font-mono); font-size: .88em; }
   background: var(--surface); border: 1px solid transparent; border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card); position: relative;
 }
-.section-head { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 860px; margin: 0 auto clamp(28px, 4vw, 44px); }
-.section-head > p:last-child:not(.eyebrow) { color: var(--muted); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.45; }
 
 /* Masthead */
 .masthead {

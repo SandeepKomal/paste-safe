@@ -5,10 +5,14 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 
 ## Page
 
-- The tool comes first. The home page opens with a short hero (one headline, one
-  sentence, three facts) and the tool right under it. Everything after the tool
-  explains, and a visitor never has to scroll through it to use the tool.
-- After the tool, in order: the film, the gallery ("Take a closer look"), the
+- The hero is the film's stage. A badge, a two-line headline (the promise in ink, the
+  second line in `--faint`), one sentence, the actions and one quiet line of facts sit
+  centred above the film. As the visitor scrolls, the words step back and the film
+  grows until it fills the screen, on the same white page, then the tool rises.
+- The tool comes right after the film, and the hero's "Paste a log" jumps straight
+  to it with its text selected, so a paste replaces the example. One primary action
+  per screen.
+- After the tool, in order: the gallery ("Take a closer look"), the
   scrolling "How it works" story and the questions. Add to one of these before you
   add a section, and do not explain the same thing twice.
 - Long reference material (the full coverage list, how to check the build) goes
@@ -28,6 +32,7 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 - Text uses ink `#1d1d1f`, the greys, or an accent's `-ink` shade, never a bright
   accent. No red, orange or green tints, including warm beiges.
 - Shadows are neutral and soft: `rgb(0 0 0 / …)`, never tinted with an accent.
+  Borders are the `--rule` hairline.
 
 ## Shape and type
 
@@ -35,12 +40,12 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   pills fully round.
 - The system font only. Sentence case for every label and heading. No uppercase
   labels.
-- Full-width black `.is-dark` sections (the film) use the `--night-*` tokens. The
-  header turns dark over them by itself (`src/ui/feel.js`).
+- A full-width black section, if one is added, uses `.is-dark` and the `--night-*`
+  tokens. The header turns dark over it by itself (`src/ui/feel.js`).
 
 ## Motion
 
-- Motion says something: the film grows as you scroll, the gallery moves on, the
+- Motion says something: the film grows out of the hero as you scroll, the gallery moves on, the
   story's stage follows the chapter being read, sections fade up once.
 - Gestures follow the pointer and settle on springs (`src/ui/spring.js`). Buttons
   react on press.

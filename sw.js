@@ -33,6 +33,7 @@ const FILES = [
   "src/ui/spring.js",
   "src/ui/feel.js",
   "src/ui/film.js",
+  "src/ui/hero.js",
   "src/ui/frame.js",
   "src/ui/menu.js",
   "src/ui/dom.js",

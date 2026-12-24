@@ -51,15 +51,32 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <h1 id="heroTitle">Hide secrets before you paste logs into AI.</h1>
-      <p class="hero__lede">Keys, passwords, tokens, IPs and emails become labels like <code>[AWS_KEY_1]</code>. When the AI answers, your real values go back in. Nothing leaves this tab.</p>
-      <ul class="hero__facts">
-        <li><b id="figRequests">0</b>&nbsp;requests to other sites</li>
-        <li><b id="figRules">53</b>&nbsp;kinds of secret</li>
-        <li>Free and open source</li>
-      </ul>
-      <a class="hero__how" href="#how">See how it works <span aria-hidden="true">›</span></a>
+
+    <section class="hero pin pin--film" aria-labelledby="heroTitle" data-pin="film">
+      <div class="pin__stage film__stage">
+        <div class="hero__copy">
+          <p class="hero__badge"><span class="hero__dot" aria-hidden="true"></span>Free and open source. Runs in your browser.</p>
+          <h1 id="heroTitle">Paste logs into AI. <span>Keep the secrets.</span></h1>
+          <p class="hero__lede">Keys, passwords, tokens, IPs and emails become labels before you share. The AI's answer comes back with your real values in it. Nothing leaves this tab.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="#tool" data-start>Paste a log</a>
+            <a class="btn btn--quiet btn--lg" href="#how">See how it works <span aria-hidden="true">›</span></a>
+          </div>
+          <p class="hero__facts"><b id="figRequests">0</b> requests to other sites <span aria-hidden="true">·</span> <b id="figRules">53</b> kinds of secret <span aria-hidden="true">·</span> MIT licence</p>
+        </div>
+        <div class="film__frame">
+          <video class="film__video film__video--wide" data-film muted loop playsinline poster="assets/film/paste-safe-wide.png" aria-describedby="filmText">
+            <source data-src="assets/film/paste-safe-wide.webm" type="video/webm">
+            <source data-src="assets/film/paste-safe-wide.mp4" type="video/mp4">
+          </video>
+          <video class="film__video film__video--tall" data-film muted loop playsinline poster="assets/film/paste-safe-tall.png" aria-describedby="filmText">
+            <source data-src="assets/film/paste-safe-tall.webm" type="video/webm">
+            <source data-src="assets/film/paste-safe-tall.mp4" type="video/mp4">
+          </video>
+          <button class="film__toggle" type="button" data-film-toggle aria-label="Play the film"><i aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <p class="visually-hidden" id="filmText">A 24-second film without sound. You copy a log with Ctrl C and paste it into Paste-Safe with Ctrl V. Its password, host, IP address, AWS key and email turn into labels such as [HOST_1]. You ask an AI about the masked log, paste its answer back, and the labels turn back into your real values.</p>
     </section>
 
     <section class="tool" id="tool" aria-labelledby="toolTitle">
@@ -197,23 +214,6 @@
 
     <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
 
-    <section class="pin pin--film is-dark" aria-labelledby="filmTitle" data-pin="film">
-      <div class="pin__stage film__stage">
-        <h2 class="film__title" id="filmTitle">Ctrl C. Ctrl V. <span>Nothing leaves your screen.</span></h2>
-        <div class="film__frame">
-          <video class="film__video film__video--wide" data-film muted loop playsinline poster="assets/film/paste-safe-wide.png" aria-describedby="filmText">
-            <source data-src="assets/film/paste-safe-wide.webm" type="video/webm">
-            <source data-src="assets/film/paste-safe-wide.mp4" type="video/mp4">
-          </video>
-          <video class="film__video film__video--tall" data-film muted loop playsinline poster="assets/film/paste-safe-tall.png" aria-describedby="filmText">
-            <source data-src="assets/film/paste-safe-tall.webm" type="video/webm">
-            <source data-src="assets/film/paste-safe-tall.mp4" type="video/mp4">
-          </video>
-          <button class="film__toggle" type="button" data-film-toggle aria-label="Play the film"><i aria-hidden="true"></i></button>
-        </div>
-      </div>
-      <p class="visually-hidden" id="filmText">A 24-second film without sound. You copy a log with Ctrl C and paste it into Paste-Safe with Ctrl V. Its password, host, IP address, AWS key and email turn into labels such as [HOST_1]. You ask an AI about the masked log, paste its answer back, and the labels turn back into your real values.</p>
-    </section>
 
     <section class="closer" aria-labelledby="closerTitle">
       <div class="closer__head" data-reveal>

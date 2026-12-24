@@ -37,6 +37,9 @@
       <section class="release" id="vunreleased">
         <h2>Coming next <span class="release__tag">In progress</span></h2>
         <ul>
+          <li>Security: the lint tooling's minimatch is pinned to 11.0.22 and cross-spawn moves to 7.1.2, closing new advisories against both (minimatch 11.0.3 had become vulnerable). Neither ships to visitors</li>
+          <li>"Paste a log" leaves clicks with a modifier key alone, so it can open the tool in a new tab</li>
+          <li>A visual audit test renders every page in all six browser projects, fails on anything that sticks out past the screen's edge, and keeps a full-page screenshot of each for CI's visual audit artifact. tools/screenshots.mjs retakes the README screenshots, which now show the new design</li>
           <li>A new hero built around the film: the promise sits centred above it and the film plays in place as a white card, with the tool right after it. "Paste a log" jumps to the tool with the example selected, ready to paste over</li>
           <li>The home page is shorter: the hero and film, the tool, then the gallery, the "How it works" story and a few questions. The product scene, the statement, the number tiles, "Why not just paste it?", the use-case ring and the Coverage and Verify sections are gone; the live coverage list and the self-host commands now sit inside the questions</li>
           <li>Plain surfaces everywhere: no coloured wash behind the pages, and buttons, switches, lines and headline words use solid colours instead of gradients. STYLE.md describes the style</li>

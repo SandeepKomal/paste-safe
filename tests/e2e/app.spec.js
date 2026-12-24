@@ -171,6 +171,16 @@ test("the main layout is two columns on desktop and one on phones", async ({ pag
 });
 
 test.describe("hero", () => {
+test("Paste a log opens the tool with the example selected, ready to paste over", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-start]").click();
+  await expect(page.locator("#input")).toBeFocused();
+  const sel = await page.locator("#input").evaluate(e => { const t = /** @type {HTMLTextAreaElement} */ (e); return [t.selectionStart, t.selectionEnd, t.value.length]; });
+  expect(sel[0]).toBe(0);
+  expect(sel[1]).toBe(sel[2]);
+  expect(sel[2]).toBeGreaterThan(0);
+});
+
 test("the page links are in the header, behind a menu button on narrow screens", async ({ page, viewport }) => {
   await page.goto("/");
   const links = page.locator("#pageNav a:not(.nav__build)");
@@ -374,14 +384,12 @@ test("the film pins and grows until it fills the screen", async ({ page }) => {
 test("the film is not downloaded until it stays on screen, and then only the cut that is shown", async ({ page, viewport }) => {
   const fetched = [];
   page.on("request", r => { if (/\/assets\/film\/.*\.(webm|mp4)$/.test(r.url())) fetched.push(r.url()); });
-  await page.goto("/");
+  // Opening the page at the tool leaves the film off screen, so nothing is fetched.
+  await page.goto("/#tool");
   await page.waitForLoadState("load");
-  // Scrolling past the film fetches nothing.
-  await page.evaluate(() => scrollBy(0, 200));
-  await page.locator("#tool").scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   expect(fetched).toEqual([]);
-  await page.locator(".film__frame").scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollTo(0, 0));
   await expect.poll(() => page.locator("[data-film] source[src]").count()).toBeGreaterThan(0);
   const other = (viewport?.width ?? 1280) <= 640 ? "-wide." : "-tall.";
   expect(fetched.filter(u => u.includes(other))).toEqual([]);
@@ -392,8 +400,8 @@ test("reduced motion leaves everything in place", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/has-motion/);
   expect(await page.locator(".closer__head").evaluate(e => getComputedStyle(e).opacity)).toBe("1");
-  // Without motion the film is an ordinary section, not a tall pinned one.
-  expect(await page.locator("[data-pin=film]").evaluate(e => e.offsetHeight < innerHeight * 1.5)).toBe(true);
+  // Without motion the hero and film are an ordinary section, as tall as their content, not a tall pinned one.
+  expect(await page.locator("[data-pin=film]").evaluate(e => Math.abs(e.offsetHeight - /** @type {HTMLElement} */ (e.firstElementChild).offsetHeight) < 80)).toBe(true);
   expect(await page.locator(".pin--film .pin__stage").evaluate(e => getComputedStyle(e).position)).toBe("static");
   // The gallery and the film stay still until asked.
   await expect(page.locator("[data-closer-play]")).toBeHidden();

@@ -34,8 +34,8 @@ server code, no build step, no network requests.
   back, and visor blue `#3db8ff` marks only what is live or scanning (keep it small). Text
   uses the `-ink` shades, never the bright ones. Use no red, orange or green tints,
   including warm beiges. Ink is `#1d1d1f`; greys are neutral or slightly cool.
-- Product-page rhythm: white sections with soft rounded tiles (28px). The hero is the film's
-  stage: the film grows out of it as you scroll. A black `.is-dark` section uses the
+- Product-page rhythm: white sections with soft rounded tiles (28px). The hero holds the
+  film, which plays in place under the headline. A black `.is-dark` section uses the
   `--night-*` tokens, and the header turns dark over it by itself (`feel.js`).
 - Motion follows the pointer and settles on springs (`src/ui/spring.js`): drags track 1:1,
   a flick's momentum decides where things land, edges stretch instead of stopping, and a new

@@ -5,10 +5,10 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 
 ## Page
 
-- The hero is the film's stage. A badge, a two-line headline (the promise in ink, the
-  second line in `--faint`), one sentence, the actions and one quiet line of facts sit
-  centred above the film. As the visitor scrolls, the words step back and the film
-  grows until it fills the screen, on the same white page, then the tool rises.
+- The hero: a badge, a two-line headline (the promise in ink, the second line in
+  `--faint`), one sentence, the actions and one quiet line of facts, centred above
+  the film. The film plays in place as a white card with a hairline and a soft
+  shadow; nothing pins or grows it.
 - The tool comes right after the film, and the hero's "Paste a log" jumps straight
   to it with its text selected, so a paste replaces the example. One primary action
   per screen.
@@ -45,7 +45,7 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 
 ## Motion
 
-- Motion says something: the film grows out of the hero as you scroll, the gallery moves on, the
+- Motion says something: the film plays in the hero, the gallery moves on, the
   story's stage follows the chapter being read, sections fade up once.
 - Gestures follow the pointer and settle on springs (`src/ui/spring.js`). Buttons
   react on press.

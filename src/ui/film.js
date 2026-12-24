@@ -53,7 +53,7 @@ export function wireFilm() {
     clearTimeout(timer);
     if (seen && !settled) timer = setTimeout(() => { settled = seen; sync(); }, 300);
     sync();
-  }, { threshold: 0.4 }).observe(frame);
+  }, { threshold: 0.2 }).observe(frame);
   document.addEventListener("visibilitychange", sync);
   matchMedia("(max-width: 640px)").addEventListener("change", sync);
   show(false);

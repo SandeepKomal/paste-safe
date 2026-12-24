@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- A new hero built around the film: the promise sits centred above it, then steps back while the film grows to fill the screen on the white page, and the tool rises after it. "Paste a log" jumps to the tool with the example selected, ready to paste over
+- A new hero built around the film: the promise sits centred above it and the film plays in place as a white card, with the tool right after it. "Paste a log" jumps to the tool with the example selected, ready to paste over
 - The home page is shorter: the hero and film, the tool, then the gallery, the "How it works" story and a few questions. The product scene, the statement, the number tiles, "Why not just paste it?", the use-case ring and the Coverage and Verify sections are gone; the live coverage list and the self-host commands now sit inside the questions
 - Plain surfaces everywhere: no coloured wash behind the pages, and buttons, switches, lines and headline words use solid colours instead of gradients. STYLE.md describes the style
 - Security: a real value put back inside a link to a site your text never named is outlined, and the note says so. A log can carry text that asks the AI to build such a link, which would hand a real key to that site once restored

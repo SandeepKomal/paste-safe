@@ -105,32 +105,13 @@ test("the version shown on the page matches package.json and the changelog", asy
   assert.ok(read("sw.js").includes(`"paste-safe-${VERSION}"`), "sw.js cache name has another version");
 });
 
-test("the hero example shows what the detector really produces", async () => {
-  const { detect } = await import("../../src/core/detect.js");
-  const { mask, toText } = await import("../../src/core/transform.js");
-  const { RULES } = await import("../../src/core/rules.js");
-  const html = read("index.html");
-  const text = id => {
-    let pre = html.match(new RegExp(`<pre id="${id}">([\\s\\S]*?)</pre>`))?.[1] ?? "";
-    // The example uses only these tags; anything else fails the check below.
-    for (const tag of ['<span class="c">', "</span>", "<mark>", "</mark>", "<em>", "</em>"]) pre = pre.replaceAll(tag, "");
-    assert.doesNotMatch(pre, /[<>]/, `#${id} holds markup the test does not expect`);
-    return pre.replaceAll("&amp;", "&");
-  };
-  const raw = text("heroRaw");
-  assert.ok(raw.length > 0);
-  const { spans, findings } = detect(raw);
-  assert.equal(toText(mask(raw, spans)), text("heroSafe"));
-  assert.match(html, new RegExp(`>${findings.length} hidden<`));
-  assert.match(html, new RegExp(`<dt id="figRules"[^>]*>${RULES.length}</dt>`));
+test("the stylesheet uses plain colours, never gradients", () => {
+  assert.doesNotMatch(read("css/style.css"), /gradient\(/, "STYLE.md: no gradients anywhere");
 });
 
-test("every reel card shows a label the detector really uses", async () => {
+test("the hero counts the detector's own rules", async () => {
   const { RULES } = await import("../../src/core/rules.js");
-  const types = new Set(RULES.map(r => r.type));
-  const labels = [...read("index.html").replaceAll("<wbr>", "").matchAll(/<code class="reel__label">\[([A-Z_]+)_\d+\]<\/code>/g)].map(m => m[1]);
-  assert.equal(labels.length, 10);
-  for (const type of labels) assert.ok(types.has(type), `${type} is not a detector type`);
+  assert.match(read("index.html"), new RegExp(`<b id="figRules">${RULES.length}</b>`));
 });
 
 test("the changelog page lists every release and change in CHANGELOG.md", () => {

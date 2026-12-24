@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- The home page puts the tool first: a short hero with the tool right under it, then the film, the gallery, the "How it works" story and a few questions. The product scene, the statement, the number tiles, "Why not just paste it?", the use-case ring and the Coverage and Verify sections are gone; the live coverage list and the self-host commands now sit inside the questions
+- Plain surfaces everywhere: no coloured wash behind the pages, and buttons, switches, lines and headline words use solid colours instead of gradients. STYLE.md describes the style
 - Security: a real value put back inside a link to a site your text never named is outlined, and the note says so. A log can carry text that asks the AI to build such a link, which would hand a real key to that site once restored
 - Security: the text boxes stay disabled until the page has checked it is not inside another site's frame, so a frame that blocks scripts can't show a tool that takes text and masks nothing
 - Security: the AI's answer box is no longer kept in the browser's form history, plain mode also blurs the word list, and the hover preview clears the value it showed when it closes

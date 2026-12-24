@@ -69,7 +69,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      // Other sites on sandeepkomal.github.io share this origin, so only our own old caches go.
+      // A copy may share its origin with other sites, so only our own old caches go.
       .then(keys => Promise.all(keys.filter(k => k.startsWith("paste-safe-") && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim()),
   );

@@ -5,7 +5,7 @@ server code, no database, no build step and nothing to install at runtime. Any w
 server that can serve files can host it, inside your network or on the internet.
 
 Hosting your own copy means you choose exactly which code your team runs, and you can
-add security headers that GitHub Pages cannot send.
+send the security headers yourself.
 
 ## 1. Get a copy
 
@@ -22,7 +22,7 @@ Read the code before you deploy it. The parts that touch your text are small:
 
 ## 2. Copy only the files the site needs
 
-These are the same files the GitHub Pages workflow publishes:
+These are the same files `tools/build-site.sh` publishes:
 
 ```
 index.html  privacy.html  terms.html  security.html  changelog.html  source.html
@@ -155,8 +155,8 @@ on Azure, or a `_headers` file on Cloudflare Pages).
 2. Open the browser's developer tools, **Network** tab, and use the tool: every
    request should go to your own address.
 3. Check the response headers on `index.html` include the ones from step 4.
-4. The version pill in the header shows the version you deployed. (GitHub Pages also
-   adds the commit; on your own server it shows the version only, unless you set
+4. The version pill in the header shows the version you deployed. (The live site also
+   shows the commit; on your own server it shows the version only, unless you set
    `COMMIT` in `src/version.js` during deployment as `tools/build-site.sh` does.)
 
 ## 7. Updating

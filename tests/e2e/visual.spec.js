@@ -28,8 +28,9 @@ for (const path of PAGES) {
       return { page: document.documentElement.scrollWidth - vw, elements: out.slice(0, 10) };
     });
     expect(overflow).toEqual({ page: 0, elements: [] });
-    await page.screenshot({ path: info.outputPath(`${path === "/" ? "home" : path.slice(1, -5)}.png`), fullPage: true });
+    // Checked before the screenshot: WebKit's screenshot adds a stylesheet that the page's CSP refuses.
     expect(problems).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`${path === "/" ? "home" : path.slice(1, -5)}.png`), fullPage: true });
   });
 }
 

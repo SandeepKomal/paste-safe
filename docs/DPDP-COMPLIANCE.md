@@ -25,8 +25,8 @@ Paste-Safe processes the text people paste **only in their own browser**. Nothin
 | Reasonable security safeguards | DPDP Act s.8(5); Rules | Done | CSP, no third-party code or fonts, text inserted as text only, automated tests, CodeQL |
 | Breach notification to Board and users | DPDP Act s.8(6); Rules | Process stated | Notice section 8; reports go through `SECURITY.md` |
 | Children's data and parental consent | DPDP Act s.9 | Not applicable | No data collected from anyone; stated in the notice |
-| Cross-border transfer | DPDP Act s.16 | Not applicable | No transfers by the maintainer; GitHub hosting is disclosed |
-| Processors | DPDP Act s.8(2) | Disclosed | GitHub Pages hosting, under GitHub's privacy statement |
+| Cross-border transfer | DPDP Act s.16 | Not applicable | No transfers by the maintainer; Cloudflare and GitHub hosting are disclosed |
+| Processors | DPDP Act s.8(2) | Disclosed | Cloudflare Pages and GitHub Pages hosting, under each one's privacy policy; no analytics turned on |
 | Notice in Eighth Schedule languages on request | Rules | Offered | Notice section 11 |
 | Terms of use, no-warranty disclaimer | Good practice; MIT License | Done | [`terms.html`](../terms.html) |
 

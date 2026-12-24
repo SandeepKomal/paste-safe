@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
-/** Everything the Pages workflow publishes. */
+/** Everything tools/build-site.sh publishes, apart from the _headers file. */
 const SHIPPED = ["index.html", "privacy.html", "terms.html", "security.html", "changelog.html", "source.html", "sw.js", "manifest.webmanifest", "css", "src", "assets"];
 
 const walk = p => (statSync(join(ROOT, p)).isDirectory() ? readdirSync(join(ROOT, p)).flatMap(f => walk(join(p, f))) : [p]);
@@ -129,4 +129,24 @@ test("the README diagrams are inert and match the accuracy report", () => {
   }
   const [, hidden, total] = read("docs/ACCURACY.md").match(/\*\*Total\*\*\s*\|\s*\*\*(\d+) \/ (\d+)/) ?? [];
   assert.match(read("docs/diagrams/accuracy.svg"), new RegExp(`${hidden} of ${total} made-up secrets hidden`));
+});
+
+test("the build script publishes every shipped file", () => {
+  const copy = read("tools/build-site.sh").match(/^cp -r ([^\n]*(?:\\\n[^\n]*)*) _site\/$/m);
+  assert.ok(copy, "tools/build-site.sh has no cp line");
+  assert.deepEqual(copy[1].replace(/\\\n/g, " ").split(/\s+/).filter(Boolean).sort(), [...SHIPPED, "_headers"].sort());
+});
+
+test("the response headers repeat the pages' CSP and refuse framing", () => {
+  const headers = read("_headers");
+  const csp = headers.match(/^ {2}Content-Security-Policy: (.+)$/m)?.[1];
+  for (const page of files.filter(f => f.endsWith(".html"))) {
+    const meta = read(page).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+    assert.equal(csp, `${meta}; frame-ancestors 'none'`, `_headers and ${page} disagree`);
+  }
+  assert.match(headers, /^ {2}X-Frame-Options: DENY$/m);
+  assert.match(headers, /^ {2}X-Content-Type-Options: nosniff$/m);
+  // The service worker swaps the pages' policy for one that only lets it fetch this site.
+  const worker = headers.slice(headers.indexOf("\n/sw.js\n"));
+  assert.match(worker, /^ {2}! Content-Security-Policy\n {2}Content-Security-Policy: default-src 'none'; connect-src 'self'$/m);
 });

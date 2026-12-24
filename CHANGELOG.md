@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Ready for Cloudflare Pages: tools/build-site.sh builds the site for GitHub Pages and Cloudflare Pages alike, and stops if it has no commit to stamp. On Cloudflare, `_headers` sends the page's CSP as a real header with `frame-ancestors 'none'`, X-Frame-Options, nosniff, a no-referrer policy and HSTS, which closes the framing gap GitHub Pages can't. A unit test keeps those headers in step with each page's own CSP. The service worker gets its own policy there that lets it fetch only this site's files, and caches each page under its address without ".html", since Cloudflare redirects /privacy.html to /privacy; without both, the offline copy would not work on Cloudflare. The privacy notice names both hosts
 - Security: the lint tooling's minimatch is pinned to 11.0.22 and cross-spawn moves to 7.1.2, closing new advisories against both (minimatch 11.0.3 had become vulnerable). Neither ships to visitors
 - "Paste a log" leaves clicks with a modifier key alone, so it can open the tool in a new tab
 - A visual audit test renders every page in all six browser projects, fails on anything that sticks out past the screen's edge, and keeps a full-page screenshot of each for CI's visual audit artifact. tools/screenshots.mjs retakes the README screenshots, which now show the new design

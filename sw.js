@@ -1,7 +1,7 @@
 // Lets Paste-Safe open offline and be installed as an app. Only this site's own
 // files are cached. Network first, so online visits always get the latest version.
 
-// The Pages workflow appends the deployed commit, so each deploy gets a fresh cache.
+// tools/build-site.sh appends the deployed commit, so each deploy gets a fresh cache.
 const CACHE = "paste-safe-2.1.0";
 const FILES = [
   "./",
@@ -45,8 +45,25 @@ const FILES = [
   "src/ui/store.js",
 ];
 
+// Cloudflare Pages redirects /privacy.html to /privacy and /index.html to /, so each
+// page is cached under its address without ".html", whichever form was asked for.
+const key = path => path.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+
+// A response that followed a redirect can't answer a page visit, so store a plain copy.
+const plain = res =>
+  res.redirected ? new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }) : res;
+
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.all(FILES.map(async f => {
+        const url = new URL(f, self.location.href);
+        const res = await fetch(url, { cache: "no-cache" });
+        if (!res.ok) throw new Error(`${url.pathname} answered ${res.status}`);
+        await c.put(key(url.pathname), plain(res));
+      })))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", e => {
@@ -61,7 +78,8 @@ self.addEventListener("activate", e => {
 // Only the files above are cached, each under its own path, so query strings can't
 // fill the cache with copies. Offline, a page visit falls back to the tool; any other
 // request that misses fails instead of being answered with HTML.
-const SHELL = new Set(FILES.map(f => new URL(f, self.location.href).pathname));
+const SHELL = new Set(FILES.map(f => key(new URL(f, self.location.href).pathname)));
+const HOME = key(new URL("./", self.location.href).pathname);
 
 self.addEventListener("fetch", e => {
   const req = e.request;
@@ -69,22 +87,23 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || req.destination === "video" || req.headers.has("range")) return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  const known = SHELL.has(url.pathname);
+  const path = key(url.pathname);
+  const known = SHELL.has(path);
   if (!known && req.mode !== "navigate") return;
   e.respondWith(
     fetch(req)
       .then(res => {
         if (known && res.ok && res.type === "basic") {
           const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(url.pathname, copy));
+          caches.open(CACHE).then(c => c.put(path, plain(copy)));
         }
         return res;
       })
       .catch(async () => {
         // Look only in our own cache; a search across all caches would include other sites' caches.
         const cache = await caches.open(CACHE);
-        return (known ? await cache.match(url.pathname) : undefined) ??
-          (req.mode === "navigate" ? await cache.match("index.html") : undefined) ??
+        return (known ? await cache.match(path) : undefined) ??
+          (req.mode === "navigate" ? await cache.match(HOME) : undefined) ??
           Response.error();
       }),
   );

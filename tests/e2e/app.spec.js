@@ -1,16 +1,5 @@
 import { test, expect } from "@playwright/test";
-
-/** Fails the test on any console error, uncaught exception or request to another site. */
-function watchProblems(page) {
-  const problems = [];
-  page.on("console", m => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
-  page.on("pageerror", e => problems.push(`exception: ${e.message}`));
-  page.on("request", r => {
-    const url = new URL(r.url());
-    if (!["data:", "blob:"].includes(url.protocol) && url.host !== "127.0.0.1:4173") problems.push(`external request: ${r.url()}`);
-  });
-  return problems;
-}
+import { watchProblems } from "./problems.js";
 
 test.describe("the tool", () => {
 test.beforeEach(async ({ page }) => {
@@ -179,6 +168,18 @@ test("Paste a log opens the tool with the example selected, ready to paste over"
   expect(sel[0]).toBe(0);
   expect(sel[1]).toBe(sel[2]);
   expect(sel[2]).toBeGreaterThan(0);
+});
+
+test("Paste a log leaves a click with a modifier key to the browser", async ({ page }) => {
+  await page.goto("/");
+  const prevented = await page.locator("[data-start]").evaluate(a => {
+    const e = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+    // Stop the browser acting on it, after the page's own handler has run.
+    addEventListener("click", ev => ev.preventDefault(), { once: true });
+    a.dispatchEvent(e);
+    return e.defaultPrevented && document.activeElement?.id === "input";
+  });
+  expect(prevented).toBe(false);
 });
 
 test("the page links are in the header, behind a menu button on narrow screens", async ({ page, viewport }) => {

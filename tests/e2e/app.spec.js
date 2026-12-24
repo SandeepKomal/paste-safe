@@ -171,38 +171,6 @@ test("the main layout is two columns on desktop and one on phones", async ({ pag
 });
 
 test.describe("hero", () => {
-test("the reel shows ten use cases and stops for reduced motion", async ({ page }) => {
-  await page.goto("/");
-  const stage = page.locator("[data-privacy-reel-stage]");
-  await expect(page.locator("[data-privacy-card]")).toHaveCount(10);
-  const geometry = await stage.evaluate(e => {
-    const st = getComputedStyle(e);
-    const radius = Number.parseFloat(st.getPropertyValue("--privacy-reel-radius"));
-    return { radius, width: Number.parseFloat(st.getPropertyValue("--privacy-card-width")), expected: 2 * radius * Math.tan(Math.PI / 10) + 1.5 };
-  });
-  expect(geometry.radius).toBeGreaterThan(0);
-  expect(Math.abs(geometry.width - geometry.expected)).toBeLessThan(1);
-  const reel = page.locator("[data-privacy-reel]");
-  await expect.poll(() => reel.evaluate(e => getComputedStyle(e).animationName)).toBe("reel-spin");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => reel.evaluate(e => getComputedStyle(e).animationName)).toBe("none");
-});
-
-test("every reel card keeps its text inside its edges", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const problems = await page.evaluate(() => [...document.querySelectorAll("[data-privacy-card]")].flatMap(card => {
-    const out = [];
-    for (const el of card.children) {
-      if (el.offsetLeft + el.offsetWidth > card.clientWidth - 4) out.push(`${el.className} is wider than its card`);
-      if (!el.classList.contains("reel__raw") && el.scrollWidth > el.clientWidth + 1) out.push(`${el.className} overflows`);
-    }
-    if (card.scrollHeight > card.clientHeight + 1) out.push("content is taller than the card");
-    return out.map(o => `${card.querySelector("b")?.textContent}: ${o}`);
-  }));
-  expect(problems).toEqual([]);
-});
-
 test("the page links are in the header, behind a menu button on narrow screens", async ({ page, viewport }) => {
   await page.goto("/");
   const links = page.locator("#pageNav a:not(.nav__build)");
@@ -216,17 +184,17 @@ test("the page links are in the header, behind a menu button on narrow screens",
   await expect(links.first()).toBeHidden();
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(links).toHaveText(["How it works", "Coverage", "Verify", "Sandeep Komal"]);
+  await expect(links).toHaveText(["How it works", "FAQ", "Privacy", "Sandeep Komal"]);
   // Phones have no room for the version pill in the header, so the menu shows it.
   await expect(page.locator("#buildMenu")).toHaveText(/^v\d+\.\d+\.\d+/);
   await expect(page.locator("#buildMenu")).toBeVisible({ visible: (viewport?.width ?? 1280) <= 640 });
-  await expect(page.getByRole("link", { name: "Coverage" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "FAQ" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(links.first()).toBeHidden();
   await button.click();
-  await page.getByRole("link", { name: "Coverage" }).click();
+  await page.getByRole("link", { name: "FAQ" }).click();
   await expect(button).toHaveAttribute("aria-expanded", "false");
-  await expect(page).toHaveURL(/#coverage$/);
+  await expect(page).toHaveURL(/#faq$/);
 });
 
 test("the logo is in the header and the footer", async ({ page }) => {
@@ -239,17 +207,18 @@ test("the logo is in the header and the footer", async ({ page }) => {
   await expect(page.locator(".footer")).toContainText("© 2026 Paste-Safe · Sandeep Komal Pothu");
 });
 
-test("the figures show live counts", async ({ page }) => {
+test("the hero shows live counts", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#figRequests")).toHaveText("0");
   await expect(page.locator("#figRules")).toHaveText(/^\d{2,}$/);
-  await expect(page.locator(".product")).toContainText("[AWS_KEY_1]");
 });
 
 test("the phone action bar appears over the tool and copies the safe text", async ({ page, context, browserName, viewport }) => {
   test.skip((viewport?.width ?? 1280) > 640, "The action bar is for phones.");
   const bar = page.locator("#actionbar");
   await page.goto("/");
+  // The tool is on the first screen, so start away from it.
+  await page.locator(".footer").scrollIntoViewIfNeeded();
   await expect(bar).not.toHaveClass(/is-shown/);
   await page.locator(".ledger").evaluate(e => e.scrollIntoView({ block: "start" }));
   await expect(bar).toHaveClass(/is-shown/);
@@ -357,59 +326,13 @@ test("the gallery can be dragged and settles on a card", async ({ page, viewport
 });
 
 test.describe("scroll effects", () => {
-test("sections fade in, headlines light up and the figure counts up", async ({ page }) => {
+test("sections fade in as they come into view", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/has-motion/);
-  const card = page.locator(".coverage__card");
-  await card.scrollIntoViewIfNeeded();
-  await expect(card).toHaveClass(/is-in/);
-  await expect.poll(() => card.evaluate(e => Number(getComputedStyle(e).opacity))).toBe(1);
-  const lastWord = page.locator("#coverageTitle .word").last();
-  await page.locator("#coverageTitle").evaluate(e => scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * 0.25));
-  await expect.poll(() => lastWord.evaluate(e => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.95);
-  await expect(page.locator("#coverageTitle")).toHaveText("What this copy catches.");
-  await page.locator(".figures").scrollIntoViewIfNeeded();
-  await expect(page.locator("#figRules")).toHaveText(/^\d{2,}$/);
-  await expect.poll(async () => Number(await page.locator("#figRules").textContent())).toBeGreaterThan(40);
-});
-
-test("the pinned masking scene finds the secrets as you scroll", async ({ page }) => {
-  await page.goto("/");
-  const scene = page.locator("[data-pin=product]");
-  const pinTop = await scene.evaluate(e => e.getBoundingClientRect().top + scrollY);
-  await page.evaluate(y => scrollTo(0, y), pinTop);
-  await expect(page.locator("#heroCount")).toHaveText("0 hidden");
-  const end = await scene.evaluate(e => e.getBoundingClientRect().top + scrollY + e.offsetHeight - innerHeight);
-  await page.evaluate(y => scrollTo(0, y), end);
-  await expect(page.locator("#heroCount")).toHaveText("5 hidden");
-  const stage = await scene.locator(".pin__stage").boundingBox();
-  expect(Math.abs(stage?.y ?? 99)).toBeLessThan(2);
-});
-
-test("the gallery arrows step through the cards", async ({ page }) => {
-  await page.goto("/");
-  const track = page.locator("#closerTrack");
-  await track.scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-closer="-1"]')).toBeDisabled();
-  await page.locator('[data-closer="1"]').click();
-  await expect.poll(() => track.evaluate(e => e.scrollLeft)).toBeGreaterThan(100);
-  await expect(page.locator('[data-closer="-1"]')).toBeEnabled();
-});
-
-test("the gallery moves on by itself until paused", async ({ page }) => {
-  await page.goto("/");
-  const track = page.locator("#closerTrack");
-  await track.scrollIntoViewIfNeeded();
-  await page.mouse.move(1, 1);
-  await expect.poll(() => track.evaluate(e => e.scrollLeft), { timeout: 9000 }).toBeGreaterThan(100);
-  const play = page.locator("[data-closer-play]");
-  await expect(play).toHaveAttribute("aria-label", "Pause the gallery");
-  await play.click();
-  await expect(play).toHaveAttribute("aria-label", "Play the gallery");
-  const left = await track.evaluate(e => e.scrollLeft);
-  await page.mouse.move(1, 1);
-  await page.waitForTimeout(5500);
-  expect(Math.abs((await track.evaluate(e => e.scrollLeft)) - left)).toBeLessThan(2);
+  const head = page.locator(".closer__head");
+  await head.scrollIntoViewIfNeeded();
+  await expect(head).toHaveClass(/is-in/);
+  await expect.poll(() => head.evaluate(e => Number(getComputedStyle(e).opacity))).toBe(1);
 });
 
 test("the film shows the cut that fits the screen and the button pauses it", async ({ page, viewport }) => {
@@ -464,32 +387,14 @@ test("the film is not downloaded until it stays on screen, and then only the cut
   expect(fetched.filter(u => u.includes(other))).toEqual([]);
 });
 
-test("the masking scene rises over the pinned film", async ({ page }) => {
-  await page.goto("/");
-  const film = page.locator("[data-pin=film]");
-  const end = await film.evaluate(e => e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * 0.9);
-  await page.evaluate(y => scrollTo(0, y), end);
-  await expect.poll(() => film.evaluate(e => Number(e.style.getPropertyValue("--grow")))).toBe(1);
-  // The film is still pinned while the scene's sheet covers the lower part of the screen.
-  expect(await page.locator(".film__stage").boundingBox().then(b => Math.abs(b?.y ?? 99))).toBeLessThan(2);
-  const vh = page.viewportSize()?.height ?? 0;
-  const top = await page.locator("[data-pin=product]").evaluate(e => e.getBoundingClientRect().top);
-  expect(top).toBeGreaterThan(0);
-  expect(top).toBeLessThan(vh * 0.5);
-  const covered = await page.evaluate(h => document.elementFromPoint(innerWidth / 2, h * 0.9)?.closest("[data-pin]")?.getAttribute("data-pin"), vh);
-  expect(covered).toBe("product");
-});
-
 test("reduced motion leaves everything in place", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/has-motion/);
-  await expect(page.locator("#heroCount")).toHaveText("5 hidden");
-  expect(await page.locator(".coverage__card").evaluate(e => getComputedStyle(e).opacity)).toBe("1");
-  expect(await page.locator(".pin--product .product").evaluate(e => getComputedStyle(e).transform)).toBe("none");
-  // Without motion the scenes are ordinary sections, not tall pinned ones.
-  expect(await page.locator("[data-pin=product]").evaluate(e => e.offsetHeight < innerHeight * 1.5)).toBe(true);
-  expect(await page.locator(".pin--product .pin__stage").evaluate(e => getComputedStyle(e).position)).toBe("static");
+  expect(await page.locator(".closer__head").evaluate(e => getComputedStyle(e).opacity)).toBe("1");
+  // Without motion the film is an ordinary section, not a tall pinned one.
+  expect(await page.locator("[data-pin=film]").evaluate(e => e.offsetHeight < innerHeight * 1.5)).toBe(true);
+  expect(await page.locator(".pin--film .pin__stage").evaluate(e => getComputedStyle(e).position)).toBe("static");
   // The gallery and the film stay still until asked.
   await expect(page.locator("[data-closer-play]")).toBeHidden();
   await page.locator(".film__frame").scrollIntoViewIfNeeded();

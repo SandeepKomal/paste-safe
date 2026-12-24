@@ -27,18 +27,22 @@ server code, no build step, no network requests.
 
 ## Design
 
+`STYLE.md` is the full style guide; keep it in step with the CSS. In short:
+
 - White first, in the style of Apple's product pages, with three accents set as tokens
   on `:root`: violet `#5039ee` marks hidden values, pink `#f968cf` marks values that came
   back, and visor blue `#3db8ff` marks only what is live or scanning (keep it small). Text
   uses the `-ink` shades, never the bright ones. Use no red, orange or green tints,
   including warm beiges. Ink is `#1d1d1f`; greys are neutral or slightly cool.
 - Product-page rhythm: white sections with soft rounded tiles (28px), broken up by full-width
-  black `.is-dark` sections (the film, the statement, Verify). Inside them use the `--night-*`
+  black `.is-dark` sections (the film). Inside them use the `--night-*`
   tokens. The header turns to a dark material over them by itself (`feel.js`).
 - Motion follows the pointer and settles on springs (`src/ui/spring.js`): drags track 1:1,
   a flick's momentum decides where things land, edges stretch instead of stopping, and a new
   touch takes over from wherever the motion is. Damping 1 by default, about 0.8 only after a
   flick. Buttons react on press. Respect reduced motion, reduced transparency and more contrast.
+- Plain surfaces only: no gradients, coloured washes, glows or tinted shadows anywhere.
+- The home page puts the tool first; explanation comes after it, never before.
 - Every change must work on desktop and phones, with no sideways scrolling.
 - Scroll effects run only under `html.has-motion`; reduced motion gets a static page.
 - Pages about the site (`privacy`, `terms`, `security`, `changelog`, `source`) share a

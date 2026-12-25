@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The film starts by itself on iPhones. Both cuts were 4K H.264 at level 6.0, above what iPhones decode in hardware, and the VP9 WebM came first, which phones may decode in software. The cuts are now 1080x1350 (level 4.0) and 2560x1440 (level 5.0), the MP4 comes first, and the video is muted in code as well as in the markup. A phone now downloads 1.2 MB instead of 2.6 MB
 - The film plays on iPhones and iPads again. Cloudflare Pages answers every request for a file with the whole file, and Safari plays video only when the server sends the byte ranges it asks for, so a small Pages Function now does that for the film's files and nothing else. The film's play button is now a dark circle, so it shows on the light poster when a phone blocks autoplay, as Low Power Mode does
 - A Live site workflow checks the deployed site after each deploy and every day: the security headers, the service worker's policy, and byte ranges for the film. Tests run against a local server, which could not show that Cloudflare Pages ignores ranges
 - Paste-Safe now lives at https://paste-safe.pages.dev/ only. The GitHub Pages copy and its workflow are gone, so the site no longer shares an origin, and its browser storage, with any other pages. The privacy notice (version 1.1), README, social preview and docs name the new address

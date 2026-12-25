@@ -2,7 +2,9 @@
 
 A static site that masks secrets in logs before they are pasted into an AI, and puts
 the real values back into the answer. Everything runs in the visitor's tab: no
-server code, no build step, no network requests.
+server code that sees visitor text, no build step, no network requests. The one
+function, `functions/assets/film/[name].js`, only sends the film in byte ranges on
+Cloudflare Pages, which Safari needs to play video.
 
 ## Commands
 

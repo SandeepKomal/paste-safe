@@ -9,6 +9,11 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: globals.browser },
   },
   {
+    // Cloudflare Pages Functions run in a worker, like the service worker.
+    files: ["functions/**/*.js"],
+    languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: globals.serviceworker },
+  },
+  {
     files: ["sw.js"],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: globals.serviceworker },
   },

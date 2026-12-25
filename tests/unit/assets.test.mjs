@@ -150,3 +150,17 @@ test("the response headers repeat the pages' CSP and refuse framing", () => {
   const worker = headers.slice(headers.indexOf("\n/sw.js\n"));
   assert.match(worker, /^ {2}! Content-Security-Policy\n {2}Content-Security-Policy: default-src 'none'; connect-src 'self'$/m);
 });
+
+test("the film is encoded so phones can start it on their own", () => {
+  for (const cut of ["tall", "wide"]) {
+    // The level byte sits three bytes after the avcC box name. iPhones decode up to
+    // level 5.2 in hardware and may not autoplay, or play at all, above it.
+    const mp4 = readFileSync(join(ROOT, `assets/film/paste-safe-${cut}.mp4`));
+    const avcc = mp4.indexOf("avcC");
+    assert.ok(avcc > 0, `${cut}.mp4 is not H.264`);
+    assert.ok(mp4[avcc + 7] <= 51, `${cut}.mp4 is H.264 level ${mp4[avcc + 7] / 10}`);
+    // Browsers take the first source they accept; the MP4 must win over the WebM.
+    const html = read("index.html");
+    assert.ok(html.indexOf(`paste-safe-${cut}.mp4`) < html.indexOf(`paste-safe-${cut}.webm`), `${cut}.webm is listed first`);
+  }
+});

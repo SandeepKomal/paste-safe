@@ -6,6 +6,8 @@
 // the film has been on screen for a moment, because some browsers fetch video
 // whatever its preload says; then only the shown cut gets them, so visitors who
 // never stop here, or only scroll past, download none. The poster shows meanwhile.
+// The MP4 comes first: H.264 is decoded in hardware everywhere, while phones that
+// accept WebM may decode VP9 in software, too slowly to start on their own.
 
 export function wireFilm() {
   const cuts = /** @type {HTMLVideoElement[]} */ ([...document.querySelectorAll("[data-film]")]);
@@ -30,6 +32,9 @@ export function wireFilm() {
       s.src = s.dataset.src ?? "";
       s.removeAttribute("data-src");
     }
+    // iOS lets a video start without a tap only while it is muted, and can ignore the
+    // muted attribute once sources are added later, so set the property too.
+    v.muted = true;
     v.load();
   };
   const sync = () => {

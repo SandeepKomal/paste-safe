@@ -40,8 +40,8 @@ cp -r index.html privacy.html terms.html security.html changelog.html source.htm
       sw.js manifest.webmanifest css src assets /var/www/paste-safe/
 ```
 
-The 4K film in `assets/film/` is about 11 MB of the total, and a visitor downloads one
-cut of it (under 3 MB) only when they scroll to it. To leave it out, delete the four
+The film in `assets/film/` is about 6 MB of the total, and a visitor downloads one
+cut of it (under 2 MB) only when they scroll to it. To leave it out, delete the four
 `.mp4` and `.webm` files but keep the two `.png` posters: the film then shows a still
 image (and the browser logs a "not found" for the missing video).
 

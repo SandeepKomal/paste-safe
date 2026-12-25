@@ -32,12 +32,12 @@ for (const cut of cuts) {
   await page.close();
   if (stills) continue;
   const input = ["-y", "-framerate", String(fps), "-i", join(dir, "%04d.png")];
-  const sizes = cut === "landscape" ? [["4k", "3840:2160"], ["1440", "2560:1440"]] : [["4k", "2160:2700"], ["web", "1080:1350"]];
-  for (const [name, size] of sizes) {
-    const base = join(out, `paste-safe-${cut}-${name}`);
-    const vf = ["-vf", `scale=${size}:flags=lanczos,format=yuv420p`];
-    execFileSync("ffmpeg", [...input, ...vf, "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-tune", "animation", "-profile:v", "high", "-movflags", "+faststart", "-an", `${base}.mp4`], { stdio: "inherit" });
-    execFileSync("ffmpeg", [...input, ...vf, "-c:v", "libvpx-vp9", "-crf", "32", "-b:v", "0", "-row-mt", "1", "-an", `${base}.webm`], { stdio: "inherit" });
-  }
+  // Sizes and H.264 levels every phone decodes in hardware: above level 5.2, iPhones
+  // may refuse to autoplay a video or decode it at all.
+  const [size, level] = cut === "landscape" ? ["2560:1440", "5.0"] : ["1080:1350", "4.0"];
+  const base = join(out, `paste-safe-${cut}`);
+  const vf = ["-vf", `scale=${size}:flags=lanczos,format=yuv420p`];
+  execFileSync("ffmpeg", [...input, ...vf, "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-tune", "animation", "-profile:v", "high", "-level:v", level, "-movflags", "+faststart", "-an", `${base}.mp4`], { stdio: "inherit" });
+  execFileSync("ffmpeg", [...input, ...vf, "-c:v", "libvpx-vp9", "-crf", "32", "-b:v", "0", "-row-mt", "1", "-an", `${base}.webm`], { stdio: "inherit" });
 }
 await browser.close();

@@ -30,7 +30,12 @@ for (const path of PAGES) {
     expect(overflow).toEqual({ page: 0, elements: [] });
     // Checked before the screenshot: WebKit's screenshot adds a stylesheet that the page's CSP refuses.
     expect(problems).toEqual([]);
-    await page.screenshot({ path: info.outputPath(`${path === "/" ? "home" : path.slice(1, -5)}.png`), fullPage: true });
+    // Browsers refuse images over 32767 pixels high, which a long page reaches at 3x on a
+    // phone, so the audit keeps the top of such a page.
+    const { height, scale } = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, scale: devicePixelRatio }));
+    const width = page.viewportSize()?.width ?? 0;
+    const clip = { x: 0, y: 0, width, height: Math.min(height, Math.floor(32767 / scale)) };
+    await page.screenshot({ path: info.outputPath(`${path === "/" ? "home" : path.slice(1, -5)}.png`), fullPage: true, clip });
   });
 }
 

@@ -182,10 +182,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .film__video--tall { display: none; }
 .film__toggle {
   position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 40px; height: 40px;
-  border: 0; border-radius: 50%; background: rgb(255 255 255 / 16%); color: #fff; cursor: pointer;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background-color .2s;
+  border: 0; border-radius: 50%; background: rgb(29 29 31 / 64%); color: #fff; cursor: pointer;
+  transition: background-color .2s;
 }
-.film__toggle:hover { background: rgb(255 255 255 / 26%); }
+.film__toggle:hover { background: rgb(29 29 31 / 80%); }
 .film__toggle i { width: 0; height: 0; margin-left: 3px; border-block: 7px solid transparent; border-left: 11px solid currentColor; }
 .film__toggle[data-state="playing"] i { width: 11px; height: 13px; margin-left: 0; border: 0; border-inline: 3.5px solid currentColor; }
 

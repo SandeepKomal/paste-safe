@@ -1,7 +1,9 @@
 # Self-hosting Paste-Safe
 
 Paste-Safe is a folder of static files: HTML, CSS, JavaScript and images. There is no
-server code, no database, no build step and nothing to install at runtime. Any web
+server code, no database, no build step and nothing to install at runtime. (On
+Cloudflare Pages, one small function in `functions/` sends the film in byte ranges,
+which other web servers do by themselves.) Any web
 server that can serve files can host it, inside your network or on the internet.
 
 Hosting your own copy means you choose exactly which code your team runs, and you can

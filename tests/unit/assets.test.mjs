@@ -57,7 +57,7 @@ test("the privacy notice lists every key the site stores", async () => {
 test("scripts never fetch or import from other sites", () => {
   // sw.js may fetch, but only this site's own files (it checks the origin).
   assert.match(read("sw.js"), /origin !== self\.location\.origin\) return;/);
-  // Other sites on the same github.io origin keep their own caches: ours must not touch them,
+  // Other sites on a shared origin keep their own caches: ours must not touch them,
   // and offline answers must come only from our own cache.
   assert.match(read("sw.js"), /k\.startsWith\("paste-safe-"\)/);
   assert.doesNotMatch(read("sw.js"), /caches\.match\(/);

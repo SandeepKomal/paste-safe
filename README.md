@@ -8,10 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://sandeepkomal.github.io/paste-safe/"><img alt="Try it online" src="https://img.shields.io/badge/try_it-online-5039ee?style=flat-square"></a>
+  <a href="https://paste-safe.pages.dev/"><img alt="Try it online" src="https://img.shields.io/badge/try_it-online-5039ee?style=flat-square"></a>
   <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/ci.yml?branch=main&label=CI&style=flat-square"></a>
   <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/codeql.yml?branch=main&label=CodeQL&style=flat-square"></a>
-  <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/pages.yml"><img alt="Deploy" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/pages.yml?branch=main&label=deploy&style=flat-square"></a>
   <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/github/package-json/v/SandeepKomal/paste-safe?style=flat-square&color=3f2bd6"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/SandeepKomal/paste-safe?style=flat-square&color=3f2bd6"></a>
 </p>
@@ -26,7 +25,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://sandeepkomal.github.io/paste-safe/">Open Paste-Safe</a></b> · free, no sign-up, nothing to install
+  <b><a href="https://paste-safe.pages.dev/">Open Paste-Safe</a></b> · free, no sign-up, nothing to install
 </p>
 
 ![Paste-Safe home page: "Paste logs into AI. Keep the secrets." above the film](docs/screenshots/hero.jpg)
@@ -129,7 +128,7 @@ Everything runs in your browser. There is no backend, no analytics and no accoun
 
 The build is hardened as well: every GitHub Action is pinned to a commit, checkouts don't keep the token, CodeQL runs the extended security queries, and the tests fail on any request to another site.
 
-Read the [privacy notice](https://sandeepkomal.github.io/paste-safe/privacy.html), the [terms](https://sandeepkomal.github.io/paste-safe/terms.html) and, for India's DPDP Act, the [compliance checklist](docs/DPDP-COMPLIANCE.md). To report a vulnerability privately, see [SECURITY.md](SECURITY.md).
+Read the [privacy notice](https://paste-safe.pages.dev/privacy.html), the [terms](https://paste-safe.pages.dev/terms.html) and, for India's DPDP Act, the [compliance checklist](docs/DPDP-COMPLIANCE.md). To report a vulnerability privately, see [SECURITY.md](SECURITY.md).
 
 ## Install it or use it offline
 
@@ -147,7 +146,7 @@ cd paste-safe
 python3 -m http.server 8080   # or any static web server
 ```
 
-Review the files, then serve that folder. [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) covers which files to copy, the security headers a real server can add, caching, and nginx, Apache and Docker examples. To host a fork on GitHub Pages, turn on **Settings → Pages → Source: GitHub Actions** and push to `main`.
+Review the files, then serve that folder. [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) covers which files to copy, the security headers a real server can add, caching, and nginx, Apache and Docker examples. To host a fork on Cloudflare Pages, connect it with the build command `npm test && sh tools/build-site.sh` and the output directory `_site`.
 
 ## FAQ
 

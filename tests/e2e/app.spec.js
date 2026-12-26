@@ -1,11 +1,26 @@
 import { test, expect } from "@playwright/test";
 import { watchProblems } from "./problems.js";
 
+/** Opens the page and loads the made-up example, which fills all three steps. */
+async function openExample(/** @type {import("@playwright/test").Page} */ page) {
+  await page.goto("/");
+  await page.locator("#startExample").click();
+  await expect(page.locator("#safe .redact").first()).toBeAttached();
+}
+
+/** Sends a paste with `text` to `selector`, as Ctrl+V or Cmd+V there would. */
+async function paste(/** @type {import("@playwright/test").Page} */ page, /** @type {string} */ selector, /** @type {string} */ text) {
+  await page.locator(selector).evaluate((target, text) => {
+    const e = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(e, "clipboardData", { value: { getData: () => text } });
+    target.dispatchEvent(e);
+  }, text);
+}
+
 test.describe("the tool", () => {
 test.beforeEach(async ({ page }) => {
   page.problems = watchProblems(page);
-  await page.goto("/");
-  await expect(page.locator("#safe .redact").first()).toBeAttached();
+  await openExample(page);
 });
 
 test.afterEach(async ({ page }) => {
@@ -30,8 +45,11 @@ test("highlights in the input line up with the text", async ({ page }) => {
     document.querySelector("#mirror")?.textContent ?? "",
   ]);
   expect(mirror).toBe(input + "\u200b");
-  const box = await page.locator("#input").boundingBox();
-  const back = await page.locator("#backdrop").boundingBox();
+  // Measured together: on phones the page may still be scrolling to the safe text.
+  const [box, back] = await page.evaluate(() => ["#input", "#backdrop"].map(s => {
+    const r = document.querySelector(s)?.getBoundingClientRect();
+    return r && { x: r.x, y: r.y, width: r.width, height: r.height };
+  }));
   expect(back).toEqual(box);
 });
 
@@ -43,6 +61,7 @@ test("typing updates the safe text immediately", async ({ page }) => {
 });
 
 test("switching a finding off shows it in the safe text", async ({ page }) => {
+  await page.locator("#review").click();
   const row = page.locator("#ledger tbody tr", { hasText: "[IP_1]" });
   await row.locator(".switch").click();
   await expect(page.locator("#safe")).toContainText("10.20.4.17");
@@ -56,7 +75,7 @@ test("copy puts the safe text on the clipboard and says what was copied", async 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.locator("#copySafe").click();
   await expect(page.locator("#copySafe")).toHaveAttribute("data-state", "done");
-  await expect(page.locator("#copyNote")).toHaveText("Copied. 11 secrets replaced, raw text not copied.");
+  await expect(page.locator("#copyNote")).toHaveText("Copied, with 11 secrets hidden. Now paste it into your AI chat.");
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   expect(clip).toContain("[GITHUB_TOKEN_1]");
   expect(clip).not.toContain("ghp_");
@@ -81,6 +100,7 @@ test("the answer is not kept in the browser's form history", async ({ page }) =>
 });
 
 test("hovering a finding highlights it everywhere", async ({ page }) => {
+  await page.locator("#review").click();
   await page.locator("#ledger tbody tr", { hasText: "[HOST_1]" }).hover();
   await expect(page.locator('#safe .redact[data-ph="[HOST_1]"].is-linked')).toHaveCount(1);
   await expect(page.locator('#mirror .hit[data-ph="[HOST_1]"].is-linked')).toHaveCount(1);
@@ -93,12 +113,51 @@ test("pasted HTML is shown as text and never runs", async ({ page }) => {
   expect(await page.evaluate(() => /** @type {any} */ (window).__xss)).toBeUndefined();
 });
 
-test("clear empties every pane", async ({ page }) => {
+test("clear empties every pane and goes back to step 1", async ({ page }) => {
   await page.locator("#clear").click();
   await expect(page.locator("#safe")).toBeEmpty();
   await expect(page.locator("#restored")).toBeEmpty();
-  await expect(page.locator("#ledgerEmpty")).toBeVisible();
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
+  await expect(page.locator("#startInput")).toBeVisible();
   await expect(page.locator("#input")).toBeFocused();
+});
+
+test("the findings show as a summary that opens into the full list", async ({ page }) => {
+  await expect(page.locator("#ledgerSummary")).toHaveText("11 hidden from the AI.");
+  await expect(page.locator("#ledgerBody")).toBeHidden();
+  await page.locator("#review").click();
+  await expect(page.locator("#review")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#ledgerWrap")).toBeVisible();
+  await page.locator("#ledger tbody tr", { hasText: "[IP_1]" }).locator(".switch").click();
+  await expect(page.locator("#ledgerSummary")).toHaveText("10 hidden from the AI. 1 left visible by you.");
+  await page.locator("#review").click();
+  await expect(page.locator("#ledgerBody")).toBeHidden();
+});
+
+test("an answer pasted into the first box goes to step 3", async ({ page }) => {
+  await paste(page, "#input", "Block [IP_1] and rotate [AWS_KEY_1].");
+  await expect(page.locator("#answer")).toHaveValue("Block [IP_1] and rotate [AWS_KEY_1].");
+  await expect(page.locator("#restored")).toHaveText("Block 10.20.4.17 and rotate AKIAIOSFODNN7EXAMPLE.");
+  await expect(page.locator("#status")).toHaveText("That looks like the AI's answer, so it went to step 3.");
+  await expect(page.locator("#input")).toHaveValue(/^# Deploy failed/);
+});
+
+test("a paste outside the text boxes goes to the step it belongs to", async ({ page }) => {
+  await paste(page, "body", "Rotate [GITHUB_TOKEN_1].");
+  await expect(page.locator("#restored .restored")).toHaveText(/^ghp_/);
+  await expect(page.locator("#restored")).not.toContainText("[GITHUB_TOKEN_1]");
+  await paste(page, "body", "db at 10.1.2.3");
+  await expect(page.locator("#safe")).toHaveText("db at [IP_1]");
+  await expect(page.locator("#status")).toHaveText("Replaced your text with what you pasted.");
+});
+
+test("Ctrl+Enter copies the safe text from the first box", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only in Playwright");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator("#input").focus();
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("#copySafe")).toHaveAttribute("data-state", "done");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[AWS_KEY_1]");
 });
 
 test("the page never scrolls sideways", async ({ page }) => {
@@ -159,15 +218,60 @@ test("the main layout is two columns on desktop and one on phones", async ({ pag
 });
 });
 
+test.describe("guided steps", () => {
+test("the tool starts with one box to paste into and the later steps hidden", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
+  await expect(page.locator("#startInput")).toBeVisible();
+  for (const hidden of ["#safe", ".ledger", "#restoreCard"]) await expect(page.locator(hidden)).toBeHidden();
+  await expect(page.locator('[data-goto="paste"]')).toHaveAttribute("aria-current", "step");
+  await expect(page.locator('[data-goto="copy"]')).toBeDisabled();
+  await expect(page.locator('[data-goto="restore"]')).toBeDisabled();
+});
+
+test("Paste, copy and paste the answer walk through all three steps", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only in Playwright");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.evaluate(() => navigator.clipboard.writeText("db at 10.1.2.3 key AKIAIOSFODNN7EXAMPLE"));
+  await page.locator("#pasteInput").click();
+  await expect(page.locator("#safe")).toHaveText("db at [IP_1] key [AWS_KEY_1]");
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "copy");
+  await expect(page.locator('[data-goto="copy"]')).toHaveAttribute("aria-current", "step");
+  await expect(page.locator("#restoreCard")).toBeHidden();
+  await page.locator("#copySafe").click();
+  await expect(page.locator("#restoreCard")).toBeVisible();
+  await expect(page.locator('[data-goto="restore"]')).toHaveAttribute("aria-current", "step");
+  await expect(page.locator("#startAnswer")).toBeVisible();
+  await page.evaluate(() => navigator.clipboard.writeText("Block [IP_1] and rotate [AWS_KEY_1]."));
+  await page.locator("#pasteAnswer").click();
+  await expect(page.locator("#restored")).toHaveText("Block 10.1.2.3 and rotate AKIAIOSFODNN7EXAMPLE.");
+  await expect(page.locator("#startAnswer")).toBeHidden();
+});
+
+test("a paste into the empty box moves on to step 2", async ({ page }) => {
+  await page.goto("/");
+  await paste(page, "#input", "mail ops@acme-payments.io");
+  await expect(page.locator("#input")).toHaveValue("mail ops@acme-payments.io");
+  await expect(page.locator("#safe")).toHaveText("mail [EMAIL_1]");
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "copy");
+});
+
+test("the step buttons go back to earlier steps and open step 3", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#input").fill("host 10.9.8.7");
+  await page.locator('[data-goto="restore"]').click();
+  await expect(page.locator("#restoreCard")).toBeVisible();
+  await page.locator('[data-goto="paste"]').click();
+  await expect(page.locator("#input")).toBeFocused();
+});
+});
+
 test.describe("hero", () => {
-test("Paste a log opens the tool with the example selected, ready to paste over", async ({ page }) => {
+test("Paste a log opens the tool with its Paste button ready", async ({ page }) => {
   await page.goto("/");
   await page.locator("[data-start]").click();
-  await expect(page.locator("#input")).toBeFocused();
-  const sel = await page.locator("#input").evaluate(e => { const t = /** @type {HTMLTextAreaElement} */ (e); return [t.selectionStart, t.selectionEnd, t.value.length]; });
-  expect(sel[0]).toBe(0);
-  expect(sel[1]).toBe(sel[2]);
-  expect(sel[2]).toBeGreaterThan(0);
+  await expect(page.locator("#pasteInput")).toBeFocused();
 });
 
 test("Paste a log leaves a click with a modifier key to the browser", async ({ page }) => {
@@ -227,7 +331,7 @@ test("the hero shows live counts", async ({ page }) => {
 test("the phone action bar appears over the tool and copies the safe text", async ({ page, context, browserName, viewport }) => {
   test.skip((viewport?.width ?? 1280) > 640, "The action bar is for phones.");
   const bar = page.locator("#actionbar");
-  await page.goto("/");
+  await openExample(page);
   // The tool is on the first screen, so start away from it.
   await page.locator(".footer").scrollIntoViewIfNeeded();
   await expect(bar).not.toHaveClass(/is-shown/);
@@ -264,7 +368,7 @@ test("the phone action bar opens as a sheet by tap, drag or keyboard", async ({ 
     for (let i = 1; i <= 6; i++) await page.mouse.move(box.x + 20, box.y + box.height / 2 + (dy * i) / 6);
     await page.mouse.up();
   };
-  await page.goto("/");
+  await openExample(page);
   await page.locator(".ledger").evaluate(e => e.scrollIntoView({ block: "start" }));
   await expect(bar).toHaveClass(/is-shown/);
   await expect(page.locator("#sheetCats")).toContainText("Credential");
@@ -284,7 +388,7 @@ test("the phone action bar opens as a sheet by tap, drag or keyboard", async ({ 
 });
 
 test("switches follow a drag, a flick decides them, and a tap still works", async ({ page }) => {
-  await page.goto("/");
+  await openExample(page);
   const plain = page.locator("#plainMode");
   const track = page.locator("#plainMode + .toggle__track");
   await track.scrollIntoViewIfNeeded();
@@ -307,6 +411,7 @@ test("switches follow a drag, a flick decides them, and a tap still works", asyn
   await track.click();
   await expect(plain).not.toBeChecked();
   // Dragging a finding's switch off shows that value in the safe text.
+  await page.locator("#review").click();
   const row = page.locator("#ledger tbody tr").first().locator(".switch__track");
   await row.scrollIntoViewIfNeeded();
   await drag(row, 30, 4);
@@ -489,7 +594,7 @@ test("the progress bar follows the scroll position", async ({ page }) => {
 test.describe("files, own words and the AI round trip", () => {
   test.beforeEach(async ({ page }) => {
     page.problems = watchProblems(page);
-    await page.goto("/");
+    await openExample(page);
     await expect(page.locator("#statHidden")).toHaveText("11");
   });
   test.afterEach(async ({ page }) => {
@@ -550,10 +655,10 @@ test.describe("files, own words and the AI round trip", () => {
     await page.locator("#words").fill("Acme Payments");
     await expect(page.locator("#safe")).toHaveText("invoice for [PRIVATE_1]");
     await page.reload();
-    await page.locator(".words summary").click();
-    await expect(page.locator("#words")).toHaveValue("Acme Payments");
     await page.locator("#input").fill("invoice for acme payments");
     await expect(page.locator("#safe")).toHaveText("invoice for [PRIVATE_1]");
+    await page.locator(".words summary").click();
+    await expect(page.locator("#words")).toHaveValue("Acme Payments");
   });
   test("a word list can be imported, exported and started from a sample", async ({ page }) => {
     await page.locator("#wordsPanel summary").click();
@@ -573,9 +678,8 @@ test.describe("files, own words and the AI round trip", () => {
 test.describe("privacy and terms", () => {
   test("the privacy page erases everything the site saved", async ({ page }) => {
     const problems = watchProblems(page);
-    await page.goto("/");
     // Wait for the tool to load its saved settings, or it switches plain mode back off.
-    await expect(page.locator("#safe .redact").first()).toBeAttached();
+    await openExample(page);
     await page.locator("#wordsPanel summary").click();
     await page.locator("#words").fill("Globex");
     await page.locator("#plainMode + .toggle__track").click();
@@ -641,11 +745,11 @@ test.describe("framing", () => {
 
 test.describe("install and offline", () => {
   test("the page opens offline after the first visit", async ({ page, context }) => {
-    await page.goto("/");
+    await openExample(page);
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await expect(page.locator("#statHidden")).toHaveText("11");
     await context.setOffline(true);
     await page.reload();
+    await page.locator("#startExample").click();
     await expect(page.locator("#statHidden")).toHaveText("11");
     await expect(page.locator("#safe .redact").first()).toBeAttached();
   });

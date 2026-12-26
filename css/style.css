@@ -307,6 +307,63 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 /* Tool */
 .tool { display: grid; gap: 20px; padding-top: clamp(64px, 9vw, 120px); }
+
+/* Steps: later ones stay hidden until there is something to show in them. */
+.tool[data-stage="paste"] :is(.bench__bar, .ledger, #restoreCard, .bench__grid > .pane--safe, .bench .pane__head),
+.tool[data-stage="copy"] #restoreCard { display: none; }
+.tool[data-stage="paste"] .bench__grid { grid-template-columns: minmax(0, 1fr); }
+.tool[data-stage="paste"] #dropZone { --editor-h: clamp(300px, 44vh, 440px); }
+.has-motion .tool:not([data-stage="paste"]) :is(.bench__grid > .pane--safe, .ledger),
+.has-motion .tool[data-stage="restore"] #restoreCard { animation: enter .5s var(--ease-out) both; }
+#restoreCard { scroll-margin-top: 72px; }
+
+.flow { display: grid; gap: 10px; }
+.flow__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.flow__step {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px;
+  border: 0; border-radius: 14px; background: transparent; color: var(--muted);
+  font: 500 .9375rem/1.25 var(--font-body); letter-spacing: -.01em; text-align: left; cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.flow__step:hover:not(:disabled) { background: var(--bg-soft); color: var(--ink); }
+.flow__step:disabled { cursor: default; opacity: .5; }
+.flow__step[aria-current="step"] { color: var(--ink); font-weight: 600; }
+.flow__num {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--bg-soft); color: var(--ink); font: 600 .8125rem/1 var(--font-body);
+  transition: background-color .3s, color .3s;
+}
+.flow__step[aria-current="step"] .flow__num, .flow__step.is-done .flow__num { background: var(--violet); color: #fff; }
+.flow__track { height: 3px; margin-inline: 12px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.flow__track i { display: block; height: 100%; background: var(--violet); transform: scaleX(.1667); transform-origin: left center; transition: transform .7s var(--spring); }
+
+/* The empty boxes show what to do, with buttons that do it. Clicks between the
+   buttons reach the text box underneath, so typing and long-press paste still work. */
+.start {
+  position: absolute; inset: 0; z-index: 2; display: none; place-content: center; justify-items: center;
+  gap: 8px; padding: 24px; text-align: center; pointer-events: none;
+}
+.start button { pointer-events: auto; }
+.tool[data-stage="paste"] #startInput, #answerBox.is-empty #startAnswer { display: grid; }
+.tool[data-stage="paste"] #input::placeholder, #answerBox.is-empty #answer::placeholder { color: transparent; }
+.start__title { color: var(--ink); font: 600 clamp(1.25rem, 1rem + .8vw, 1.625rem)/1.2 var(--font-display); letter-spacing: -.025em; }
+.start--answer .start__title { font-size: 1.125rem; }
+.start__hint { max-width: 40ch; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+.start__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.start__actions .btn--lg { min-width: 160px; }
+.start__keys { margin-top: 6px; color: var(--faint); font-size: .8125rem; }
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 1px 6px; border-radius: 5px; background: #fff; color: var(--ink-soft);
+  font: 500 .75rem/1.5 var(--font-body); text-align: center; box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+@media (hover: none) { .start__keys, .keys { display: none; } }
+
+/* A line sweeps once over the safe text when new text arrives. */
+.scan { position: relative; }
+.scan.is-scanning::after {
+  content: ""; position: absolute; left: 1px; right: 1px; top: 0; height: 2px; border-radius: 2px;
+  background: var(--visor); pointer-events: none; animation: sweep .9s var(--ease-out) both;
+}
 .bench { overflow: hidden; border-radius: 28px; }
 .bench__bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -395,7 +452,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 /* Findings */
 .ledger { display: grid; gap: 14px; padding: 24px 22px; border-radius: 28px; }
-.ledger__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.ledger__head { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
+.ledger__head > div:first-child { flex: 1 1 260px; }
+.ledger__summary { color: var(--ink-soft); font-size: .9375rem; }
+.ledger__body { display: grid; gap: 12px; }
 .ledger__head > div:first-child { display: grid; gap: 4px; }
 .ledger__head h3 { font-size: 1.25rem; letter-spacing: -.022em; }
 .categories { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -644,6 +704,8 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
 .noscript { padding: 16px; text-align: center; }
 
 /* Motion */
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+@keyframes sweep { from { top: 0; opacity: 1; } 85% { opacity: 1; } to { top: calc(100% - 2px); opacity: 0; } }
 @keyframes settle { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(61 184 255 / 55%), 0 0 10px rgb(61 184 255 / 55%); } 70%, 100% { box-shadow: 0 0 0 7px transparent, 0 0 10px rgb(61 184 255 / 30%); } }
 @media (prefers-reduced-motion: reduce) {
@@ -742,6 +804,12 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
   .pane__head .toggle--pane { order: 1; flex-basis: 100%; padding-left: 38px; }
   .pane__head .btn { order: 2; }
   .ledger { padding: 18px 16px; }
+  .flow__list { gap: 4px; }
+  .flow__step { flex-direction: column; justify-content: center; gap: 6px; padding: 6px 4px; font-size: .8125rem; text-align: center; }
+  .start { padding: 18px; }
+  .start__actions { width: 100%; }
+  .start__actions .btn--lg { flex-basis: 100%; }
+  #review { width: 100%; min-height: 44px; }
 
   /* Findings become stacked rows: switch, label and value on top, kind beneath. */
   thead { display: none; }

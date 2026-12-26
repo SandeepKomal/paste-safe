@@ -12,7 +12,8 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 - The tool comes right after the film, and the hero's "Paste a log" jumps straight
   to its Paste button. One primary action per screen.
 - The tool is three steps under a 1-2-3 step bar: paste, copy the safe text, restore
-  the answer. It opens on one large box with a Paste button; the safe text, the
+  the answer. It opens on an open drop area that shows a two-line before and after,
+  a Paste button, and three cards on what happens next; the safe text, the
   findings and step 3 appear only once there is something for them to show. The
   findings are a one-line summary with a Review button, not a table in the way.
 - After the tool, in order: the gallery ("Take a closer look"), the

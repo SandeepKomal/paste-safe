@@ -79,8 +79,16 @@
       <p class="visually-hidden" id="filmText">A 24-second film without sound. You copy a log with Ctrl C and paste it into Paste-Safe with Ctrl V. Its password, host, IP address, AWS key and email turn into labels such as [HOST_1]. You ask an AI about the masked log, paste its answer back, and the labels turn back into your real values.</p>
     </section>
 
-    <section class="tool" id="tool" aria-labelledby="toolTitle">
+    <section class="tool" id="tool" data-stage="paste" aria-labelledby="toolTitle">
       <h2 class="visually-hidden" id="toolTitle">Mask, ask, restore</h2>
+      <nav class="flow" aria-label="Steps">
+        <ol class="flow__list">
+          <li><button class="flow__step" type="button" data-goto="paste"><span class="flow__num">1</span>Paste text</button></li>
+          <li><button class="flow__step" type="button" data-goto="copy"><span class="flow__num">2</span>Copy the safe text</button></li>
+          <li><button class="flow__step" type="button" data-goto="restore"><span class="flow__num">3</span>Restore answer</button></li>
+        </ol>
+        <span class="flow__track" aria-hidden="true"><i id="flowFill"></i></span>
+      </nav>
 
       <div class="card bench">
         <div class="bench__bar">
@@ -109,10 +117,20 @@
               <span class="step">1</span>
               <div>
                 <h3><label for="input">Your text</label></h3>
-                <p class="hint">Secrets are underlined as you type. You can drop a file here. The example is made up.</p>
+                <p class="hint">Secrets are underlined as you type.<span class="keys"> <kbd data-mod>Ctrl</kbd> <kbd>Enter</kbd> copies the safe text.</span></p>
               </div>
             </div>
             <div class="editor" id="dropZone">
+              <div class="start" id="startInput">
+                <p class="start__title">Paste a log, config file or error</p>
+                <p class="start__hint">Secrets are found and hidden in this tab. Nothing is sent anywhere.</p>
+                <div class="start__actions">
+                  <button class="btn btn--primary btn--lg" id="pasteInput" type="button">Paste</button>
+                  <button class="btn" id="startFile" type="button">Open file</button>
+                  <button class="btn btn--quiet" id="startExample" type="button">Try an example</button>
+                </div>
+                <p class="start__keys">or drop a file here, or press <kbd data-mod>Ctrl</kbd> <kbd>V</kbd> anywhere</p>
+              </div>
               <div class="editor__backdrop" id="backdrop" aria-hidden="true"><div class="editor__mirror" id="mirror"></div></div>
               <textarea class="editor__input" id="input" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste a log, config file, error or code"></textarea>
             </div>
@@ -127,7 +145,7 @@
               </div>
               <button class="btn btn--primary" id="copySafe" type="button"><span class="btn__label">Copy safe text</span><span class="btn__done" aria-hidden="true">Copied</span></button>
             </div>
-            <pre class="sheet" id="safe" tabindex="0" aria-labelledby="safeTitle" data-empty="Your safe text appears here."></pre>
+            <div class="scan" id="scan"><pre class="sheet" id="safe" tabindex="0" aria-labelledby="safeTitle" data-empty="Your safe text appears here."></pre></div>
             <p class="copy-note" id="copyNote" aria-live="polite"></p>
             <div class="pane__foot">
               <label class="check"><input type="checkbox" id="withNote" checked> Add a note asking the AI to keep the labels</label>
@@ -144,11 +162,14 @@
       <div class="card ledger" aria-labelledby="ledgerTitle">
         <div class="ledger__head">
           <div>
-            <h3 id="ledgerTitle">Findings</h3>
-            <p class="hint">Switch off anything that's fine to share. Hover a row to see where it appears.</p>
+            <h3 id="ledgerTitle">What the AI won't see</h3>
+            <p class="ledger__summary" id="ledgerSummary" aria-live="polite"></p>
           </div>
           <div class="categories" id="categories"></div>
+          <button class="btn btn--sm" id="review" type="button" aria-expanded="false" aria-controls="ledgerBody">Review</button>
         </div>
+        <div class="ledger__body" id="ledgerBody" hidden>
+        <p class="hint">Switch off anything that's fine to share. Hover a row to see where it appears.</p>
         <div class="table-wrap" id="ledgerWrap">
           <table id="ledger">
             <thead>
@@ -157,7 +178,7 @@
             <tbody></tbody>
           </table>
         </div>
-        <p class="empty" id="ledgerEmpty" hidden></p>
+        </div>
         <details class="words" id="wordsPanel">
           <summary>Words <span>Always hide your own names and terms</span></summary>
           <div class="words__body">
@@ -177,7 +198,7 @@
         </details>
       </div>
 
-      <div class="card bench bench--restore" aria-labelledby="restoreTitle">
+      <div class="card bench bench--restore" id="restoreCard" aria-labelledby="restoreTitle">
         <h3 class="visually-hidden" id="restoreTitle">Restore the answer</h3>
         <div class="bench__grid">
           <div class="pane">
@@ -185,10 +206,17 @@
               <span class="step">3</span>
               <div>
                 <h3><label for="answer">The AI's answer</label></h3>
-                <p class="hint">Paste the reply. Labels are only remembered while this tab is open.</p>
+                <p class="hint">Labels are only remembered while this tab is open.<span class="keys"> <kbd data-mod>Ctrl</kbd> <kbd>Enter</kbd> copies the result.</span></p>
               </div>
             </div>
-            <div class="editor editor--plain">
+            <div class="editor editor--plain" id="answerBox">
+              <div class="start start--answer" id="startAnswer">
+                <p class="start__title">Paste the AI's answer</p>
+                <p class="start__hint">Labels like [IP_1] turn back into your real values.</p>
+                <div class="start__actions">
+                  <button class="btn btn--primary" id="pasteAnswer" type="button">Paste answer</button>
+                </div>
+              </div>
               <textarea class="editor__input" id="answer" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste the AI's answer here"></textarea>
             </div>
           </div>
@@ -422,7 +450,7 @@ python3 -m http.server 8080</code></pre>
     <div class="actionbar__panel" id="sheetPanel" data-sheet-panel>
       <p class="actionbar__title">What the AI won't see</p>
       <div class="categories" id="sheetCats"></div>
-      <p class="actionbar__links"><a href="#ledgerWrap">Review findings</a><a href="#answer">Paste the AI's answer</a></p>
+      <p class="actionbar__links"><a href="#ledgerTitle" data-review>Review findings</a><a href="#answer">Paste the AI's answer</a></p>
     </div>
   </div>
   <div class="peek" id="peek" aria-hidden="true" hidden><span class="peek__label">Real value</span><span id="peekValue"></span></div>

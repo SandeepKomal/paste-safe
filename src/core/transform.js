@@ -118,3 +118,14 @@ export const withNote = (/** @type {string} */ text) => (text ? `${AI_NOTE}\n\n$
 export const toText = (/** @type {readonly Segment[]} */ segments) => segments.map(s => s.text).join("");
 
 const escapeRegExp = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * True when `text` holds one of `labels`, as an AI's reply to the safe text does.
+ * Used to send an answer pasted into the wrong place to the restore step.
+ * @param {string} text
+ * @param {Iterable<string>} labels
+ */
+export function mentionsLabels(text, labels) {
+  for (const label of labels) if (text.includes(label)) return true;
+  return false;
+}

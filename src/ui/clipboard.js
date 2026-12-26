@@ -18,3 +18,16 @@ export async function copyText(text, fallback) {
     return "selected";
   }
 }
+
+/**
+ * Reads text from the clipboard. Returns null when the browser refuses or has no
+ * clipboard API, so the caller can ask for Ctrl+V instead.
+ * @returns {Promise<string | null>}
+ */
+export async function readText() {
+  try {
+    return await navigator.clipboard.readText();
+  } catch {
+    return null;
+  }
+}

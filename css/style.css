@@ -309,10 +309,15 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .tool { display: grid; gap: 20px; padding-top: clamp(64px, 9vw, 120px); }
 
 /* Steps: later ones stay hidden until there is something to show in them. */
-.tool[data-stage="paste"] :is(.bench__bar, .ledger, #restoreCard, .bench__grid > .pane--safe, .bench .pane__head),
+.tool[data-stage="paste"] :is(.flow, .bench__bar, .ledger, #restoreCard, .bench__grid > .pane--safe, .bench .pane__head),
+.tool:not([data-stage="paste"]) .howto,
 .tool[data-stage="copy"] #restoreCard { display: none; }
 .tool[data-stage="paste"] .bench__grid { grid-template-columns: minmax(0, 1fr); }
-.tool[data-stage="paste"] #dropZone { --editor-h: clamp(300px, 44vh, 440px); }
+/* Step 1 is an open drop area sized by what it says, not a text box with a
+   scrollbar. The text box still fills it, so clicks and long-press paste reach it. */
+.tool[data-stage="paste"] #dropZone { height: auto; border: 1.5px dashed var(--rule-strong); border-radius: 22px; background: #fff; }
+.tool[data-stage="paste"] #dropZone :is(.editor__input, .editor__backdrop) { position: absolute; inset: 0; overflow: hidden; caret-color: transparent; }
+.tool[data-stage="paste"] #startInput { position: relative; }
 .has-motion .tool:not([data-stage="paste"]) :is(.bench__grid > .pane--safe, .ledger),
 .has-motion .tool[data-stage="restore"] #restoreCard { animation: enter .5s var(--ease-out) both; }
 #restoreCard { scroll-margin-top: 72px; }
@@ -347,6 +352,31 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .tool[data-stage="paste"] #startInput, #answerBox.is-empty #startAnswer { display: grid; }
 .tool[data-stage="paste"] #input::placeholder, #answerBox.is-empty #answer::placeholder { color: transparent; }
 .start__title { color: var(--ink); font: 600 clamp(1.25rem, 1rem + .8vw, 1.625rem)/1.2 var(--font-display); letter-spacing: -.025em; }
+#startInput { gap: 12px; padding: clamp(28px, 4vw, 48px) 24px; }
+#startInput .start__title { max-width: 22ch; font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.125rem); font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }
+
+/* Before and after: what the tool will do, shown before anything is pasted. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 14px; width: min(100%, 720px); margin: 6px 0 8px; text-align: left; }
+.demo__side { display: grid; gap: 6px; min-width: 0; }
+.demo__cap { color: var(--muted); font-size: .8125rem; }
+.demo__text {
+  margin: 0; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface-2);
+  color: var(--ink); font: 400 12.5px/1.9 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.demo__arrow { align-self: center; margin-top: 22px; color: var(--faint); font-size: 1.25rem; }
+.demo__hit { box-shadow: inset 0 -1.5px 0 var(--violet); }
+.demo__label { padding: 1px 5px; border-radius: 5px; background: var(--violet-50); color: var(--violet-ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--violet-100); }
+
+/* What happens after the paste, in three cards under step 1. */
+.howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: howto; }
+.howto li { display: grid; gap: 6px; align-content: start; padding: 16px 18px; border-radius: 18px; background: var(--bg-soft); counter-increment: howto; }
+.howto b { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
+.howto b::before {
+  content: counter(howto); display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--violet); color: #fff; font-size: .8125rem;
+}
+.howto span { color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.howto code { padding: 1px 5px; border-radius: 5px; background: var(--violet-50); color: var(--violet-ink); font: 600 .75rem var(--font-mono); }
 .start--answer .start__title { font-size: 1.125rem; }
 .start__hint { max-width: 40ch; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
 .start__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
@@ -809,6 +839,9 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
   .start { padding: 18px; }
   .start__actions { width: 100%; }
   .start__actions .btn--lg { flex-basis: 100%; }
+  .demo { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .demo__arrow { justify-self: center; margin: 0; rotate: 90deg; }
+  .howto { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   #review { width: 100%; min-height: 44px; }
 
   /* Findings become stacked rows: switch, label and value on top, kind beneath. */

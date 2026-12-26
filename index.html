@@ -122,18 +122,35 @@
             </div>
             <div class="editor" id="dropZone">
               <div class="start" id="startInput">
-                <p class="start__title">Paste a log, config file or error</p>
-                <p class="start__hint">Secrets are found and hidden in this tab. Nothing is sent anywhere.</p>
-                <div class="start__actions">
-                  <button class="btn btn--primary btn--lg" id="pasteInput" type="button">Paste</button>
-                  <button class="btn" id="startFile" type="button">Open file</button>
-                  <button class="btn btn--quiet" id="startExample" type="button">Try an example</button>
+                <p class="start__title">Paste a log. Get a version that's safe for AI.</p>
+                <div class="demo" aria-hidden="true">
+                  <div class="demo__side">
+                    <span class="demo__cap">Your log</span>
+                    <pre class="demo__text">user=admin password=<span class="demo__hit">Tr0ub4dor&amp;3</span>
+connect <span class="demo__hit">10.20.4.17</span>:5432</pre>
+                  </div>
+                  <span class="demo__arrow">→</span>
+                  <div class="demo__side">
+                    <span class="demo__cap">What the AI sees</span>
+                    <pre class="demo__text">user=admin password=<span class="demo__label">[PASSWORD_1]</span>
+connect <span class="demo__label">[IP_1]</span>:5432</pre>
+                  </div>
                 </div>
-                <p class="start__keys">or drop a file here, or press <kbd data-mod>Ctrl</kbd> <kbd>V</kbd> anywhere</p>
+                <div class="start__actions">
+                  <button class="btn btn--primary btn--lg" id="pasteInput" type="button">Paste your log</button>
+                  <button class="btn btn--lg" id="startFile" type="button">Open a file</button>
+                </div>
+                <button class="btn btn--quiet" id="startExample" type="button">or try an example</button>
+                <p class="start__keys">You can also drop a file here, or press <kbd data-mod>Ctrl</kbd> <kbd>V</kbd> anywhere. Nothing leaves this tab.</p>
               </div>
               <div class="editor__backdrop" id="backdrop" aria-hidden="true"><div class="editor__mirror" id="mirror"></div></div>
               <textarea class="editor__input" id="input" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste a log, config file, error or code"></textarea>
             </div>
+            <ol class="howto" id="howto">
+              <li><b>Paste your log</b><span>Every secret in it is found and underlined.</span></li>
+              <li><b>Copy it to your AI</b><span>The AI sees <code>[DB_PASSWORD_1]</code>, never the password.</span></li>
+              <li><b>Paste the answer back</b><span>Labels turn back into your real values.</span></li>
+            </ol>
           </div>
 
           <div class="pane pane--safe">

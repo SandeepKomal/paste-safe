@@ -223,7 +223,12 @@ test("the tool starts with one box to paste into and the later steps hidden", as
   await page.goto("/");
   await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
   await expect(page.locator("#startInput")).toBeVisible();
-  for (const hidden of ["#safe", ".ledger", "#restoreCard"]) await expect(page.locator(hidden)).toBeHidden();
+  await expect(page.locator(".demo")).toContainText("[PASSWORD_1]");
+  await expect(page.locator("#howto li")).toHaveCount(3);
+  // The three cards explain the steps here, so the step bar waits for step 2.
+  for (const hidden of [".flow", "#safe", ".ledger", "#restoreCard"]) await expect(page.locator(hidden)).toBeHidden();
+  // An empty box shows no scrollbar.
+  expect(await page.locator("#input").evaluate(e => getComputedStyle(e).overflowY)).toBe("hidden");
   await expect(page.locator('[data-goto="paste"]')).toHaveAttribute("aria-current", "step");
   await expect(page.locator('[data-goto="copy"]')).toBeDisabled();
   await expect(page.locator('[data-goto="restore"]')).toBeDisabled();
@@ -260,6 +265,7 @@ test("a paste into the empty box moves on to step 2", async ({ page }) => {
 test("the step buttons go back to earlier steps and open step 3", async ({ page }) => {
   await page.goto("/");
   await page.locator("#input").fill("host 10.9.8.7");
+  await expect(page.locator("#howto")).toBeHidden();
   await page.locator('[data-goto="restore"]').click();
   await expect(page.locator("#restoreCard")).toBeVisible();
   await page.locator('[data-goto="paste"]').click();

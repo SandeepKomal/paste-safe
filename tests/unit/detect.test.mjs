@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { detect } from "../../src/core/detect.js";
-import { AI_NOTE, markLeftovers, markOffsite, mask, restore, toText, withNote } from "../../src/core/transform.js";
+import { AI_NOTE, markLeftovers, markOffsite, mask, mentionsLabels, restore, toText, withNote } from "../../src/core/transform.js";
 import { entropy, isIPv6, luhn, RULES, RANDOM_RULE, wordRules } from "../../src/core/rules.js";
 import { EXAMPLE } from "../../src/example.js";
 import { SAMPLES } from "../../src/coverage.js";
@@ -289,4 +289,12 @@ test("the coverage card matches the detector, gaps included", () => {
     assert.equal(caught, !s.gap, `${s.name}: expected ${s.gap ? "a known gap" : "to be caught"}`);
   }
   assert.ok(SAMPLES.some(s => s.gap), "the card should list at least one known gap");
+});
+
+test("an answer is told apart from a new log by the labels it names", () => {
+  const labels = ["[IP_1]", "[AWS_KEY_1]"];
+  assert.equal(mentionsLabels("Block [IP_1] at the firewall.", labels), true);
+  assert.equal(mentionsLabels("db at 10.1.2.3 failed", labels), false);
+  assert.equal(mentionsLabels("[IP_2] is new", labels), false);
+  assert.equal(mentionsLabels("anything", []), false);
 });

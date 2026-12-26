@@ -10,8 +10,11 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   the film. The film plays in place as a white card with a hairline and a soft
   shadow; nothing pins or grows it.
 - The tool comes right after the film, and the hero's "Paste a log" jumps straight
-  to it with its text selected, so a paste replaces the example. One primary action
-  per screen.
+  to its Paste button. One primary action per screen.
+- The tool is three steps under a 1-2-3 step bar: paste, copy the safe text, restore
+  the answer. It opens on one large box with a Paste button; the safe text, the
+  findings and step 3 appear only once there is something for them to show. The
+  findings are a one-line summary with a Review button, not a table in the way.
 - After the tool, in order: the gallery ("Take a closer look"), the
   scrolling "How it works" story and the questions. Add to one of these before you
   add a section, and do not explain the same thing twice.
@@ -46,7 +49,9 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 ## Motion
 
 - Motion says something: the film plays in the hero, the gallery moves on, the
-  story's stage follows the chapter being read, sections fade up once.
+  story's stage follows the chapter being read, sections fade up once. In the tool,
+  a thin visor line sweeps once over newly masked text, each step slides in as it
+  opens, and the step bar's fill moves on a spring.
 - Gestures follow the pointer and settle on springs (`src/ui/spring.js`). Buttons
   react on press.
 - Scroll effects run only under `html.has-motion`. Reduced motion gets a still

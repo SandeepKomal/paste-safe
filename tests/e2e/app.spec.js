@@ -492,7 +492,8 @@ test("switches follow a drag, a flick decides them, and a tap still works", asyn
   // Dragging a finding's switch off shows that value in the safe text.
   await page.locator("#review").click();
   const row = page.locator("#ledger tbody tr").first().locator(".switch__track");
-  await row.scrollIntoViewIfNeeded();
+  // Centred, so the phone's action bar, which slides up once the list pushes Copy away, can't cover it.
+  await row.evaluate(e => e.scrollIntoView({ block: "center" }));
   await drag(row, 30, 4);
   await expect(page.locator("#statHidden")).toHaveText("10");
 });
@@ -734,6 +735,8 @@ test.describe("files, own words and the AI round trip", () => {
     await openWords(page);
     await page.locator("#words").fill("Acme Payments");
     await expect(page.locator("#safe")).toHaveText("invoice for [PRIVATE_1]");
+    // The page warns before a reload loses its labels; the test agrees to lose them.
+    page.once("dialog", d => void (d.type() === "beforeunload" ? d.accept() : d.dismiss()));
     await page.reload();
     await page.locator("#input").fill("invoice for acme payments");
     await goTo(page, "copy");

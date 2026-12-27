@@ -755,8 +755,8 @@ test.describe("files, own words and the AI round trip", () => {
     await openWords(page);
     await page.locator("#words").fill("Acme Payments");
     await expect(page.locator("#safe")).toHaveText("invoice for [PRIVATE_1]");
-    // The page warns before a reload loses its labels; the test agrees to lose them.
-    page.once("dialog", d => void (d.type() === "beforeunload" ? d.accept() : d.dismiss()));
+    // Start over first, so the page has no labels to warn about losing on reload.
+    await page.locator("#clear").click();
     await page.reload();
     await page.locator("#input").fill("invoice for acme payments");
     await goTo(page, "copy");

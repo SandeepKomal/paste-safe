@@ -30,6 +30,7 @@ async function typeAnswer(/** @type {Page} */ page, /** @type {string} */ text) 
 async function openWords(/** @type {Page} */ page) {
   await goTo(page, "copy");
   if ((await page.locator("#review").getAttribute("aria-expanded")) !== "true") await page.locator("#review").click();
+  await expect(page.locator("#review")).toHaveAttribute("aria-expanded", "true");
   await page.locator("#wordsPanel summary").click();
 }
 
@@ -41,9 +42,21 @@ async function openExample(/** @type {import("@playwright/test").Page} */ page) 
   await settled(page);
 }
 
-/** Waits for the step that just appeared to finish sliding in, so a hover lands where the label ends up. */
+/**
+ * Waits for the step that just appeared to finish sliding in, and for the smooth scroll back to the
+ * tool's top to end, so a click or hover lands where its target ends up.
+ */
 async function settled(/** @type {import("@playwright/test").Page} */ page) {
   await page.locator(".wizard__step:visible").evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
+  await page.evaluate(() => new Promise(done => {
+    let last = scrollY, still = 0;
+    const tick = () => {
+      still = scrollY === last ? still + 1 : 0;
+      last = scrollY;
+      if (still >= 5) done(undefined); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }));
 }
 
 /** Sends a paste with `text` to `selector`, as Ctrl+V or Cmd+V there would. */

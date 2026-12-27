@@ -9,6 +9,7 @@ async function goTo(/** @type {Page} */ page, /** @type {"paste" | "copy" | "res
   if ((await tool.getAttribute("data-stage")) === to) return;
   await page.locator(`.wizard [data-goto="${to}"]:visible`).first().click();
   await expect(tool).toHaveAttribute("data-stage", to);
+  await settled(page);
 }
 
 /** Types text into step 1 and moves on to the safe text, as a person editing would. */
@@ -37,6 +38,12 @@ async function openExample(/** @type {import("@playwright/test").Page} */ page) 
   await page.goto("/");
   await page.locator("#startExample").click();
   await expect(page.locator("#safe .redact").first()).toBeAttached();
+  await settled(page);
+}
+
+/** Waits for the step that just appeared to finish sliding in, so a hover lands where the label ends up. */
+async function settled(/** @type {import("@playwright/test").Page} */ page) {
+  await page.locator(".wizard__step:visible").evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
 }
 
 /** Sends a paste with `text` to `selector`, as Ctrl+V or Cmd+V there would. */

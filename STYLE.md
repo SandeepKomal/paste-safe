@@ -11,11 +11,13 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   shadow; nothing pins or grows it.
 - The tool comes right after the film, and the hero's "Paste a log" jumps straight
   to its Paste button. One primary action per screen.
-- The tool is three steps under a 1-2-3 step bar: paste, copy the safe text, restore
-  the answer. It opens on an open drop area that shows a two-line before and after,
-  a Paste button, and three cards on what happens next; the safe text, the
-  findings and step 3 appear only once there is something for them to show. The
-  findings are a one-line summary with a Review button, not a table in the way.
+- The tool is one card that shows one step at a time: paste, copy the safe text,
+  restore the answer. Each step has a heading in plain words, one primary button
+  and a way back; "Step 2 of 3" and Start over sit above it. It opens on an open
+  drop area that shows a two-line before and after, a Paste button, and three cards
+  on what happens next. The findings are a one-line summary that opens into the
+  list; the AI's own text sits behind "Show the AI's answer". Tools most people
+  never need (open a file, the example, plain mode) live in a small More menu.
 - After the tool, in order: the gallery ("Take a closer look"), the
   scrolling "How it works" story and the questions. Add to one of these before you
   add a section, and do not explain the same thing twice.
@@ -51,8 +53,8 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 
 - Motion says something: the film plays in the hero, the gallery moves on, the
   story's stage follows the chapter being read, sections fade up once. In the tool,
-  a thin visor line sweeps once over newly masked text, each step slides in as it
-  opens, and the step bar's fill moves on a spring.
+  a thin visor line sweeps once over newly masked text and each step slides in as it
+  opens.
 - Gestures follow the pointer and settle on springs (`src/ui/spring.js`). Buttons
   react on press.
 - Scroll effects run only under `html.has-motion`. Reduced motion gets a still

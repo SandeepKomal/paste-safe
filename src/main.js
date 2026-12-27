@@ -47,7 +47,10 @@ const el = {
   restored: req("#restored", HTMLElement),
   ledger: req("#ledger tbody", HTMLTableSectionElement),
   tool: req("#tool", HTMLElement),
-  flowFill: req("#flowFill", HTMLElement),
+  stepCount: req("#stepCount", HTMLElement),
+  more: req("#more", HTMLDetailsElement),
+  showAnswer: req("#showAnswer", HTMLButtonElement),
+  restoredTitle: req("#restoredTitle", HTMLElement),
   pasteInput: req("#pasteInput", HTMLButtonElement),
   startFile: req("#startFile", HTMLButtonElement),
   startExample: req("#startExample", HTMLButtonElement),
@@ -56,7 +59,6 @@ const el = {
   ledgerSummary: req("#ledgerSummary", HTMLElement),
   review: req("#review", HTMLButtonElement),
   ledgerBody: req("#ledgerBody", HTMLElement),
-  restoreCard: req("#restoreCard", HTMLElement),
   answerBox: req("#answerBox", HTMLElement),
   pasteAnswer: req("#pasteAnswer", HTMLButtonElement),
   categories: req("#categories", HTMLElement),
@@ -76,7 +78,6 @@ const el = {
   peek: req("#peek", HTMLElement),
   peekValue: req("#peekValue", HTMLElement),
   plainMode: req("#plainMode", HTMLInputElement),
-  plainModeAnswer: req("#plainModeAnswer", HTMLInputElement),
   build: req("#build", HTMLAnchorElement),
   buildMenu: req("#buildMenu", HTMLAnchorElement),
   verifyVersion: req("#verifyVersion", HTMLElement),
@@ -184,9 +185,10 @@ function paint() {
   const left = findings.length - hidden.length;
   el.ledgerSummary.textContent = !findings.length
     ? "Nothing that looks secret was found. Read the safe text before you share it."
-    : `${hidden.length} hidden from the AI.${left ? ` ${left} left visible by you.` : ""}`;
-  el.review.hidden = !findings.length;
-  if (!findings.length) setReview(false);
+    : `${hidden.length} secret${hidden.length === 1 ? "" : "s"} hidden.${left ? ` ${left} left visible by you.` : ""}`;
+  // With nothing found, the list still opens, for the user's own words.
+  el.ledgerCard.classList.toggle("is-none", !findings.length);
+  setReview(!el.ledgerBody.hidden);
 
   /** @type {Partial<Record<keyof typeof CATEGORY_NAMES, number>>} */
   const byCategory = {};
@@ -211,48 +213,44 @@ function paintAnswer() {
   const n = segments.filter(s => s.restored).length;
   const left = segments.filter(s => s.leftover).length;
   const offsite = segments.filter(s => s.offsite).length;
+  el.restoredTitle.textContent = el.answer.value ? "Here's the answer with your real values" : "Paste the AI's answer";
   el.restoreNote.textContent = el.answer.value
     ? `${n} label${n === 1 ? "" : "s"} put back.${left ? ` ${left} still look${left === 1 ? "s" : ""} like a label.` : ""}` +
       (offsite ? ` ${offsite} went into a link to a site your text never named. Check it before you open or run it.` : "")
-    : "Real values come back highlighted.";
+    : "The labels turn back into your real values, here in this tab.";
   el.restoreNote.classList.toggle("is-warn", left > 0 || offsite > 0);
   el.answerBox.classList.toggle("is-empty", !el.answer.value);
 }
 
-// The tool walks through three steps: paste, copy the safe text, restore the answer.
-// Later steps stay hidden until there is something for them to show.
+// The tool shows one step at a time: paste the text, copy the safe version, restore
+// the answer. Step 1 stays until there is text; after that the user moves between steps.
 const STAGES = /** @type {const} */ (["paste", "copy", "restore"]);
-const flowSteps = /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll(".flow__step")]);
-const narrow = matchMedia("(max-width: 960px)");
+/** @typedef {typeof STAGES[number]} Stage */
 const smooth = () => /** @type {ScrollBehavior} */ (document.documentElement.classList.contains("has-motion") ? "smooth" : "auto");
-/** Set once the safe text was copied or the answer pasted; Clear resets it. */
-let restoreOpen = false;
+/** @type {Stage} */
+let step = "paste";
 
 function syncStage() {
-  const stage = !el.input.value ? "paste" : restoreOpen || el.answer.value ? "restore" : "copy";
+  const stage = el.input.value ? step : "paste";
   el.tool.dataset.stage = stage;
-  const at = STAGES.indexOf(stage);
-  el.flowFill.style.transform = `scaleX(${stage === "restore" ? 1 : (at * 2 + 1) / 6})`;
-  for (const b of flowSteps) {
-    const i = STAGES.indexOf(/** @type {typeof STAGES[number]} */ (b.dataset.goto));
-    b.disabled = i > 0 && stage === "paste";
-    b.classList.toggle("is-done", i < at);
-    if (i === at) b.setAttribute("aria-current", "step");
-    else b.removeAttribute("aria-current");
-  }
+  el.tool.classList.toggle("is-empty", !el.input.value);
+  el.stepCount.textContent = `Step ${STAGES.indexOf(stage) + 1} of 3`;
 }
 
-/** A sweep over the safe text when new text arrives, and on phones a move to it. */
+/** Moves to a step and brings the top of the tool into view if it has scrolled away. */
+function go(/** @type {Stage} */ to) {
+  step = to;
+  syncStage();
+  el.more.open = false;
+  if (el.tool.getBoundingClientRect().top < 0) el.tool.scrollIntoView({ behavior: smooth(), block: "start" });
+}
+
+/** A sweep over the safe text when new text arrives. */
 function arrive() {
-  if (smooth() === "smooth") {
-    el.scan.classList.remove("is-scanning");
-    void el.scan.offsetWidth;
-    el.scan.classList.add("is-scanning");
-  }
-  if (narrow.matches) {
-    el.input.blur();
-    requestAnimationFrame(() => el.scan.scrollIntoView({ behavior: smooth(), block: "center" }));
-  }
+  if (smooth() !== "smooth") return;
+  el.scan.classList.remove("is-scanning");
+  void el.scan.offsetWidth;
+  el.scan.classList.add("is-scanning");
 }
 el.scan.addEventListener("animationend", () => el.scan.classList.remove("is-scanning"));
 
@@ -263,23 +261,27 @@ function takeText(/** @type {string} */ text) {
   edited = true;
   state.shown.clear();
   analyse();
-  syncStage();
+  el.input.blur();
+  el.tool.classList.remove("is-copied");
+  go("copy");
   arrive();
 }
 
-function openRestore() {
-  if (restoreOpen) return;
-  restoreOpen = true;
-  syncStage();
-  setTimeout(() => el.restoreCard.scrollIntoView({ behavior: smooth(), block: "start" }), 700);
+/** Shows or hides the AI's own text under its restored version. */
+function setShowAnswer(/** @type {boolean} */ open) {
+  el.tool.classList.toggle("is-raw", open);
+  el.showAnswer.setAttribute("aria-expanded", String(open));
+  el.showAnswer.textContent = open ? "Hide the AI's answer" : "Show the AI's answer";
 }
 
 /** Puts the AI's reply in step 3 and opens it. */
 function takeAnswer(/** @type {string} */ text) {
   el.answer.value = text;
   el.answer.scrollTop = 0;
+  el.answer.blur();
+  setShowAnswer(false);
   paintAnswer();
-  openRestore();
+  go("restore");
 }
 
 const activeLabels = () => state.detection.findings.filter(f => !state.shown.has(f.value)).map(f => f.placeholder);
@@ -289,7 +291,7 @@ const isAnswer = (/** @type {string} */ text) => !!el.input.value && mentionsLab
 function setReview(/** @type {boolean} */ open) {
   el.ledgerBody.hidden = !open;
   el.review.setAttribute("aria-expanded", String(open));
-  el.review.textContent = open ? "Close" : "Review";
+  el.review.textContent = open ? "Hide the list" : state.detection.findings.length ? "See what was hidden" : "Hide your own words";
 }
 
 function syncScroll() {
@@ -359,9 +361,8 @@ function loadExample() {
   takeText(EXAMPLE);
   edited = false;
   el.answer.value = exampleAnswer(state.detection.findings);
+  setShowAnswer(false);
   paintAnswer();
-  restoreOpen = true;
-  syncStage();
 }
 
 el.input.addEventListener("input", () => (el.input.value.length <= SYNC_LIMIT ? analyse() : analyseLater()));
@@ -429,17 +430,30 @@ for (const [box, button] of /** @type {const} */ ([[el.input, el.copySafe], [el.
   });
 }
 
-for (const b of flowSteps) {
-  b.addEventListener("click", () => {
-    const to = b.dataset.goto;
-    if (to === "restore") openRestore();
-    const target = to === "paste" ? el.dropZone : to === "copy" ? el.scan : el.restoreCard;
-    target.scrollIntoView({ behavior: smooth(), block: to === "restore" ? "start" : "center" });
-    if (to === "paste") el.input.focus({ preventScroll: true });
+for (const b of document.querySelectorAll("[data-goto]")) {
+  b.addEventListener("click", () => go(/** @type {Stage} */ (b.getAttribute("data-goto"))));
+}
+// The More menu closes on a click elsewhere or on Escape.
+document.addEventListener("click", e => {
+  if (el.more.open && e.target instanceof Node && !el.more.contains(e.target)) el.more.open = false;
+});
+el.more.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !el.more.open) return;
+  el.more.open = false;
+  el.more.querySelector("summary")?.focus();
+});
+el.showAnswer.addEventListener("click", () => {
+  const open = !el.tool.classList.contains("is-raw");
+  setShowAnswer(open);
+  if (open) el.answer.focus();
+});
+el.review.addEventListener("click", () => setReview(el.review.getAttribute("aria-expanded") !== "true"));
+for (const a of document.querySelectorAll("[data-review]")) {
+  a.addEventListener("click", () => {
+    setReview(true);
+    el.ledgerCard.scrollIntoView({ behavior: smooth(), block: "start" });
   });
 }
-el.review.addEventListener("click", () => setReview(el.review.getAttribute("aria-expanded") !== "true"));
-for (const a of document.querySelectorAll("[data-review]")) a.addEventListener("click", () => setReview(true));
 el.fileInput.addEventListener("change", () => {
   const file = el.fileInput.files?.[0];
   if (file) openFile(file);
@@ -509,10 +523,7 @@ for (const b of document.querySelectorAll("[data-starter]")) {
 }
 el.withNote.checked = load(KEYS.note) !== "0";
 el.withNote.addEventListener("change", () => save(KEYS.note, el.withNote.checked ? "1" : "0"));
-el.answer.addEventListener("input", () => {
-  paintAnswer();
-  syncStage();
-});
+el.answer.addEventListener("input", paintAnswer);
 el.ledger.addEventListener("change", e => {
   const t = e.target;
   if (!(t instanceof HTMLInputElement)) return;
@@ -533,15 +544,13 @@ wirePeek({
 });
 
 // Plain mode hides real values on the page, for a shared screen.
-// The toolbar and the answer pane each have a switch; they stay in step.
-const plainSwitches = [el.plainMode, el.plainModeAnswer];
 const setPlain = (/** @type {boolean} */ on) => {
-  for (const s of plainSwitches) s.checked = on;
+  el.plainMode.checked = on;
   document.documentElement.classList.toggle("is-plain", on);
 };
 setPlain(load(KEYS.plain) === "1");
-for (const sw of plainSwitches) sw.addEventListener("change", () => {
-  const on = sw.checked;
+el.plainMode.addEventListener("change", () => {
+  const on = el.plainMode.checked;
   setPlain(on);
   el.status.textContent = on ? "Plain mode on: real values are hidden on this page." : "Plain mode off.";
   save(KEYS.plain, on ? "1" : "0");
@@ -552,11 +561,12 @@ let noteReset;
 const safeToCopy = () => (el.withNote.checked ? withNote(state.safeText) : state.safeText);
 const copiedSafe = () => {
   const n = state.detection.findings.filter(f => !state.shown.has(f.value)).length;
-  const msg = `Copied, with ${n} secret${n === 1 ? "" : "s"} hidden. Now paste it into your AI chat.`;
+  const msg = `Copied, with ${n} secret${n === 1 ? "" : "s"} hidden. Paste it into your AI chat, then come back with its answer.`;
   el.copyNote.textContent = msg;
   clearTimeout(noteReset);
-  noteReset = setTimeout(() => (el.copyNote.textContent = ""), 6000);
-  openRestore();
+  noteReset = setTimeout(() => (el.copyNote.textContent = ""), 8000);
+  if (step === "paste") go("copy");
+  el.tool.classList.add("is-copied");
   return msg;
 };
 wireCopy(el.copySafe, safeToCopy, el.safe, copiedSafe);
@@ -569,12 +579,15 @@ wireCopy(
 el.loadExample.addEventListener("click", loadExample);
 el.clear.addEventListener("click", () => {
   edited = false;
-  restoreOpen = false;
   el.input.value = "";
   el.answer.value = "";
   state.shown.clear();
+  setShowAnswer(false);
+  setReview(false);
+  el.tool.classList.remove("is-copied");
   analyse();
-  el.input.focus();
+  go("paste");
+  el.pasteInput.focus({ preventScroll: true });
 });
 new ResizeObserver(syncScroll).observe(el.input);
 
@@ -616,7 +629,7 @@ el.figRules.textContent = String(RULES.length);
 // The phone action bar shows while the tool is on screen but its own Copy button is not.
 const onScreen = new Map();
 const syncActionbar = () => {
-  const show = el.tool.dataset.stage !== "paste" && !!(onScreen.get(el.dropZone) || onScreen.get(el.ledgerCard) || onScreen.get(el.safe)) && !onScreen.get(el.copySafe);
+  const show = el.tool.dataset.stage === "copy" && !!(onScreen.get(el.ledgerCard) || onScreen.get(el.safe)) && !onScreen.get(el.copySafe);
   el.actionbar.classList.toggle("is-shown", show);
   el.actionbar.inert = !show;
 };
@@ -624,7 +637,7 @@ const watcher = new IntersectionObserver(entries => {
   for (const e of entries) onScreen.set(e.target, e.isIntersecting);
   syncActionbar();
 });
-for (const target of [el.dropZone, el.safe, el.ledgerCard, el.copySafe]) watcher.observe(target);
+for (const target of [el.safe, el.ledgerCard, el.copySafe]) watcher.observe(target);
 
 paintCoverage();
 wireScrollStory();

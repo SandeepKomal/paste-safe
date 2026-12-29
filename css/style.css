@@ -245,7 +245,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* Tool: a raised terminal window that shows one step at a time. */
 .tool { display: grid; }
 .wizard {
-  scroll-margin-top: 72px;
   --pad: clamp(18px, 3vw, 32px);
   display: grid; gap: 20px; padding: 0 var(--pad) var(--pad); border: 1px solid var(--rule-strong); border-radius: 20px;
   /* A crisp outline rather than a soft shadow: WebKit redraws a large blur on every frame

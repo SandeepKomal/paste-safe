@@ -253,7 +253,11 @@ function go(/** @type {Stage} */ to) {
   step = to;
   syncStage();
   el.more.open = false;
-  if (el.tool.getBoundingClientRect().top < 0) el.tool.scrollIntoView({ behavior: smooth(), block: "start" });
+  // Only when the window's top has scrolled away, bring just the window back, not the
+  // section heading above it, so a paste does not throw the page upwards.
+  const wizard = el.tool.querySelector(".wizard");
+  const header = document.querySelector(".masthead")?.getBoundingClientRect().bottom ?? 0;
+  if (wizard && wizard.getBoundingClientRect().top < header) wizard.scrollIntoView({ behavior: smooth(), block: "start" });
 }
 
 /** A sweep over the safe text when new text arrives. */

@@ -203,6 +203,12 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .btn--lg { display: inline-flex; justify-content: center; min-height: 48px; padding: 0 24px; font-size: 1.0625rem; }
 .btn--primary { background: var(--violet); border-color: transparent; color: #fff; }
 .btn--primary:hover { background: var(--violet-hover); }
+/* The restored answer is pink wherever it shows, its Copy button included. */
+#copyRestored { background: var(--pink); color: var(--bg); }
+#copyRestored:hover { background: var(--pink-ink); }
+#copyRestored .btn__key { background: rgb(11 11 14 / 14%); }
+.eyebrow--pink { color: var(--pink-ink); }
+.eyebrow--visor { color: var(--visor-ink); }
 .btn--light { background: var(--ink); border-color: transparent; color: var(--bg); }
 .btn--light:hover { background: #fff; }
 .btn--quiet { border-color: transparent; background: transparent; color: var(--violet-ink); }
@@ -239,6 +245,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* Tool: a raised terminal window that shows one step at a time. */
 .tool { display: grid; }
 .wizard {
+  scroll-margin-top: 72px;
   --pad: clamp(18px, 3vw, 32px);
   display: grid; gap: 20px; padding: 0 var(--pad) var(--pad); border: 1px solid var(--rule-strong); border-radius: 20px;
   /* A crisp outline rather than a soft shadow: WebKit redraws a large blur on every frame
@@ -253,6 +260,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .chrome__title { margin-inline: auto; transform: translateX(-27px); }
 .wizard__bar { position: relative; display: flex; align-items: center; gap: 12px; min-height: 36px; }
 /* The three steps, always named, so the idea of the tool stays in view. */
+/* Each step wears the logo colour of what it does: scanning blue, hiding violet, restoring pink. */
+[data-for="paste"], .flow__step:nth-child(1), .proof__stat:nth-child(1) { --step: var(--visor); --step-ink: var(--visor-ink); --step-on: var(--bg); }
+[data-for="copy"], .flow__step:nth-child(2), .proof__stat:nth-child(2) { --step: var(--violet); --step-ink: var(--violet-ink); --step-on: #fff; }
+[data-for="restore"], .flow__step:nth-child(3), .proof__stat:nth-child(3) { --step: var(--pink); --step-ink: var(--pink-ink); --step-on: var(--bg); }
 .stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 0; list-style: none; }
 .stepper li { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: .9375rem; font-weight: 500; }
 .stepper li + li::before { content: ""; width: 24px; height: 1px; background: var(--rule-strong); }
@@ -262,12 +273,12 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 .tool[data-stage="paste"] [data-for="paste"], .tool[data-stage="copy"] [data-for="copy"], .tool[data-stage="restore"] [data-for="restore"] { color: var(--ink); }
 .tool[data-stage="paste"] [data-for="paste"] b, .tool[data-stage="copy"] [data-for="copy"] b, .tool[data-stage="restore"] [data-for="restore"] b {
-  border-color: var(--violet); background: var(--violet); color: #fff;
+  border-color: var(--step); background: var(--step); color: var(--step-on);
 }
 /* Finished steps show a check instead of their number. */
 .tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"], .tool[data-stage="restore"] [data-for="copy"] { color: var(--muted); }
-.tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"] b, .tool[data-stage="restore"] [data-for="copy"] b { border-color: var(--violet-100); background: var(--violet-50); color: transparent; position: relative; }
-.tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"] b::after, .tool[data-stage="restore"] [data-for="copy"] b::after { content: "✓"; position: absolute; color: var(--violet-ink); font-size: .8125rem; }
+.tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"] b, .tool[data-stage="restore"] [data-for="copy"] b { border-color: var(--step); background: transparent; color: transparent; position: relative; }
+.tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"] b::after, .tool[data-stage="restore"] [data-for="copy"] b::after { content: "✓"; position: absolute; color: var(--step-ink); font-size: .8125rem; }
 .wizard__gap { flex: 1; }
 .wizard__step { display: none; gap: 16px; min-width: 0; }
 .tool[data-stage="paste"] [data-step="paste"],
@@ -750,7 +761,7 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
 .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: 22px; overflow: hidden; }
 .flow__step { display: grid; align-content: start; justify-items: center; gap: 8px; text-align: center; padding: clamp(22px, 2.6vw, 32px); background: var(--surface); }
 .flow__step + .flow__step { border-left: 1px solid var(--rule); }
-.flow__num { margin-bottom: 8px; color: var(--faint); font: 600 .75rem/1 var(--font-mono); }
+.flow__num { margin-bottom: 8px; color: var(--step-ink); font: 600 .75rem/1 var(--font-mono); }
 .flow__step h3 { font-size: 1.1875rem; }
 .flow__step > p:not(.flow__num) { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
 .flow__line {
@@ -764,7 +775,7 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
 /* Safe by design: three numbers, then the code and the policy that back them */
 .proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; padding: 0; list-style: none; }
 .proof__stat { display: grid; align-content: start; justify-items: center; gap: 12px; text-align: center; padding: clamp(22px, 2.6vw, 30px); border: 1px solid var(--rule); border-radius: 22px; background: var(--surface); }
-.proof__stat b { font: 700 clamp(2.75rem, 2rem + 2vw, 3.75rem)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.proof__stat b { color: var(--step-ink); font: 700 clamp(2.75rem, 2rem + 2vw, 3.75rem)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .proof__stat span { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
 .proof__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 14px; }
 .proof__card { display: grid; align-content: start; gap: 8px; padding: clamp(22px, 2.6vw, 30px); border: 1px solid var(--rule); border-radius: 22px; background: var(--surface); }
@@ -807,3 +818,17 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
   .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
+
+/* The smallest phones (320px wide): the header keeps only the request count, and the
+   tool's start screen may shrink below its example's natural width. */
+.editor, .start, .demo, .demo__side { min-width: 0; }
+@media (max-width: 360px) {
+  .netcheck__short { display: none; }
+  .start { padding-inline: 14px; }
+}
+
+/* Safari on iPhone zooms the page into any text box under 16px and leaves it wider
+   than the screen, so touch screens get 16px text in every box. */
+@media (pointer: coarse) {
+  .editor__backdrop, .editor__input, .words__input { font-size: 16px; }
+}

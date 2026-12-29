@@ -1,8 +1,7 @@
 // @ts-check
-// "Paste a log" brings the tool up ready for a paste: on its Paste button while
-// the box is empty, or with the text selected so a paste replaces it. A click with
-// a modifier key or another button keeps the link's own behaviour, such as opening
-// the tool in a new tab.
+// "Paste a log" brings the tool into view, on its Paste button while the box is
+// empty, or on the step the user is at. A click with a modifier key or another
+// button keeps the link's own behaviour, such as opening the tool in a new tab.
 
 export function wireHero() {
   const start = document.querySelector("[data-start]");
@@ -14,11 +13,6 @@ export function wireHero() {
     e.preventDefault();
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelector("#tool")?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
-    if (!input.value) {
-      paste.focus({ preventScroll: true });
-      return;
-    }
-    input.focus({ preventScroll: true });
-    input.select();
+    if (!input.value) paste.focus({ preventScroll: true });
   });
 }

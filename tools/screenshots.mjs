@@ -13,16 +13,25 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const open = async (/** @type {{ width: number, height: number }} */ viewport, scale = 1, mobile = false) => {
   const page = await browser.newPage({ viewport, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce" });
   await page.goto(url);
-  await page.locator("#safe .redact").first().waitFor();
   return page;
+};
+const loadExample = async (/** @type {import("@playwright/test").Page} */ page) => {
+  await page.locator("#startExample").click();
+  await page.locator("#safe .redact").first().waitFor();
 };
 
 const desk = await open({ width: 1600, height: 1000 }, 1.4);
 await desk.screenshot({ path: `${out}hero.jpg`, type: "jpeg", quality: 88 });
-await desk.locator(".bench").first().screenshot({ path: `${out}mask.png` });
+await loadExample(desk);
+await desk.locator(".wizard").screenshot({ path: `${out}mask.png` });
+await desk.locator("#review").click();
 await desk.locator(".ledger").screenshot({ path: `${out}findings.png` });
+await desk.locator("#review").click();
+await desk.locator("#toRestore").click();
+await desk.locator("#showAnswer").click();
 await desk.locator("#answer").fill(ANSWER);
-await desk.locator(".bench--restore").screenshot({ path: `${out}restore.png` });
+await desk.locator("#showAnswer").click();
+await desk.locator(".wizard").screenshot({ path: `${out}restore.png` });
 const catches = desk.locator(".faq details", { hasText: "What does it catch?" });
 await catches.locator("summary").click();
 await catches.screenshot({ path: `${out}coverage.png` });
@@ -30,6 +39,8 @@ await catches.screenshot({ path: `${out}coverage.png` });
 // The phone picture puts the home page next to the findings with the sheet pulled up.
 const phone = await open({ width: 390, height: 844 }, 2, true);
 const home = await phone.screenshot();
+await loadExample(phone);
+await phone.locator("#review").click();
 await phone.locator(".ledger").evaluate(e => e.scrollIntoView({ block: "start" }));
 await phone.locator("[data-sheet-grip]").click();
 await phone.waitForTimeout(600);

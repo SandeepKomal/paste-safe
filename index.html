@@ -26,7 +26,7 @@
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
-  <a class="skip" href="#input">Skip to the tool</a>
+  <a class="skip" href="#tool">Skip to the tool</a>
 
   <header class="masthead">
     <div class="masthead__bar">
@@ -81,177 +81,151 @@
 
     <section class="tool" id="tool" data-stage="paste" aria-labelledby="toolTitle">
       <h2 class="visually-hidden" id="toolTitle">Mask, ask, restore</h2>
-      <nav class="flow" aria-label="Steps">
-        <ol class="flow__list">
-          <li><button class="flow__step" type="button" data-goto="paste"><span class="flow__num">1</span>Paste text</button></li>
-          <li><button class="flow__step" type="button" data-goto="copy"><span class="flow__num">2</span>Copy the safe text</button></li>
-          <li><button class="flow__step" type="button" data-goto="restore"><span class="flow__num">3</span>Restore answer</button></li>
-        </ol>
-        <span class="flow__track" aria-hidden="true"><i id="flowFill"></i></span>
-      </nav>
-
-      <div class="card bench">
-        <div class="bench__bar">
-          <p class="stats" aria-live="polite">
-            <span><b id="statHidden">0</b> hidden</span>
-            <span class="stats__sep" aria-hidden="true"></span>
-            <span id="statSize">0 B</span>
-            <span id="statPlain" hidden>· highlights off for very large text</span>
-          </p>
-          <label class="toggle" title="Hide real values on this page, for a shared screen">
-            <input class="toggle__input" id="plainMode" type="checkbox" role="switch">
-            <span class="toggle__track" aria-hidden="true"></span>
-            <span>Plain mode</span>
-          </label>
-          <div class="bench__actions">
-            <button class="btn btn--sm" id="openFile" type="button">Open file</button>
-            <input class="visually-hidden" id="fileInput" type="file" tabindex="-1" aria-hidden="true" accept=".log,.txt,.env,.yaml,.yml,.json,.conf,.cfg,.ini,.toml,.xml,.properties,.out,.err,text/*">
-            <button class="btn btn--sm" id="loadExample" type="button">Example</button>
-            <button class="btn btn--sm" id="clear" type="button">Clear</button>
-          </div>
-        </div>
-
-        <div class="bench__grid">
-          <div class="pane">
-            <div class="pane__head">
-              <span class="step">1</span>
-              <div>
-                <h3><label for="input">Your text</label></h3>
-                <p class="hint">Secrets are underlined as you type.<span class="keys"> <kbd data-mod>Ctrl</kbd> <kbd>Enter</kbd> copies the safe text.</span></p>
-              </div>
-            </div>
-            <div class="editor" id="dropZone">
-              <div class="start" id="startInput">
-                <p class="start__title">Paste a log. Get a version that's safe for AI.</p>
-                <div class="demo" aria-hidden="true">
-                  <div class="demo__side">
-                    <span class="demo__cap">Your log</span>
-                    <pre class="demo__text">user=admin password=<span class="demo__hit">Tr0ub4dor&amp;3</span>
-connect <span class="demo__hit">10.20.4.17</span>:5432</pre>
-                  </div>
-                  <span class="demo__arrow">→</span>
-                  <div class="demo__side">
-                    <span class="demo__cap">What the AI sees</span>
-                    <pre class="demo__text">user=admin password=<span class="demo__label">[PASSWORD_1]</span>
-connect <span class="demo__label">[IP_1]</span>:5432</pre>
-                  </div>
-                </div>
-                <div class="start__actions">
-                  <button class="btn btn--primary btn--lg" id="pasteInput" type="button">Paste your log</button>
-                  <button class="btn btn--lg" id="startFile" type="button">Open a file</button>
-                </div>
-                <button class="btn btn--quiet" id="startExample" type="button">or try an example</button>
-                <p class="start__keys">You can also drop a file here, or press <kbd data-mod>Ctrl</kbd> <kbd>V</kbd> anywhere. Nothing leaves this tab.</p>
-              </div>
-              <div class="editor__backdrop" id="backdrop" aria-hidden="true"><div class="editor__mirror" id="mirror"></div></div>
-              <textarea class="editor__input" id="input" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste a log, config file, error or code"></textarea>
-            </div>
-            <ol class="howto" id="howto">
-              <li><b>Paste your log</b><span>Every secret in it is found and underlined.</span></li>
-              <li><b>Copy it to your AI</b><span>The AI sees <code>[DB_PASSWORD_1]</code>, never the password.</span></li>
-              <li><b>Paste the answer back</b><span>Labels turn back into your real values.</span></li>
-            </ol>
-          </div>
-
-          <div class="pane pane--safe">
-            <div class="pane__head">
-              <span class="step">2</span>
-              <div>
-                <h3 id="safeTitle">Safe to share</h3>
-                <p class="hint">Hover or tap a label to peek at its value.</p>
-              </div>
-              <button class="btn btn--primary" id="copySafe" type="button"><span class="btn__label">Copy safe text</span><span class="btn__done" aria-hidden="true">Copied</span></button>
-            </div>
-            <div class="scan" id="scan"><pre class="sheet" id="safe" tabindex="0" aria-labelledby="safeTitle" data-empty="Your safe text appears here."></pre></div>
-            <p class="copy-note" id="copyNote" aria-live="polite"></p>
-            <div class="pane__foot">
-              <label class="check"><input type="checkbox" id="withNote" checked> Add a note asking the AI to keep the labels</label>
-              <p class="open-chat">Open an empty chat:
-                <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-                <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
-                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+      <div class="card wizard">
+        <div class="wizard__bar">
+          <p class="wizard__count" id="stepCount" aria-live="polite">Step 1 of 3</p>
+          <span class="wizard__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="wizard__gap"></span>
+          <details class="more" id="more">
+            <summary class="btn btn--sm btn--quiet">More</summary>
+            <div class="more__menu">
+              <button class="more__item" id="openFile" type="button">Open a file</button>
+              <input class="visually-hidden" id="fileInput" type="file" tabindex="-1" aria-hidden="true" accept=".log,.txt,.env,.yaml,.yml,.json,.conf,.cfg,.ini,.toml,.xml,.properties,.out,.err,text/*">
+              <button class="more__item" id="loadExample" type="button">Load the example</button>
+              <label class="toggle more__item" title="Hide real values on this page, for a shared screen">
+                <input class="toggle__input" id="plainMode" type="checkbox" role="switch">
+                <span class="toggle__track" aria-hidden="true"></span>
+                <span>Plain mode <small>Hide real values on a shared screen</small></span>
+              </label>
+              <p class="stats" aria-live="polite">
+                <span><b id="statHidden">0</b> hidden</span>
+                <span class="stats__sep" aria-hidden="true"></span>
+                <span id="statSize">0 B</span>
               </p>
             </div>
-          </div>
+          </details>
+          <button class="btn btn--sm btn--quiet" id="clear" type="button">Start over</button>
         </div>
-      </div>
 
-      <div class="card ledger" aria-labelledby="ledgerTitle">
-        <div class="ledger__head">
-          <div>
-            <h3 id="ledgerTitle">What the AI won't see</h3>
-            <p class="ledger__summary" id="ledgerSummary" aria-live="polite"></p>
+        <div class="wizard__step" data-step="paste">
+          <div class="wizard__head">
+            <h3><label for="input">Your text</label></h3>
+            <p class="hint">Secrets are underlined as you type. Change anything you like, then continue.</p>
           </div>
-          <div class="categories" id="categories"></div>
-          <button class="btn btn--sm" id="review" type="button" aria-expanded="false" aria-controls="ledgerBody">Review</button>
-        </div>
-        <div class="ledger__body" id="ledgerBody" hidden>
-        <p class="hint">Switch off anything that's fine to share. Hover a row to see where it appears.</p>
-        <div class="table-wrap" id="ledgerWrap">
-          <table id="ledger">
-            <thead>
-              <tr><th scope="col">Hide</th><th scope="col">Label</th><th scope="col">Kind</th><th scope="col" class="num">Seen</th><th scope="col">Value</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        </div>
-        <details class="words" id="wordsPanel">
-          <summary>Words <span>Always hide your own names and terms</span></summary>
-          <div class="words__body">
-            <p class="hint">Names of people and companies are <strong>not detected</strong> unless they are on this list. One per line; lines starting with # are notes. They become labels like <code>[PRIVATE_1]</code>. Saved in this browser only.</p>
-            <textarea class="words__input" id="words" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Acme Payments&#10;prod-eu-cluster" aria-label="Words to always hide"></textarea>
-            <div class="words__actions">
-              <button class="btn btn--sm" id="importWords" type="button">Import list</button>
-              <input class="visually-hidden" id="wordsFile" type="file" tabindex="-1" aria-hidden="true" accept=".txt,text/plain">
-              <button class="btn btn--sm" id="exportWords" type="button">Export list</button>
-              <span class="words__sep" aria-hidden="true"></span>
-              <span class="hint">Start from:</span>
-              <button class="btn btn--sm btn--quiet" type="button" data-starter="clients">Clients</button>
-              <button class="btn btn--sm btn--quiet" type="button" data-starter="support">Support mail</button>
-            </div>
-            <p class="hint">The exported file holds only this list, never your text.</p>
-          </div>
-        </details>
-      </div>
-
-      <div class="card bench bench--restore" id="restoreCard" aria-labelledby="restoreTitle">
-        <h3 class="visually-hidden" id="restoreTitle">Restore the answer</h3>
-        <div class="bench__grid">
-          <div class="pane">
-            <div class="pane__head">
-              <span class="step">3</span>
-              <div>
-                <h3><label for="answer">The AI's answer</label></h3>
-                <p class="hint">Labels are only remembered while this tab is open.<span class="keys"> <kbd data-mod>Ctrl</kbd> <kbd>Enter</kbd> copies the result.</span></p>
-              </div>
-            </div>
-            <div class="editor editor--plain" id="answerBox">
-              <div class="start start--answer" id="startAnswer">
-                <p class="start__title">Paste the AI's answer</p>
-                <p class="start__hint">Labels like [IP_1] turn back into your real values.</p>
-                <div class="start__actions">
-                  <button class="btn btn--primary" id="pasteAnswer" type="button">Paste answer</button>
+          <div class="editor" id="dropZone">
+            <div class="start" id="startInput">
+              <p class="start__title">Paste a log. Get a version that's safe for AI.</p>
+              <div class="demo" aria-hidden="true">
+                <div class="demo__side">
+                  <span class="demo__cap">Your log</span>
+                  <pre class="demo__text">user=admin password=<span class="demo__hit">Tr0ub4dor&amp;3</span>
+connect <span class="demo__hit">10.20.4.17</span>:5432</pre>
+                </div>
+                <span class="demo__arrow">→</span>
+                <div class="demo__side">
+                  <span class="demo__cap">What the AI sees</span>
+                  <pre class="demo__text">user=admin password=<span class="demo__label">[PASSWORD_1]</span>
+connect <span class="demo__label">[IP_1]</span>:5432</pre>
                 </div>
               </div>
-              <textarea class="editor__input" id="answer" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste the AI's answer here"></textarea>
+              <div class="start__actions">
+                <button class="btn btn--primary btn--lg" id="pasteInput" type="button">Paste your log</button>
+                <button class="btn btn--lg" id="startFile" type="button">Open a file</button>
+              </div>
+              <button class="btn btn--quiet" id="startExample" type="button">or try an example</button>
+              <p class="start__keys">You can also drop a file here, or press <kbd data-mod>Ctrl</kbd> <kbd>V</kbd> anywhere. Nothing leaves this tab.</p>
+            </div>
+            <div class="editor__backdrop" id="backdrop" aria-hidden="true"><div class="editor__mirror" id="mirror"></div></div>
+            <textarea class="editor__input" id="input" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste a log, config file, error or code"></textarea>
+          </div>
+          <ol class="howto" id="howto">
+            <li><b>Paste your log</b><span>Every secret in it is found and underlined.</span></li>
+            <li><b>Copy it to your AI</b><span>The AI sees <code>[DB_PASSWORD_1]</code>, never the password.</span></li>
+            <li><b>Paste the answer back</b><span>Labels turn back into your real values.</span></li>
+          </ol>
+          <div class="wizard__nav wizard__nav--end">
+            <button class="btn btn--primary btn--lg" type="button" data-goto="copy">Continue →</button>
+          </div>
+        </div>
+
+        <div class="wizard__step" data-step="copy">
+          <div class="wizard__head">
+            <h3 id="safeTitle">Your text is safe to share</h3>
+            <p class="hint">Each secret is swapped for a label. The AI sees the label, never the value. Tap a label to peek at it.</p>
+            <p class="hint" id="statPlain" hidden>This text is very large, so the labels are not highlighted.</p>
+          </div>
+          <div class="ledger" aria-labelledby="ledgerTitle">
+            <h4 class="visually-hidden" id="ledgerTitle">What the AI won't see</h4>
+            <div class="ledger__head">
+              <p class="ledger__summary" id="ledgerSummary" aria-live="polite"></p>
+              <div class="categories" id="categories"></div>
+              <button class="btn btn--sm btn--quiet" id="review" type="button" aria-expanded="false" aria-controls="ledgerBody">See what was hidden</button>
+            </div>
+            <div class="ledger__body" id="ledgerBody" hidden>
+              <p class="hint">Switch off anything that's fine to share. Hover a row to see where it appears.</p>
+              <div class="table-wrap" id="ledgerWrap">
+                <table id="ledger">
+                  <thead>
+                    <tr><th scope="col">Hide</th><th scope="col">Label</th><th scope="col">Kind</th><th scope="col" class="num">Seen</th><th scope="col">Value</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <details class="words" id="wordsPanel">
+                <summary>Words <span>Always hide your own names and terms</span></summary>
+                <div class="words__body">
+                  <p class="hint">Names of people and companies are <strong>not detected</strong> unless they are on this list. One per line; lines starting with # are notes. They become labels like <code>[PRIVATE_1]</code>. Saved in this browser only.</p>
+                  <textarea class="words__input" id="words" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Acme Payments&#10;prod-eu-cluster" aria-label="Words to always hide"></textarea>
+                  <div class="words__actions">
+                    <button class="btn btn--sm" id="importWords" type="button">Import list</button>
+                    <input class="visually-hidden" id="wordsFile" type="file" tabindex="-1" aria-hidden="true" accept=".txt,text/plain">
+                    <button class="btn btn--sm" id="exportWords" type="button">Export list</button>
+                    <span class="words__sep" aria-hidden="true"></span>
+                    <span class="hint">Start from:</span>
+                    <button class="btn btn--sm btn--quiet" type="button" data-starter="clients">Clients</button>
+                    <button class="btn btn--sm btn--quiet" type="button" data-starter="support">Support mail</button>
+                  </div>
+                  <p class="hint">The exported file holds only this list, never your text.</p>
+                </div>
+              </details>
             </div>
           </div>
-          <div class="pane pane--safe">
-            <div class="pane__head">
-              <span class="step step--done" aria-hidden="true">✓</span>
-              <div>
-                <h3 id="restoredTitle">With your real values</h3>
-                <p class="hint" id="restoreNote">Real values come back highlighted.</p>
-              </div>
-              <label class="toggle toggle--pane" title="Hide real values on this page, for a shared screen">
-                <input class="toggle__input" id="plainModeAnswer" type="checkbox" role="switch">
-                <span class="toggle__track" aria-hidden="true"></span>
-                <span>Plain mode</span>
-              </label>
-              <button class="btn btn--primary" id="copyRestored" type="button"><span class="btn__label">Copy answer</span><span class="btn__done" aria-hidden="true">Copied</span></button>
+          <div class="scan" id="scan"><pre class="sheet" id="safe" tabindex="0" aria-labelledby="safeTitle" data-empty="Your safe text appears here."></pre></div>
+          <div class="wizard__actions">
+            <button class="btn btn--primary btn--lg" id="copySafe" type="button"><span class="btn__label">Copy safe text</span><span class="btn__done" aria-hidden="true">Copied</span></button>
+            <p class="open-chat">then paste it into
+              <a class="chat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+              <a class="chat" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
+              <a class="chat" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+            </p>
+          </div>
+          <p class="copy-note" id="copyNote" aria-live="polite"></p>
+          <label class="check"><input type="checkbox" id="withNote" checked> Add a note asking the AI to keep the labels</label>
+          <div class="wizard__nav">
+            <button class="btn btn--quiet" type="button" data-goto="paste">← Edit my text</button>
+            <button class="btn btn--lg" id="toRestore" type="button" data-goto="restore">I have the AI's answer →</button>
+          </div>
+        </div>
+
+        <div class="wizard__step" data-step="restore" id="restoreCard">
+          <div class="wizard__head">
+            <h3 id="restoredTitle">Paste the AI's answer</h3>
+            <p class="hint" id="restoreNote">The labels turn back into your real values, here in this tab.</p>
+          </div>
+          <div class="editor editor--plain is-empty" id="answerBox">
+            <div class="start" id="startAnswer">
+              <button class="btn btn--primary btn--lg" id="pasteAnswer" type="button">Paste the answer</button>
+              <p class="start__keys">or press <kbd data-mod>Ctrl</kbd> <kbd>V</kbd>. Labels are only remembered while this tab is open.</p>
             </div>
-            <pre class="sheet" id="restored" tabindex="0" aria-labelledby="restoredTitle" data-empty="The answer with your real values appears here."></pre>
+            <textarea class="editor__input" id="answer" spellcheck="false" autocomplete="off" autocapitalize="off" disabled placeholder="Paste the AI's answer here" aria-label="The AI's answer"></textarea>
+          </div>
+          <pre class="sheet" id="restored" tabindex="0" aria-labelledby="restoredTitle" data-empty="The answer with your real values appears here."></pre>
+          <div class="wizard__actions wizard__actions--answer">
+            <button class="btn btn--primary btn--lg" id="copyRestored" type="button"><span class="btn__label">Copy answer</span><span class="btn__done" aria-hidden="true">Copied</span></button>
+            <button class="btn btn--quiet" id="showAnswer" type="button" aria-expanded="false" aria-controls="answerBox">Show the AI's answer</button>
+          </div>
+          <div class="wizard__nav">
+            <button class="btn btn--quiet" type="button" data-goto="copy">← Back</button>
           </div>
         </div>
       </div>
@@ -467,7 +441,7 @@ python3 -m http.server 8080</code></pre>
     <div class="actionbar__panel" id="sheetPanel" data-sheet-panel>
       <p class="actionbar__title">What the AI won't see</p>
       <div class="categories" id="sheetCats"></div>
-      <p class="actionbar__links"><a href="#ledgerTitle" data-review>Review findings</a><a href="#answer">Paste the AI's answer</a></p>
+      <p class="actionbar__links"><button class="btn btn--quiet btn--sm" type="button" data-review>See what was hidden</button><button class="btn btn--quiet btn--sm" type="button" data-goto="restore">I have the AI's answer →</button></p>
     </div>
   </div>
   <div class="peek" id="peek" aria-hidden="true" hidden><span class="peek__label">Real value</span><span id="peekValue"></span></div>

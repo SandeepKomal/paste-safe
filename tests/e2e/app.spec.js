@@ -287,6 +287,35 @@ test("Clear empties the tool and returns to the start", async ({ page }) => {
   await expect(page.locator("#input")).toHaveValue("");
 });
 
+test("the smallest phones never scroll sideways, at any step", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone widths only");
+  await page.setViewportSize({ width: 320, height: 640 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await page.locator("#clear").click();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await page.locator("#startExample").click();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await goTo(page, "restore");
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+test("text boxes use 16px text on touch screens, so Safari does not zoom in", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch screens only");
+  for (const box of ["#input", "#backdrop", "#answer", "#words"]) {
+    expect(await page.locator(box).evaluate(e => getComputedStyle(e).fontSize)).toBe("16px");
+  }
+});
+
+test("pasting while the tool window is in view does not move the page", async ({ page }) => {
+  await page.locator("#clear").click();
+  await page.locator("#tool .wizard").evaluate(e => scrollTo(0, scrollY + e.getBoundingClientRect().top - 100));
+  const before = await page.evaluate(() => scrollY);
+  await paste(page, "body", "db at 10.1.2.3");
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "copy");
+  await settled(page);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThanOrEqual(2);
+});
+
 test("the page never scrolls sideways", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);

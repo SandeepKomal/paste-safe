@@ -245,6 +245,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* Tool: a raised terminal window that shows one step at a time. */
 .tool { display: grid; }
 .wizard {
+  scroll-margin-top: 72px;
   --pad: clamp(18px, 3vw, 32px);
   display: grid; gap: 20px; padding: 0 var(--pad) var(--pad); border: 1px solid var(--rule-strong); border-radius: 20px;
   /* A crisp outline rather than a soft shadow: WebKit redraws a large blur on every frame
@@ -817,3 +818,17 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
   .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
+
+/* The smallest phones (320px wide): the header keeps only the request count, and the
+   tool's start screen may shrink below its example's natural width. */
+.editor, .start, .demo, .demo__side { min-width: 0; }
+@media (max-width: 360px) {
+  .netcheck__short { display: none; }
+  .start { padding-inline: 14px; }
+}
+
+/* Safari on iPhone zooms the page into any text box under 16px and leaves it wider
+   than the screen, so touch screens get 16px text in every box. */
+@media (pointer: coarse) {
+  .editor__backdrop, .editor__input, .words__input { font-size: 16px; }
+}

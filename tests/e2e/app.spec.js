@@ -569,6 +569,24 @@ test("the film shows the cut that fits the screen and the button pauses it", asy
   await expect(toggle).toHaveAttribute("aria-label", "Play the film");
 });
 
+test("the film stays paused once the tool scrolls it away, even with a sliver still in view", async ({ page }) => {
+  await page.goto("/");
+  const playable = await page.evaluate(() => {
+    const v = document.createElement("video");
+    return Boolean(v.canPlayType('video/webm; codecs="vp9"') || v.canPlayType('video/mp4; codecs="avc1.640028"'));
+  });
+  test.skip(!playable, "This browser build has no video codecs.");
+  const toggle = page.locator("[data-film-toggle]");
+  await page.locator(".film__frame").scrollIntoViewIfNeeded();
+  await expect(toggle).toHaveAttribute("data-state", "playing", { timeout: 10000 });
+  // Loading the example scrolls to the tool, which can leave the film's bottom edge in view.
+  await page.locator("#startExample").click();
+  await settled(page);
+  await page.waitForTimeout(800);
+  expect(await page.locator("[data-film]").evaluateAll(vs => vs.every(v => /** @type {HTMLVideoElement} */ (v).paused))).toBe(true);
+  await expect(toggle).toHaveAttribute("data-state", "paused");
+});
+
 test("the film is not downloaded until it stays on screen, and then only the cut that is shown", async ({ page, viewport }) => {
   const fetched = [];
   page.on("request", r => { if (/\/assets\/film\/.*\.(webm|mp4)$/.test(r.url())) fetched.push(r.url()); });

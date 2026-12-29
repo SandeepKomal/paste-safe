@@ -9,14 +9,12 @@ import { copyText, readText } from "./ui/clipboard.js";
 import { debounce, formatBytes, h, req } from "./ui/dom.js";
 import { watchExternalRequests } from "./ui/netwatch.js";
 import { wirePeek } from "./ui/peek.js";
-import { wireCloser } from "./ui/closer.js";
 import { wireFilm } from "./ui/film.js";
 import { refuseFrames } from "./ui/frame.js";
 import { wireMenu } from "./ui/menu.js";
-import { buzz, wireMaterial, wireSheet, wireSwitches } from "./ui/feel.js";
+import { buzz, wireSheet, wireSwitches } from "./ui/feel.js";
 import { wireHero } from "./ui/hero.js";
 import { wireMotion } from "./ui/motion.js";
-import { wireScrollStory } from "./ui/scroll-story.js";
 import { KEYS, load, save } from "./ui/store.js";
 import { CATEGORY_NAMES, renderLedger, renderMirror, renderSegments } from "./ui/render.js";
 
@@ -54,6 +52,7 @@ const el = {
   pasteInput: req("#pasteInput", HTMLButtonElement),
   startFile: req("#startFile", HTMLButtonElement),
   startExample: req("#startExample", HTMLButtonElement),
+  typeInput: req("#typeInput", HTMLButtonElement),
   scan: req("#scan", HTMLElement),
   ledgerCard: req(".ledger", HTMLElement),
   ledgerSummary: req("#ledgerSummary", HTMLElement),
@@ -86,6 +85,7 @@ const el = {
   coverageFoot: req("#coverageFoot", HTMLElement),
   figRequests: req("#figRequests", HTMLElement),
   figRules: req("#figRules", HTMLElement),
+  trustRules: req("#trustRules", HTMLElement),
   actionbar: req("#actionbar", HTMLElement),
   actionHidden: req("#actionHidden", HTMLElement),
   actionCopy: req("#actionCopy", HTMLButtonElement),
@@ -213,11 +213,16 @@ function paintAnswer() {
   const n = segments.filter(s => s.restored).length;
   const left = segments.filter(s => s.leftover).length;
   const offsite = segments.filter(s => s.offsite).length;
-  el.restoredTitle.textContent = el.answer.value ? "Here's the answer with your real values" : "Paste the AI's answer";
-  el.restoreNote.textContent = el.answer.value
-    ? `${n} label${n === 1 ? "" : "s"} put back.${left ? ` ${left} still look${left === 1 ? "s" : ""} like a label.` : ""}` +
-      (offsite ? ` ${offsite} went into a link to a site your text never named. Check it before you open or run it.` : "")
-    : "The labels turn back into your real values, here in this tab.";
+  const bare = !!el.answer.value && n === 0 && left === 0;
+  el.restoredTitle.textContent = !el.answer.value ? "Paste the AI's answer"
+    : bare ? "This answer has no labels to put back" : "Here's the answer with your real values";
+  el.restoreNote.textContent = !el.answer.value ? "The labels turn back into your real values, here in this tab."
+    : bare ? "It doesn't use any of your labels, so it reads the same as the AI wrote it. Copy it as it is."
+    : `${n} label${n === 1 ? "" : "s"} put back.${left ? ` ${left} still look${left === 1 ? "s" : ""} like a label.` : ""}` +
+      (offsite ? ` ${offsite} went into a link to a site your text never named. Check it before you open or run it.` : "");
+  // With nothing put back the AI's own text is the same, so there is nothing to compare.
+  el.showAnswer.hidden = bare;
+  if (bare) setShowAnswer(false);
   el.restoreNote.classList.toggle("is-warn", left > 0 || offsite > 0);
   el.answerBox.classList.toggle("is-empty", !el.answer.value);
 }
@@ -229,11 +234,13 @@ const STAGES = /** @type {const} */ (["paste", "copy", "restore"]);
 const smooth = () => /** @type {ScrollBehavior} */ (document.documentElement.classList.contains("has-motion") ? "smooth" : "auto");
 /** @type {Stage} */
 let step = "paste";
+// Set by "Type it instead", so the empty box shows as a text box rather than the start screen.
+let typing = false;
 
 function syncStage() {
   const stage = el.input.value ? step : "paste";
   el.tool.dataset.stage = stage;
-  el.tool.classList.toggle("is-empty", !el.input.value);
+  el.tool.classList.toggle("is-empty", !el.input.value && !typing);
   el.stepCount.textContent = `Step ${STAGES.indexOf(stage) + 1} of 3`;
 }
 
@@ -371,6 +378,19 @@ el.input.addEventListener("input", () => (edited = true));
 el.openFile.addEventListener("click", () => el.fileInput.click());
 el.startFile.addEventListener("click", () => el.fileInput.click());
 el.startExample.addEventListener("click", loadExample);
+el.typeInput.addEventListener("click", () => {
+  typing = true;
+  syncStage();
+  el.input.focus();
+});
+// The safe text is the result, so typing there goes back to step 1 with the cursor at
+// the end of the text, where the key lands.
+el.safe.addEventListener("keydown", e => {
+  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  go("paste");
+  el.input.focus({ preventScroll: true });
+  el.input.setSelectionRange(el.input.value.length, el.input.value.length);
+});
 
 // A paste into an empty box replaces it as a whole, so it gets the same arrival as
 // the Paste button. A reply to the safe text pasted here goes to step 3 instead.
@@ -579,6 +599,7 @@ wireCopy(
 el.loadExample.addEventListener("click", loadExample);
 el.clear.addEventListener("click", () => {
   edited = false;
+  typing = false;
   el.input.value = "";
   el.answer.value = "";
   state.shown.clear();
@@ -624,7 +645,7 @@ if (COMMIT !== "dev") {
   el.verifyCommit.replaceChildren(" from commit ", h("a", { text: COMMIT, attrs: { href: `${REPO}/commit/${COMMIT}` } }));
 }
 
-el.figRules.textContent = String(RULES.length);
+el.figRules.textContent = el.trustRules.textContent = String(RULES.length);
 
 // The phone action bar shows while the tool is on screen but its own Copy button is not.
 const onScreen = new Map();
@@ -640,15 +661,12 @@ const watcher = new IntersectionObserver(entries => {
 for (const target of [el.safe, el.ledgerCard, el.copySafe]) watcher.observe(target);
 
 paintCoverage();
-wireScrollStory();
-wireCloser();
 wireFilm();
 wireMenu();
 wireHero();
 wireMotion();
 wireSwitches();
 wireSheet(el.actionbar);
-wireMaterial();
 // The text boxes ship disabled and open only here, after the frame check: a frame
 // that blocks scripts would otherwise show a tool that takes text and masks nothing.
 for (const box of [el.input, el.words, el.answer]) box.disabled = false;

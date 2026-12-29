@@ -52,3 +52,11 @@ test("a range past the end gets 416, HEAD gets no body, a missing file stays mis
   assert.equal(head.body, null);
   assert.equal((await call({}, "GET", "missing.mp4")).status, 404);
 });
+
+test("film responses carry the security headers _headers cannot add to a Function", async () => {
+  for (const res of [await call({}), await call({ Range: "bytes=0-9" }), await call({ Range: "bytes=500-" })]) {
+    assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(res.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
+    assert.equal(res.headers.get("Referrer-Policy"), "no-referrer");
+  }
+});

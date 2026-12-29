@@ -175,7 +175,7 @@ npm run test:e2e       # Chromium, Firefox and WebKit, desktop and phone
 | Path | What it holds |
 | --- | --- |
 | `src/core/` | Detection, masking and restoring. No DOM; tested in Node. |
-| `src/ui/` | Page behaviour, wired together in `src/main.js`. `spring.js` and `feel.js` hold the motion: switches, the phone sheet and the gallery follow the pointer and settle on springs. |
+| `src/ui/` | Page behaviour, wired together in `src/main.js`. `spring.js` and `feel.js` hold the motion: switches and the phone sheet follow the pointer and settle on springs. |
 | `types/index.d.ts` | Shared types for the JSDoc checks. |
 | `css/style.css` | One stylesheet; colours and sizes are tokens on `:root`. |
 | `sw.js` | Offline support and install as an app. |

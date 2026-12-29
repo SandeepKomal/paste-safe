@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Changelog · Paste-Safe</title>
   <meta name="description" content="Every change to Paste-Safe, newest first.">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0b0b0e">
+  <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
@@ -16,7 +16,7 @@
 <body>
   <header class="masthead">
     <div class="masthead__bar">
-      <a class="wordmark" href="./" aria-label="Paste-Safe, home"><img src="assets/logo.svg" alt="" width="133" height="32"></a>
+      <a class="wordmark" href="./" aria-label="Paste-Safe, home"><img src="assets/logo-dark.svg" alt="" width="133" height="32"></a>
       <a class="doc-back" href="./"><span aria-hidden="true">←</span> Back to the tool</a>
     </div>
   </header>
@@ -37,6 +37,13 @@
       <section class="release" id="vunreleased">
         <h2>Coming next <span class="release__tag">In progress</span></h2>
         <ul>
+          <li>The tool names all three steps above every screen, the empty start included: paste your text, copy the safe version into your AI, paste the AI's answer back. The current step is violet and finished ones are checked, so the idea of the tool never scrolls away; phones keep only the current step's name. This replaces the "Step 2 of 3" bar and the three cards under the start</li>
+          <li>"Type it instead" on the start screen opens an empty box to type into, and typing in the safe text goes back to step 1 with the key at the end of the text</li>
+          <li>In step 3 the AI's own text and the restored answer each have a caption when both show, and an answer that uses none of the labels says so and offers nothing to compare</li>
+          <li>The Copy buttons keep their label centred</li>
+          <li>A dark redesign. The whole site is one dark theme, and the tool is a raised terminal window with a title bar, so it stands out as the thing to use. The film plays in a matching window under the same hero. After the tool come "How it works" (one line of a log through the three steps), "Safe by design" (the numbers, the source and the security policy), the questions beside their heading, and a closing "Paste a log". The gallery and the scrolling story are gone, with their code. The logo keeps its shield, with light letters on the dark header and footer, and every page shares a new footer with columns of links. Every "Paste a log" now lands on the tool window itself, and focuses its Paste button before scrolling, since Safari stops a smooth scroll when focus moves</li>
+          <li>The film pauses as soon as most of it has scrolled away. WebKit resumed a muted video by itself when a sliver came back into view, which kept it decoding behind the tool and starved the page of animation frames</li>
+          <li>Security: the film's Pages Function now sends nosniff, a same-origin resource policy and no-referrer itself, because Cloudflare does not apply <code>_headers</code> to a Function's responses. The live site check looks for nosniff on the film</li>
           <li>The tool shows one step at a time instead of four text boxes and two toolbars at once. Step 2 is the safe text with a one-line summary of what was hidden, one Copy button, links to ChatGPT, Claude and Gemini, and "I have the AI's answer", which becomes the main button once the text is copied. Step 3 asks for the answer with one Paste button, then shows only the answer with real values; the AI's own text is behind "Show the AI's answer". Typing stays on step 1 until Continue. Open a file, the example and plain mode moved into a More menu, and there is one plain mode switch instead of two. The word list can now be opened when nothing was found</li>
           <li>Step 1 explains itself. Instead of an empty grey text box with a scrollbar, the tool opens on an open drop area that shows a two-line before and after ("password=Tr0ub4dor&amp;3" becomes "password=[PASSWORD_1]"), with Paste your log, Open a file and an example, and three cards underneath on what happens next. The step bar appears from step 2</li>
           <li>The tool walks through three steps under a 1-2-3 step bar. It opens on one large box with a Paste button that reads the clipboard in one tap, plus Open file and Try an example; the safe text, the findings and step 3 appear only when there is something to show. Copying the safe text opens step 3, which has its own Paste answer button. The findings table is now a one-line summary with a Review button. An AI answer pasted into the first box, recognised by its labels, goes to step 3, and Ctrl+V or Cmd+V outside a text box goes to the step it belongs to. Ctrl+Enter, or Cmd+Return, copies the result of the box being typed in. A thin line sweeps once over newly masked text, and on phones the page moves to the safe text after a paste. The example no longer loads by itself. The privacy notice (version 1.2) says the Paste buttons read the clipboard only when pressed</li>
@@ -171,10 +178,15 @@
   <footer class="footer">
     <div class="footer__inner">
       <div class="footer__brand">
-        <img src="assets/logo.svg" alt="Paste-Safe" width="134" height="32" loading="lazy">
-        <p>© 2026 Paste-Safe · <a href="https://github.com/SandeepKomal">Sandeep Komal Pothu</a> · MIT License</p>
+        <img src="assets/logo-dark.svg" alt="Paste-Safe" width="134" height="32" loading="lazy">
+        <p>Hide secrets in logs before you paste them into AI.</p>
       </div>
-      <p class="footer__links"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="security.html">Security</a> · <a href="changelog.html">Changelog</a> · <a href="source.html">Source</a></p>
+      <nav class="footer__cols" aria-label="More about Paste-Safe">
+        <div><p class="footer__title">Product</p><a href="./#how">How it works</a><a href="./#faq">Questions</a><a href="changelog.html">Changelog</a></div>
+        <div><p class="footer__title">Trust</p><a href="security.html">Security</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
+        <div><p class="footer__title">Code</p><a href="source.html">Source</a><a href="https://github.com/SandeepKomal/paste-safe">GitHub</a></div>
+      </nav>
+      <p class="footer__legal">© 2026 Paste-Safe · <a href="https://github.com/SandeepKomal">Sandeep Komal Pothu</a> · MIT License · Uses your device's own fonts</p>
     </div>
   </footer>
 </body>

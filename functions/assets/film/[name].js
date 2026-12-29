@@ -27,6 +27,11 @@ export async function onRequest({ request, env }) {
   const body = await asset.arrayBuffer();
   const size = body.byteLength;
   const headers = new Headers(asset.headers);
+  // Cloudflare does not apply _headers to a Function's responses, so the ones that
+  // matter for a media file are set here.
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Cross-Origin-Resource-Policy", "same-origin");
+  headers.set("Referrer-Policy", "no-referrer");
   headers.set("Accept-Ranges", "bytes");
   const range = byteRange(request.headers.get("Range"), size);
   const head = request.method === "HEAD";

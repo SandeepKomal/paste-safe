@@ -53,6 +53,11 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   - pink `--pink` (`#f968cf`) marks values that came back;
   - visor blue `--visor` (`#3db8ff`) marks only what is live or scanning, and stays
     small.
+- The three steps wear these colours wherever they appear (the stepper, the
+  numbers in "How it works", the three figures in "Safe by design"): pasting and
+  scanning in blue, hiding in violet, getting values back in pink. "Copy answer" is
+  the one pink button, with dark text. A section's eyebrow may take the accent of
+  what the section is about; headings and body text stay ink and grey.
 - Text uses ink `#f5f5f7`, the greys, or an accent's `-ink` shade (light enough for
   4.5:1 on the dark surfaces), never a bright accent. Labels sit on `--violet-50`,
   values that came back on `--pink-50`. No red, orange or green tints.

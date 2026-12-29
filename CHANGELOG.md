@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The logo's blue and pink are used down the page, each keeping its meaning: the stepper, the How it works numbers and the Safe by design figures go blue for pasting, violet for hiding and pink for getting values back, and Copy answer is pink
 - Ctrl+C, or Cmd+C on a Mac, with nothing selected copies the safe text in step 2 and the answer with your real values in step 3, like their Copy buttons. A selection of your own copies as usual
 - The main buttons show their shortcut (Ctrl V, Ctrl C, or ⌘ on a Mac) where there is a keyboard
 - Clear buttons: one in the tool's bar that starts over, one inside the text box while you type, and "Clear answer" in step 3, so nothing needs selecting before it is deleted

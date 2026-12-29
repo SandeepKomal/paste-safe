@@ -9,14 +9,12 @@ import { copyText, readText } from "./ui/clipboard.js";
 import { debounce, formatBytes, h, req } from "./ui/dom.js";
 import { watchExternalRequests } from "./ui/netwatch.js";
 import { wirePeek } from "./ui/peek.js";
-import { wireCloser } from "./ui/closer.js";
 import { wireFilm } from "./ui/film.js";
 import { refuseFrames } from "./ui/frame.js";
 import { wireMenu } from "./ui/menu.js";
-import { buzz, wireMaterial, wireSheet, wireSwitches } from "./ui/feel.js";
+import { buzz, wireSheet, wireSwitches } from "./ui/feel.js";
 import { wireHero } from "./ui/hero.js";
 import { wireMotion } from "./ui/motion.js";
-import { wireScrollStory } from "./ui/scroll-story.js";
 import { KEYS, load, save } from "./ui/store.js";
 import { CATEGORY_NAMES, renderLedger, renderMirror, renderSegments } from "./ui/render.js";
 
@@ -86,6 +84,7 @@ const el = {
   coverageFoot: req("#coverageFoot", HTMLElement),
   figRequests: req("#figRequests", HTMLElement),
   figRules: req("#figRules", HTMLElement),
+  trustRules: req("#trustRules", HTMLElement),
   actionbar: req("#actionbar", HTMLElement),
   actionHidden: req("#actionHidden", HTMLElement),
   actionCopy: req("#actionCopy", HTMLButtonElement),
@@ -624,7 +623,7 @@ if (COMMIT !== "dev") {
   el.verifyCommit.replaceChildren(" from commit ", h("a", { text: COMMIT, attrs: { href: `${REPO}/commit/${COMMIT}` } }));
 }
 
-el.figRules.textContent = String(RULES.length);
+el.figRules.textContent = el.trustRules.textContent = String(RULES.length);
 
 // The phone action bar shows while the tool is on screen but its own Copy button is not.
 const onScreen = new Map();
@@ -640,15 +639,12 @@ const watcher = new IntersectionObserver(entries => {
 for (const target of [el.safe, el.ledgerCard, el.copySafe]) watcher.observe(target);
 
 paintCoverage();
-wireScrollStory();
-wireCloser();
 wireFilm();
 wireMenu();
 wireHero();
 wireMotion();
 wireSwitches();
 wireSheet(el.actionbar);
-wireMaterial();
 // The text boxes ship disabled and open only here, after the frame check: a frame
 // that blocks scripts would otherwise show a tool that takes text and masks nothing.
 for (const box of [el.input, el.words, el.answer]) box.disabled = false;

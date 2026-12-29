@@ -43,7 +43,7 @@ test("the hero and the film are on the first screen", async ({ page }, info) => 
   await page.goto("/");
   const vh = page.viewportSize()?.height ?? 0;
   await expect(page.locator("#heroTitle")).toBeInViewport();
-  await expect(page.locator("[data-start]")).toBeInViewport();
+  await expect(page.locator(".hero [data-start]")).toBeInViewport();
   const frame = await page.locator(".film__frame").boundingBox();
   expect(frame?.y ?? vh).toBeLessThan(vh);
   await page.screenshot({ path: info.outputPath("home-first-screen.png") });

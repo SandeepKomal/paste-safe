@@ -31,6 +31,7 @@ for cut in tall wide; do
     range=$(headers -H "Range: bytes=0-1" "$site/assets/film/paste-safe-$cut.$ext")
     echo "$range" | grep -q "^http/[0-9.]* 206" || fail "$cut.$ext range request did not get 206"
     echo "$range" | grep -q "^content-range: bytes 0-1/" || fail "$cut.$ext Content-Range"
+    echo "$range" | grep -q "^x-content-type-options: nosniff" || fail "$cut.$ext X-Content-Type-Options"
   done
 done
 

@@ -132,16 +132,3 @@ export function wireSheet(/** @type {HTMLElement} */ bar) {
   new ResizeObserver(() => { if (target) { stop(); set((target = closed())); } }).observe(panel);
   new MutationObserver(() => { if (!bar.classList.contains("is-shown")) settle(closed()); }).observe(bar, { attributes: true, attributeFilter: ["class"] });
 }
-
-/** The header turns to a dark material while a dark section passes under it. */
-export function wireMaterial() {
-  const head = document.querySelector(".masthead");
-  const dark = [...document.querySelectorAll(".is-dark")];
-  if (!head || !dark.length) return;
-  const under = new Set();
-  const io = new IntersectionObserver(entries => {
-    for (const e of entries) e.isIntersecting ? under.add(e.target) : under.delete(e.target);
-    head.classList.toggle("is-over-dark", under.size > 0);
-  }, { rootMargin: "0px 0px -92% 0px" });
-  for (const d of dark) io.observe(d);
-}

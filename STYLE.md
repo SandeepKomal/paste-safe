@@ -12,10 +12,12 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   film. The film plays in place inside a raised window with a title bar, like the
   tool; nothing pins or grows it. On phones the window keeps only its frame.
 - The tool comes right after the film, under a short heading ("Try it now"). Every
-  "Paste a log" jumps straight to its Paste button. One primary action per screen.
+  "Paste a log" jumps straight to its Paste button. One primary action per screen. Primary buttons show their keyboard shortcut in a small key chip where there
+  is a keyboard, and every box that holds text has a Clear button.
 - The tool is a raised terminal window: a title bar with three dots and a
-  monospaced title, on `--raised` with the `--shadow-raised` shadow, so it is the
-  brightest, highest thing on the page. It shows one step at a time: paste, copy the
+  monospaced title, on `--raised` with a crisp dark outline, so it is the brightest,
+  highest thing on the page. It has no soft shadow: WebKit redraws a large blur on
+  every frame while the window is on screen. The film window keeps `--shadow-raised`. It shows one step at a time: paste, copy the
   safe text, restore the answer. Each step has a heading in plain words, one primary
   button and a way back. Above every step, the empty start included, a stepper
   names all three steps (paste your text, copy the safe version into your AI, paste

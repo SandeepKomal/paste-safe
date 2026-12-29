@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Ctrl+C, or Cmd+C on a Mac, with nothing selected copies the safe text in step 2 and the answer with your real values in step 3, like their Copy buttons. A selection of your own copies as usual
+- The main buttons show their shortcut (Ctrl V, Ctrl C, or ⌘ on a Mac) where there is a keyboard
+- Clear buttons: one in the tool's bar that starts over, one inside the text box while you type, and "Clear answer" in step 3, so nothing needs selecting before it is deleted
+- The tool window is lifted by a crisp outline instead of a large soft shadow. WebKit redrew the blur on every frame while the window was on screen, which starved slower machines of animation frames and failed the WebKit tests
 - The tool names all three steps above every screen, the empty start included: paste your text, copy the safe version into your AI, paste the AI's answer back. The current step is violet and finished ones are checked, so the idea of the tool never scrolls away; phones keep only the current step's name. This replaces the "Step 2 of 3" bar and the three cards under the start
 - "Type it instead" on the start screen opens an empty box to type into, and typing in the safe text goes back to step 1 with the key at the end of the text
 - In step 3 the AI's own text and the restored answer each have a caption when both show, and an answer that uses none of the labels says so and offers nothing to compare

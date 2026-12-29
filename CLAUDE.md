@@ -33,21 +33,24 @@ Cloudflare Pages, which Safari needs to play video.
 
 `STYLE.md` is the full style guide; keep it in step with the CSS. In short:
 
-- White first, in the style of Apple's product pages, with three accents set as tokens
-  on `:root`: violet `#5039ee` marks hidden values, pink `#f968cf` marks values that came
-  back, and visor blue `#3db8ff` marks only what is live or scanning (keep it small). Text
-  uses the `-ink` shades, never the bright ones. Use no red, orange or green tints,
-  including warm beiges. Ink is `#1d1d1f`; greys are neutral or slightly cool.
-- Product-page rhythm: white sections with soft rounded tiles (28px). The hero holds the
-  film, which plays in place under the headline. A black `.is-dark` section uses the
-  `--night-*` tokens, and the header turns dark over it by itself (`feel.js`).
+- One dark theme, near-black `#0b0b0e`, with three accents set as tokens on `:root`:
+  violet `#5039ee` marks hidden values, pink `#f968cf` marks values that came back, and
+  visor blue `#3db8ff` marks only what is live or scanning (keep it small). Text uses ink
+  `#f5f5f7` and the light `-ink` shades, never the bright ones. Use no red, orange or green
+  tints. Greys are neutral or slightly cool. The header and footer use
+  `assets/logo-dark.svg`.
+- The tool is a raised terminal window (title bar, `--raised`, `--shadow-raised`), the
+  highest thing on the page. The hero holds the film, which plays in place under the
+  headline in a matching window. Sections after the tool share one heading style and sit
+  on hairline-bordered panels.
 - Motion follows the pointer and settles on springs (`src/ui/spring.js`): drags track 1:1,
   a flick's momentum decides where things land, edges stretch instead of stopping, and a new
   touch takes over from wherever the motion is. Damping 1 by default, about 0.8 only after a
   flick. Buttons react on press. Respect reduced motion, reduced transparency and more contrast.
 - Plain surfaces only: no gradients, coloured washes, glows or tinted shadows anywhere.
 - The home page goes hero and film, then the tool; further explanation comes after the tool.
-- Every change must work on desktop and phones, with no sideways scrolling.
+- Every change must work on desktop and phones in Chromium, Firefox and WebKit, with no
+  sideways scrolling.
 - Scroll effects run only under `html.has-motion`; reduced motion gets a static page.
 - Pages about the site (`privacy`, `terms`, `security`, `changelog`, `source`) share a
   header with "Back to the tool" and the `.nav--doc` tabs.

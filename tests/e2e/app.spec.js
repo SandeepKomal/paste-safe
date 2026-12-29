@@ -365,13 +365,20 @@ test("typing stays on step 1 until Continue, and Back and Edit return", async ({
 test.describe("hero", () => {
 test("Paste a log opens the tool with its Paste button ready", async ({ page }) => {
   await page.goto("/");
-  await page.locator("[data-start]").click();
+  await page.locator(".hero [data-start]").click();
   await expect(page.locator("#pasteInput")).toBeFocused();
+});
+
+test("the last Paste a log, under the questions, opens the tool too", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".cta [data-start]").click();
+  await expect(page.locator("#pasteInput")).toBeFocused();
+  await expect(page.locator("#pasteInput")).toBeInViewport();
 });
 
 test("Paste a log leaves a click with a modifier key to the browser", async ({ page }) => {
   await page.goto("/");
-  const prevented = await page.locator("[data-start]").evaluate(a => {
+  const prevented = await page.locator(".hero [data-start]").evaluate(a => {
     const e = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
     // Stop the browser acting on it, after the page's own handler has run.
     addEventListener("click", ev => ev.preventDefault(), { once: true });
@@ -394,7 +401,7 @@ test("the page links are in the header, behind a menu button on narrow screens",
   await expect(links.first()).toBeHidden();
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(links).toHaveText(["How it works", "FAQ", "Privacy", "Sandeep Komal"]);
+  await expect(links).toHaveText(["How it works", "Security", "FAQ", "Privacy", "Sandeep Komal"]);
   // Phones have no room for the version pill in the header, so the menu shows it.
   await expect(page.locator("#buildMenu")).toHaveText(/^v\d+\.\d+\.\d+/);
   await expect(page.locator("#buildMenu")).toBeVisible({ visible: (viewport?.width ?? 1280) <= 640 });
@@ -410,7 +417,7 @@ test("the page links are in the header, behind a menu button on narrow screens",
 test("the logo is in the header and the footer", async ({ page }) => {
   await page.goto("/");
   for (const img of [page.locator(".wordmark img"), page.locator(".footer__brand img")]) {
-    await expect(img).toHaveAttribute("src", "assets/logo.svg");
+    await expect(img).toHaveAttribute("src", "assets/logo-dark.svg");
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(e => /** @type {HTMLImageElement} */ (e).naturalWidth)).toBeGreaterThan(0);
   }
@@ -517,28 +524,6 @@ test("switches follow a drag, a flick decides them, and a tap still works", asyn
   await drag(row, 30, 4);
   await expect(page.locator("#statHidden")).toHaveText("10");
 });
-
-test("the gallery can be dragged and settles on a card", async ({ page, viewport }) => {
-  test.skip((viewport?.width ?? 1280) <= 640, "Phones swipe the gallery natively.");
-  await page.goto("/");
-  const track = page.locator("#closerTrack");
-  await track.scrollIntoViewIfNeeded();
-  const box = await track.boundingBox();
-  if (!box) throw new Error("no gallery");
-  await page.mouse.move(box.x + box.width - 60, box.y + 120);
-  await page.mouse.down();
-  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width - 60 - i * 30, box.y + 120);
-  await page.mouse.up();
-  await expect(track).not.toHaveClass(/is-dragging/);
-  await expect(track).not.toHaveClass(/is-settling/);
-  const { left, step, end } = await track.evaluate(e => ({
-    left: e.scrollLeft, end: e.scrollWidth - e.clientWidth,
-    step: (e.querySelector(".closer__card")?.getBoundingClientRect().width ?? 0) + 20,
-  }));
-  expect(left).toBeGreaterThan(0);
-  // It comes to rest on a card, or at the very end.
-  expect(Math.abs(left - end) < 2 || Math.abs(left / step - Math.round(left / step)) < 0.02).toBe(true);
-});
 });
 
 test.describe("scroll effects", () => {
@@ -557,7 +542,7 @@ test("the film plays in place under the headline", async ({ page }) => {
 test("sections fade in as they come into view", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/has-motion/);
-  const head = page.locator(".closer__head");
+  const head = page.locator("#how .section-head");
   await head.scrollIntoViewIfNeeded();
   await expect(head).toHaveClass(/is-in/);
   await expect.poll(() => head.evaluate(e => Number(getComputedStyle(e).opacity))).toBe(1);
@@ -602,93 +587,13 @@ test("reduced motion leaves everything in place", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/has-motion/);
-  expect(await page.locator(".closer__head").evaluate(e => getComputedStyle(e).opacity)).toBe("1");
-  // The gallery and the film stay still until asked.
-  await expect(page.locator("[data-closer-play]")).toBeHidden();
+  expect(await page.locator("#how .section-head").evaluate(e => getComputedStyle(e).opacity)).toBe("1");
+  // The film stays still until asked.
   await page.locator(".film__frame").scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   await expect(page.locator("[data-film-toggle]")).toHaveAttribute("data-state", "paused");
   expect(await page.locator("[data-film]").evaluateAll(vs => vs.every(v => /** @type {HTMLVideoElement} */ (v).paused))).toBe(true);
 });
-});
-
-test.describe("scroll story", () => {
-test("scrollytelling stage follows the Find, Mask and Restore chapters", async ({ page }) => {
-  await page.goto("/#how");
-  const stage = page.locator("[data-story-stage]");
-  await expect(page.locator('[data-story-step="detect"]')).toBeAttached();
-  await expect(page.locator('[data-story-scene="detect"]')).toBeAttached();
-  for (const step of ["detect", "mask", "restore"]) {
-    const chapter = page.locator(`[data-story-step="${step}"]`);
-    await chapter.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
-    await expect(stage).toHaveAttribute("data-active-step", step, { timeout: 4000 });
-    await expect(chapter).toHaveAttribute("aria-current", "step");
-    await expect(page.locator(`[data-story-scene="${step}"]`)).toHaveCSS("visibility", "visible");
-    await expect(stage.locator("[data-story-scene]:visible")).toHaveCount(1);
-  }
-});
-
-// One test per screen size, so the slowest engine gets the full time for each.
-for (const viewport of [{ width: 767, height: 290 }, { width: 390, height: 844 }, { width: 820, height: 727 }]) {
-  test(`scroll story scenes fit their stage without colliding with its footer at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.goto("/#how");
-    const stage = page.locator("[data-story-stage]");
-    for (const step of ["detect", "mask", "restore"]) {
-      await page.locator(`[data-story-step="${step}"]`).evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
-      await expect(stage).toHaveAttribute("data-active-step", step, { timeout: 5000 });
-      // Measure where the scene settles, not mid-way through its entrance.
-      // Only the stage's own transitions matter; fades elsewhere on the page don't move the scene.
-      await expect.poll(() => stage.evaluate(element => element.getAnimations({ subtree: true }).some(a => a instanceof CSSTransition))).toBe(false);
-      const layout = await stage.evaluate(element => {
-        const step = element.getAttribute("data-active-step") ?? "detect";
-        const active = element.querySelector(`[data-story-scene="${step}"]`);
-        const footer = element.querySelector(".scroll-story__stage-foot");
-        if (!(active instanceof HTMLElement) || !(footer instanceof HTMLElement)) {
-          throw new Error("Active scene or stage footer is missing");
-        }
-        const sceneRect = active.getBoundingClientRect();
-        const footerRect = footer.getBoundingClientRect();
-        return {
-          activeCount: Array.from(element.querySelectorAll("[data-story-scene]"))
-            .filter(scene => getComputedStyle(scene).visibility === "visible").length,
-          sceneClientHeight: active.clientHeight,
-          sceneScrollHeight: active.scrollHeight,
-          sceneBottom: sceneRect.bottom,
-          footerTop: footerRect.top,
-        };
-      });
-      expect(layout.activeCount).toBe(1);
-      expect(layout.sceneScrollHeight).toBeLessThanOrEqual(layout.sceneClientHeight + 2);
-      expect(layout.sceneBottom).toBeLessThanOrEqual(layout.footerTop + 1);
-    }
-  });
-}
-
-test("on narrow screens the stage stays pinned above the chapter being read", async ({ page, viewport }) => {
-  test.skip((viewport?.width ?? 1280) > 960, "Desktop shows the stage beside the chapters.");
-  await page.goto("/#how");
-  const stage = page.locator("[data-story-stage]");
-  for (const step of ["detect", "mask", "restore"]) {
-    const chapter = page.locator(`[data-story-step="${step}"]`);
-    await chapter.evaluate(e => scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * 0.55));
-    await expect(stage).toHaveAttribute("data-active-step", step);
-    const [stageBox, chapterBox] = [await stage.boundingBox(), await chapter.locator("h3").boundingBox()];
-    if (!stageBox || !chapterBox) throw new Error("missing layout box");
-    expect(stageBox.y).toBeGreaterThanOrEqual(0);
-    expect(stageBox.y + stageBox.height).toBeLessThanOrEqual(chapterBox.y + 1);
-  }
-});
-
-test("the progress bar follows the scroll position", async ({ page }) => {
-  await page.goto("/#how");
-  const bar = page.locator("[data-story-progress]");
-  const scale = () => bar.evaluate(e => new DOMMatrix(getComputedStyle(e).transform).a);
-  const initial = await scale();
-  await page.locator('[data-story-step="restore"]').scrollIntoViewIfNeeded();
-  await expect.poll(scale).toBeGreaterThan(initial + 0.01);
-});
-
 });
 
 test.describe("files, own words and the AI round trip", () => {

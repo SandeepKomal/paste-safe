@@ -39,7 +39,7 @@ Cloudflare Pages, which Safari needs to play video.
   `#f5f5f7` and the light `-ink` shades, never the bright ones. Use no red, orange or green
   tints. Greys are neutral or slightly cool. The header and footer use
   `assets/logo-dark.svg`.
-- The tool is a raised terminal window (title bar, `--raised`, `--shadow-raised`), the
+- The tool is a raised terminal window (title bar, `--raised`, a crisp outline and no soft shadow), the
   highest thing on the page. The hero holds the film, which plays in place under the
   headline in a matching window. Sections after the tool share one heading style and sit
   on hairline-bordered panels.

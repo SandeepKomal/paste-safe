@@ -199,6 +199,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .btn:hover { background: var(--bg-soft); text-decoration: none; }
 .btn:active { transform: scale(.97); }
 .btn--sm { min-height: 32px; padding: 0 13px; font-size: .8125rem; }
+.btn--clear > span { font-size: 1rem; line-height: 0; color: var(--muted); }
 .btn--lg { display: inline-flex; justify-content: center; min-height: 48px; padding: 0 24px; font-size: 1.0625rem; }
 .btn--primary { background: var(--violet); border-color: transparent; color: #fff; }
 .btn--primary:hover { background: var(--violet-hover); }
@@ -345,12 +346,17 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .sheet__cap::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
 .sheet__cap--restored::before { background: var(--pink); }
 .start__more { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--faint); }
-.start__keys { margin-top: 6px; color: var(--faint); font-size: .8125rem; }
+.start__note { margin-top: 6px; color: var(--faint); font-size: .8125rem; }
 kbd {
   display: inline-block; min-width: 1.6em; padding: 1px 6px; border-radius: 5px; background: var(--bg-soft); color: var(--ink-soft);
   font: 500 .75rem/1.5 var(--font-body); text-align: center; box-shadow: inset 0 0 0 1px var(--rule-strong);
 }
-@media (hover: none) { .start__keys { display: none; } }
+/* The shortcut a primary button stands for, shown only where there is a keyboard. */
+.btn__key {
+  margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgb(255 255 255 / 16%); color: inherit;
+  font: 500 .75rem/1.5 var(--font-body); white-space: nowrap; box-shadow: none;
+}
+@media (hover: none), (pointer: coarse) { .btn__key { display: none; } }
 
 /* A line sweeps once over the safe text when new text arrives. */
 .scan { position: relative; }
@@ -386,6 +392,9 @@ kbd {
 }
 .editor__input:focus { outline: none; }
 .editor__input::placeholder { color: var(--faint); }
+/* Empties one box without selecting its text first; it clears the scrollbar on the right. */
+.editor__clear { position: absolute; top: 8px; right: 20px; z-index: 2; background: var(--raised); }
+.editor__clear:hover { background: var(--bg-soft); }
 .editor--plain .editor__input { overflow-y: auto; }
 /* Next to the restored answer the AI's own text only needs to be readable, not tall. */
 .tool.is-raw #answerBox:not(.is-empty) { height: clamp(160px, 32vh, 300px); }

@@ -241,6 +241,52 @@ test("Ctrl+Enter copies the safe text from the first box", async ({ page, contex
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[AWS_KEY_1]");
 });
 
+test("Ctrl+C with nothing selected copies the step's result, and a selection copies as usual", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only in Playwright");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator("#safeTitle").click();
+  await page.keyboard.press("Control+c");
+  await expect(page.locator("#copySafe")).toHaveAttribute("data-state", "done");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[AWS_KEY_1]");
+  await page.evaluate(() => navigator.clipboard.writeText(""));
+  await page.locator("#safeTitle").selectText();
+  await page.keyboard.press("Control+c");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Your text is safe to share");
+  await typeAnswer(page, "Block [IP_1].");
+  await page.locator("#restoredTitle").click();
+  await page.keyboard.press("Control+c");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Block 10.20.4.17.");
+});
+
+test("the main buttons show their shortcut only where there is a keyboard", async ({ page, isMobile }) => {
+  const key = page.locator("#copySafe .btn__key");
+  if (isMobile) await expect(key).toBeHidden();
+  else await expect(key).toHaveText(/^(Ctrl|⌘) C$/);
+});
+
+test("each box has its own Clear, shown only when the box has text", async ({ page }) => {
+  await goTo(page, "paste");
+  await expect(page.locator("#clearInput")).toBeVisible();
+  await page.locator("#clearInput").click();
+  await expect(page.locator("#input")).toHaveValue("");
+  await expect(page.locator("#clearInput")).toBeHidden();
+  await page.locator("#startExample").click();
+  await typeAnswer(page, "Block [IP_1].");
+  await expect(page.locator("#restored")).toHaveText("Block 10.20.4.17.");
+  await page.locator("#clearAnswer").click();
+  await expect(page.locator("#answer")).toHaveValue("");
+  await expect(page.locator("#clearAnswer")).toBeHidden();
+  await expect(page.locator("#pasteAnswer")).toBeFocused();
+});
+
+test("Clear empties the tool and returns to the start", async ({ page }) => {
+  await expect(page.locator("#clear")).toHaveAccessibleName("Clear everything and start over");
+  await page.locator("#clear").click();
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
+  await expect(page.locator("#startInput")).toBeVisible();
+  await expect(page.locator("#input")).toHaveValue("");
+});
+
 test("the page never scrolls sideways", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -712,7 +758,7 @@ test.describe("files, own words and the AI round trip", () => {
     await openWords(page);
     await page.locator("#words").fill("Acme Payments");
     await expect(page.locator("#safe")).toHaveText("invoice for [PRIVATE_1]");
-    // Start over first, so the page has no labels to warn about losing on reload.
+    // Clear first, so the page has no labels to warn about losing on reload.
     await page.locator("#clear").click();
     await page.reload();
     await page.locator("#input").fill("invoice for acme payments");

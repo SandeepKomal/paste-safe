@@ -53,6 +53,8 @@ const el = {
   startFile: req("#startFile", HTMLButtonElement),
   startExample: req("#startExample", HTMLButtonElement),
   typeInput: req("#typeInput", HTMLButtonElement),
+  clearInput: req("#clearInput", HTMLButtonElement),
+  clearAnswer: req("#clearAnswer", HTMLButtonElement),
   scan: req("#scan", HTMLElement),
   ledgerCard: req(".ledger", HTMLElement),
   ledgerSummary: req("#ledgerSummary", HTMLElement),
@@ -225,6 +227,7 @@ function paintAnswer() {
   if (bare) setShowAnswer(false);
   el.restoreNote.classList.toggle("is-warn", left > 0 || offsite > 0);
   el.answerBox.classList.toggle("is-empty", !el.answer.value);
+  el.clearAnswer.hidden = !el.answer.value;
 }
 
 // The tool shows one step at a time: paste the text, copy the safe version, restore
@@ -241,6 +244,7 @@ function syncStage() {
   const stage = el.input.value ? step : "paste";
   el.tool.dataset.stage = stage;
   el.tool.classList.toggle("is-empty", !el.input.value && !typing);
+  el.clearInput.hidden = !el.input.value;
   el.stepCount.textContent = `Step ${STAGES.indexOf(stage) + 1} of 3`;
 }
 
@@ -450,6 +454,20 @@ for (const [box, button] of /** @type {const} */ ([[el.input, el.copySafe], [el.
   });
 }
 
+// Ctrl+C or Cmd+C with nothing selected copies the step's result, like its Copy button.
+// A selection of the person's own is copied as usual.
+document.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "c" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+  const t = e.target;
+  if ((t instanceof HTMLTextAreaElement || t instanceof HTMLInputElement) && t.selectionStart !== t.selectionEnd) return;
+  if (!(getSelection()?.isCollapsed ?? true)) return;
+  const stage = el.tool.dataset.stage;
+  const button = stage === "copy" ? el.copySafe : stage === "restore" && state.restoredText ? el.copyRestored : null;
+  if (!button) return;
+  e.preventDefault();
+  button.click();
+});
+
 for (const b of document.querySelectorAll("[data-goto]")) {
   b.addEventListener("click", () => go(/** @type {Stage} */ (b.getAttribute("data-goto"))));
 }
@@ -544,6 +562,16 @@ for (const b of document.querySelectorAll("[data-starter]")) {
 el.withNote.checked = load(KEYS.note) !== "0";
 el.withNote.addEventListener("change", () => save(KEYS.note, el.withNote.checked ? "1" : "0"));
 el.answer.addEventListener("input", paintAnswer);
+
+// Each box has its own Clear, so emptying it needs no selecting first.
+for (const [box, button] of /** @type {const} */ ([[el.input, el.clearInput], [el.answer, el.clearAnswer]])) {
+  button.addEventListener("click", () => {
+    box.value = "";
+    box.dispatchEvent(new Event("input"));
+    if (box === el.answer) el.pasteAnswer.focus({ preventScroll: true });
+    else box.focus({ preventScroll: true });
+  });
+}
 el.ledger.addEventListener("change", e => {
   const t = e.target;
   if (!(t instanceof HTMLInputElement)) return;

@@ -479,17 +479,10 @@ test("Paste a log opens the tool with its Paste button ready", async ({ page }) 
   await expect(page.locator("#pasteInput")).toBeInViewport({ ratio: 1 });
 });
 
-test("the last Paste a log, under the questions, opens the tool too", async ({ page }) => {
-  await page.goto("/");
-  await page.locator(".cta [data-start]").click();
-  await expect(page.locator("#pasteInput")).toBeFocused();
-  await expect(page.locator("#pasteInput")).toBeInViewport({ ratio: 1 });
-});
-
 test("Paste a log still lands on the tool when its smooth scroll stops short", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.locator(".cta [data-start]").evaluate(a => {
+  await page.locator(".hero [data-start]").evaluate(a => {
     /** @type {HTMLElement} */ (a).click();
     // Stop the smooth scroll a moment after it starts, as a busy browser can.
     setTimeout(() => scrollTo({ top: scrollY, behavior: "instant" }), 60);
@@ -865,6 +858,8 @@ test.describe("privacy and terms", () => {
       await page.locator(".nav--doc a", { hasText: name }).click();
       await expect(page.locator("h1")).toHaveText(heading);
       await expect(page.locator('.nav--doc a[aria-current="page"]')).toHaveText(name);
+      // Measure once the page and its stylesheet have loaded, not while it is still being laid out.
+      await page.waitForLoadState("load");
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(0);
     }

@@ -207,7 +207,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .btn--quiet { border-color: transparent; background: transparent; color: var(--violet-ink); }
 .btn--quiet:hover { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .btn > span { grid-area: 1 / 1; transition: opacity .2s, transform .3s var(--ease-out); }
-.btn--quiet > span, .btn--lg > span { grid-area: auto; }
+.btn--quiet > span { grid-area: auto; }
+/* The Copied label sits on top of the button's label, so the label stays centred. */
+.btn--lg:has(.btn__done) { display: inline-grid; }
 .btn__done { opacity: 0; transform: translateY(6px); }
 .btn__done::before { content: "✓ "; }
 .btn[data-state="done"] { background: var(--violet); border-color: var(--violet); color: #fff; }
@@ -247,12 +249,22 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .chrome__dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--rule-strong); }
 .chrome__title { margin-inline: auto; transform: translateX(-27px); }
 .wizard__bar { position: relative; display: flex; align-items: center; gap: 12px; min-height: 36px; }
-.wizard__count { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wizard__dots { display: flex; gap: 6px; }
-.wizard__dots i { width: 28px; height: 4px; border-radius: 2px; background: var(--rule); transition: background-color .4s var(--ease-out); }
-.tool[data-stage="paste"] .wizard__dots i:first-child,
-.tool[data-stage="copy"] .wizard__dots i:nth-child(-n + 2),
-.tool[data-stage="restore"] .wizard__dots i { background: var(--violet); }
+/* The three steps, always named, so the idea of the tool stays in view. */
+.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 0; list-style: none; }
+.stepper li { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: .9375rem; font-weight: 500; }
+.stepper li + li::before { content: ""; width: 24px; height: 1px; background: var(--rule-strong); }
+.stepper b {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; border: 1px solid var(--rule-strong); border-radius: 50%;
+  font-size: .75rem; font-weight: 600; transition: background-color .3s var(--ease-out), border-color .3s var(--ease-out);
+}
+.tool[data-stage="paste"] [data-for="paste"], .tool[data-stage="copy"] [data-for="copy"], .tool[data-stage="restore"] [data-for="restore"] { color: var(--ink); }
+.tool[data-stage="paste"] [data-for="paste"] b, .tool[data-stage="copy"] [data-for="copy"] b, .tool[data-stage="restore"] [data-for="restore"] b {
+  border-color: var(--violet); background: var(--violet); color: #fff;
+}
+/* Finished steps show a check instead of their number. */
+.tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"], .tool[data-stage="restore"] [data-for="copy"] { color: var(--muted); }
+.tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"] b, .tool[data-stage="restore"] [data-for="copy"] b { border-color: var(--violet-100); background: var(--violet-50); color: transparent; position: relative; }
+.tool:is([data-stage="copy"], [data-stage="restore"]) [data-for="paste"] b::after, .tool[data-stage="restore"] [data-for="copy"] b::after { content: "✓"; position: absolute; color: var(--violet-ink); font-size: .8125rem; }
 .wizard__gap { flex: 1; }
 .wizard__step { display: none; gap: 16px; min-width: 0; }
 .tool[data-stage="paste"] [data-step="paste"],
@@ -273,13 +285,13 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* Before any text, step 1 is an open drop area sized by what it says, with the bar,
    heading and Continue button out of the way. The text box still fills the area,
    so clicks and long-press paste reach it. The empty answer box works the same. */
-.tool.is-empty :is(.wizard__bar, [data-step="paste"] .wizard__head, [data-step="paste"] .wizard__nav),
-.tool:not(.is-empty) .howto { display: none; }
+.tool.is-empty :is(#clear, [data-step="paste"] .wizard__head, [data-step="paste"] .wizard__nav) { display: none; }
 :is(.tool.is-empty #dropZone, #answerBox.is-empty) { height: auto; border: 1.5px dashed var(--rule-strong); border-radius: 16px; background: var(--surface-2); }
 :is(.tool.is-empty #dropZone, #answerBox.is-empty) :is(.editor__input, .editor__backdrop) { position: absolute; inset: 0; overflow: hidden; caret-color: transparent; }
 :is(.tool.is-empty #startInput, #answerBox.is-empty #startAnswer) { position: relative; }
 /* Step 3 shows the answer with real values; the AI's own text is one click away. */
-#answerBox.is-empty ~ :is(#restored, .wizard__actions--answer),
+#answerBox.is-empty ~ :is(#restored, .wizard__actions--answer, .sheet__cap),
+.tool:not(.is-raw) .sheet__cap,
 .tool:not(.is-raw) #answerBox:not(.is-empty) { display: none; }
 
 /* More: the tools most people never need, in a small menu. */
@@ -324,17 +336,13 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .demo__label { padding: 1px 5px; border-radius: 5px; background: var(--violet-50); color: var(--violet-ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--violet-100); }
 
 /* What happens after the paste, in three cards under step 1. */
-.howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: howto; }
-.howto li { display: grid; gap: 6px; align-content: start; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface-2); counter-increment: howto; }
-.howto b { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
-.howto b::before {
-  content: counter(howto); display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--violet); color: #fff; font-size: .8125rem;
-}
-.howto span { color: var(--muted); font-size: .875rem; line-height: 1.45; }
-.howto code { padding: 1px 5px; border-radius: 5px; background: var(--violet-50); color: var(--violet-ink); font: 600 .75rem var(--font-mono); }
 .start__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
 .start__actions .btn--lg { min-width: 160px; }
+/* Captions that tell the AI's own text and the restored answer apart when both show. */
+.sheet__cap { display: flex; align-items: center; gap: 8px; margin-bottom: -6px; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.sheet__cap::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.sheet__cap--restored::before { background: var(--pink); }
+.start__more { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--faint); }
 .start__keys { margin-top: 6px; color: var(--faint); font-size: .8125rem; }
 kbd {
   display: inline-block; min-width: 1.6em; padding: 1px 6px; border-radius: 5px; background: var(--bg-soft); color: var(--ink-soft);
@@ -377,6 +385,8 @@ kbd {
 .editor__input:focus { outline: none; }
 .editor__input::placeholder { color: var(--faint); }
 .editor--plain .editor__input { overflow-y: auto; }
+/* Next to the restored answer the AI's own text only needs to be readable, not tall. */
+.tool.is-raw #answerBox:not(.is-empty) { height: clamp(160px, 32vh, 300px); }
 .sheet {
   height: var(--editor-h); margin: 0; overflow: auto; border-radius: var(--radius-md);
   border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink);
@@ -663,8 +673,16 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
 
   .card { border-radius: 18px; }
   .wizard { --pad: 16px; gap: 16px; }
-  .wizard__bar { gap: 8px; }
-  .wizard__dots i { width: 14px; }
+  .wizard__bar { flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .stepper { flex: 1 0 100%; flex-wrap: nowrap; }
+  .stepper { min-width: 0; }
+  .stepper li { flex: none; }
+  .stepper :is([data-for="paste"], [data-for="copy"], [data-for="restore"]) span { display: none; }
+  .tool[data-stage="paste"] [data-for="paste"], .tool[data-stage="copy"] [data-for="copy"], .tool[data-stage="restore"] [data-for="restore"] { flex: 0 1 auto; min-width: 0; }
+  .tool[data-stage="paste"] [data-for="paste"] span, .tool[data-stage="copy"] [data-for="copy"] span, .tool[data-stage="restore"] [data-for="restore"] span {
+    display: inline; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .stepper li + li::before { width: 12px; }
   .wizard__actions .btn--lg { flex-basis: 100%; }
   .wizard__nav { flex-direction: column-reverse; align-items: stretch; }
   .wizard__nav .btn--lg { width: 100%; }
@@ -674,7 +692,6 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
   .start__actions .btn--lg { flex-basis: 100%; }
   .demo { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .demo__arrow { justify-self: center; margin: 0; rotate: 90deg; }
-  .howto { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
   /* Findings become stacked rows: switch, label and value on top, kind beneath. */
   thead { display: none; }

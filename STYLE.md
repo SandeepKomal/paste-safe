@@ -17,10 +17,14 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   monospaced title, on `--raised` with the `--shadow-raised` shadow, so it is the
   brightest, highest thing on the page. It shows one step at a time: paste, copy the
   safe text, restore the answer. Each step has a heading in plain words, one primary
-  button and a way back; "Step 2 of 3" and Start over sit above it. It opens on a
-  drop area that shows a two-line before and after, a Paste button, and three cards
-  on what happens next. The findings are a one-line summary that opens into the
-  list; the AI's own text sits behind "Show the AI's answer". Tools most people
+  button and a way back. Above every step, the empty start included, a stepper
+  names all three steps (paste your text, copy the safe version into your AI, paste
+  the AI's answer back), with the current one in violet and finished ones checked,
+  so the idea of the tool never scrolls away; on phones only the current step keeps
+  its name. It opens on a drop area that shows a two-line before and after, a Paste
+  button, "Type it instead" and an example. The findings are a one-line summary that
+  opens into the list; the AI's own text sits behind "Show the AI's answer", with a
+  caption on each box, and an answer that uses no labels says so instead. Tools most people
   never need (open a file, the example, plain mode) live in a small More menu.
 - After the tool, in order, each under the same section heading, centred above its
   panel (a violet eyebrow, a two-part headline, one sentence): "How it works" (one line of a log through the

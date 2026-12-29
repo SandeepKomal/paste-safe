@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- The tool names all three steps above every screen, the empty start included: paste your text, copy the safe version into your AI, paste the AI's answer back. The current step is violet and finished ones are checked, so the idea of the tool never scrolls away; phones keep only the current step's name. This replaces the "Step 2 of 3" bar and the three cards under the start
+- "Type it instead" on the start screen opens an empty box to type into, and typing in the safe text goes back to step 1 with the key at the end of the text
+- In step 3 the AI's own text and the restored answer each have a caption when both show, and an answer that uses none of the labels says so and offers nothing to compare
+- The Copy buttons keep their label centred
 - A dark redesign. The whole site is one dark theme, and the tool is a raised terminal window with a title bar, so it stands out as the thing to use. The film plays in a matching window under the same hero. After the tool come "How it works" (one line of a log through the three steps), "Safe by design" (the numbers, the source and the security policy), the questions beside their heading, and a closing "Paste a log". The gallery and the scrolling story are gone, with their code. The logo keeps its shield, with light letters on the dark header and footer, and every page shares a new footer with columns of links. Every "Paste a log" now lands on the tool window itself, and focuses its Paste button before scrolling, since Safari stops a smooth scroll when focus moves
 - The film pauses as soon as most of it has scrolled away. WebKit resumed a muted video by itself when a sliver came back into view, which kept it decoding behind the tool and starved the page of animation frames
 - Security: the film's Pages Function now sends nosniff, a same-origin resource policy and no-referrer itself, because Cloudflare does not apply `_headers` to a Function's responses. The live site check looks for nosniff on the film

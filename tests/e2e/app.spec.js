@@ -68,6 +68,18 @@ async function paste(/** @type {import("@playwright/test").Page} */ page, /** @t
   }, text);
 }
 
+test("Type it instead opens an empty text box to type into", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#typeInput").click();
+  await expect(page.locator("#startInput")).toBeHidden();
+  await expect(page.locator("#input")).toBeFocused();
+  await page.keyboard.type("token ghp_");
+  await expect(page.locator("#input")).toHaveValue("token ghp_");
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
+  await page.locator("#clear").click();
+  await expect(page.locator("#startInput")).toBeVisible();
+});
+
 test.describe("the tool", () => {
 test.beforeEach(async ({ page }) => {
   page.problems = watchProblems(page);
@@ -162,6 +174,14 @@ test("hovering a finding highlights it everywhere", async ({ page }) => {
   await page.locator("#ledger tbody tr", { hasText: "[HOST_1]" }).hover();
   await expect(page.locator('#safe .redact[data-ph="[HOST_1]"].is-linked')).toHaveCount(1);
   await expect(page.locator('#mirror .hit[data-ph="[HOST_1]"].is-linked')).toHaveCount(1);
+});
+
+test("typing in the safe text goes back to step 1 and the key lands at the end", async ({ page }) => {
+  await page.locator("#safe").focus();
+  await page.keyboard.type("zz");
+  await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
+  await expect(page.locator("#input")).toBeFocused();
+  expect(await page.locator("#input").inputValue()).toMatch(/zz$/);
 });
 
 test("pasted HTML is shown as text and never runs", async ({ page }) => {
@@ -292,14 +312,28 @@ test("step 3 shows the answer with real values and the AI's own text on request"
   await page.locator("#showAnswer").click();
   await expect(page.locator("#answer")).toBeFocused();
   await expect(page.locator("#showAnswer")).toHaveText("Hide the AI's answer");
+  await expect(page.locator(".sheet__cap--raw")).toHaveText("What the AI wrote");
+  await expect(page.locator(".sheet__cap--restored")).toBeVisible();
   await page.locator("#showAnswer").click();
   await expect(page.locator("#answerBox")).toBeHidden();
+  await expect(page.locator(".sheet__cap")).toHaveCount(2);
+  await expect(page.locator(".sheet__cap:visible")).toHaveCount(0);
+});
+
+test("an answer with no labels says so and offers nothing to compare", async ({ page }) => {
+  await goTo(page, "restore");
+  await page.locator("#showAnswer").click();
+  await page.locator("#answer").fill("Check the MySQL grants for the app user.");
+  await expect(page.locator("#restoredTitle")).toHaveText("This answer has no labels to put back");
+  await expect(page.locator("#showAnswer")).toBeHidden();
+  await expect(page.locator("#answerBox")).toBeHidden();
+  await expect(page.locator("#restored")).toHaveText("Check the MySQL grants for the app user.");
 });
 
 test("the More menu holds the rarely used tools and closes on a click elsewhere", async ({ page }) => {
   await page.locator("#more summary").click();
   await expect(page.locator("#loadExample")).toBeVisible();
-  await page.locator("#stepCount").click();
+  await page.locator(".stepper").click();
   await expect(page.locator("#more")).not.toHaveAttribute("open");
 });
 });
@@ -310,9 +344,9 @@ test("the tool starts with one box to paste into and the later steps hidden", as
   await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
   await expect(page.locator("#startInput")).toBeVisible();
   await expect(page.locator(".demo")).toContainText("[PASSWORD_1]");
-  await expect(page.locator("#howto li")).toHaveCount(3);
-  // The three cards explain the steps here, so the step count waits for text.
-  for (const hidden of [".wizard__bar", "#safe", ".ledger", "#restoreCard"]) await expect(page.locator(hidden)).toBeHidden();
+  // The three steps are named from the start, so the idea of the tool is always in view.
+  await expect(page.locator(".stepper li")).toHaveText(["1Paste your text", "2Copy the safe version into your AI", "3Paste the AI's answer back"]);
+  for (const hidden of ["#clear", "#safe", ".ledger", "#restoreCard"]) await expect(page.locator(hidden)).toBeHidden();
   // An empty box shows no scrollbar.
   expect(await page.locator("#input").evaluate(e => getComputedStyle(e).overflowY)).toBe("hidden");
 });
@@ -352,7 +386,7 @@ test("typing stays on step 1 until Continue, and Back and Edit return", async ({
   await page.goto("/");
   await page.locator("#input").fill("host 10.9.8.7");
   await expect(page.locator("#tool")).toHaveAttribute("data-stage", "paste");
-  await expect(page.locator("#howto")).toBeHidden();
+  await expect(page.locator("#startInput")).toBeHidden();
   await expect(page.locator("#stepCount")).toHaveText("Step 1 of 3");
   await goTo(page, "copy");
   await goTo(page, "restore");

@@ -13,6 +13,7 @@ const FILES = [
   "source.html",
   "manifest.webmanifest",
   "css/style.css",
+  "assets/logo-dark.svg",
   "assets/logo.svg",
   "assets/favicon.png",
   "assets/apple-touch-icon.png",
@@ -29,7 +30,6 @@ const FILES = [
   "src/core/transform.js",
   "src/core/worker.js",
   "src/ui/clipboard.js",
-  "src/ui/closer.js",
   "src/ui/spring.js",
   "src/ui/feel.js",
   "src/ui/film.js",
@@ -41,7 +41,6 @@ const FILES = [
   "src/ui/netwatch.js",
   "src/ui/peek.js",
   "src/ui/render.js",
-  "src/ui/scroll-story.js",
   "src/ui/store.js",
 ];
 

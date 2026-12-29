@@ -240,7 +240,9 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .wizard {
   --pad: clamp(18px, 3vw, 32px);
   display: grid; gap: 20px; padding: 0 var(--pad) var(--pad); border: 1px solid var(--rule-strong); border-radius: 20px;
-  background: var(--raised); box-shadow: var(--shadow-raised);
+  /* A crisp outline rather than a soft shadow: WebKit redraws a large blur on every frame
+     while the window is on screen, which starves slower machines of animation frames. */
+  background: var(--raised); box-shadow: 0 0 0 1px rgb(0 0 0 / 60%);
 }
 .wizard > .chrome { margin-inline: calc(var(--pad) * -1); padding-inline: 16px; border-bottom: 1px solid var(--rule); }
 /* The window's title bar: three dots and a monospaced title, as in a terminal. */

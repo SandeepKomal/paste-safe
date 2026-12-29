@@ -61,19 +61,21 @@ The label map lives only in memory. Close or reload the tab and it is gone.
 
 ## A walk through
 
-**1. Paste a log, config or stack trace.** Anything that looks secret is underlined as you type, and the safe version appears next to it. Hover or tap a label to peek at the value behind it.
+The tool shows one step at a time, each with one main button and a way back.
 
-![Your text on the left with secrets underlined, the safe text with labels on the right](docs/screenshots/mask.png)
+**1. Paste a log, config or stack trace.** Paste-Safe swaps everything that looks secret for a label and shows you the safe version, with one line saying what was hidden. Hover or tap a label to peek at the value behind it, then copy the safe text into your AI chat.
 
-**2. Review the findings.** Every value is listed with its label, kind and how often it appears. Switch off anything that is fine to share. The text updates instantly.
+![Step 2 of 3: "Your text is safe to share", the safe text with labels, and a Copy safe text button](docs/screenshots/mask.png)
 
-![The findings table: each label with its category, kind, count and a shortened preview of the value](docs/screenshots/findings.png)
+**2. Review the findings, if you want.** "See what was hidden" lists every value with its label, kind and how often it appears. Switch off anything that is fine to share. The text updates instantly.
+
+![The findings list: each label with its category, kind, count and a shortened preview of the value](docs/screenshots/findings.png)
 
 **3. Paste the AI's answer.** The labels turn back into your real values, highlighted so you can see what was restored. Copy the result in one click.
 
-![The AI's answer with labels on the left, the same answer with the real values put back on the right](docs/screenshots/restore.png)
+![Step 3 of 3: the AI's answer with the real values put back and a Copy answer button](docs/screenshots/restore.png)
 
-**On a phone** the panes stack and the menu folds behind a button. While the tool is on screen, a bar with the hidden count and Copy stays at the bottom. Pull it up, or tap it, and it opens as a sheet showing what the AI won't see.
+**On a phone** the steps fit the screen and the menu folds behind a button. When the open findings list pushes the Copy button away, a bar with the hidden count and Copy stays at the bottom. Pull it up, or tap it, and it opens as a sheet showing what the AI won't see.
 
 <p align="center">
   <img src="docs/screenshots/phone.jpg" alt="Paste-Safe on a phone: the home page, and the findings with the sheet pulled up" width="640">

@@ -485,6 +485,17 @@ test("the last Paste a log, under the questions, opens the tool too", async ({ p
   await expect(page.locator("#pasteInput")).toBeInViewport();
 });
 
+test("Paste a log still lands on the tool when its smooth scroll stops short", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.locator(".cta [data-start]").evaluate(a => {
+    /** @type {HTMLElement} */ (a).click();
+    // Stop the smooth scroll a moment after it starts, as a busy browser can.
+    setTimeout(() => scrollTo({ top: scrollY, behavior: "instant" }), 60);
+  });
+  await expect(page.locator("#pasteInput")).toBeInViewport();
+});
+
 test("Paste a log leaves a click with a modifier key to the browser", async ({ page }) => {
   await page.goto("/");
   const prevented = await page.locator(".hero [data-start]").evaluate(a => {

@@ -46,7 +46,13 @@ export function wireFilm() {
     else active.pause();
   };
   for (const v of cuts) {
-    v.addEventListener("play", () => show(true));
+    // WebKit pauses muted video that scrolls out of view and resumes it by itself when
+    // it comes back, even after the page paused it, so a play that the page did not
+    // ask for is undone. Video playing off screen starves WebKit of animation frames.
+    v.addEventListener("play", () => {
+      if (v === shown() && wanted && seen && settled && !document.hidden) show(true);
+      else v.pause();
+    });
     v.addEventListener("pause", () => { if (v === shown()) show(false); });
   }
   toggle.addEventListener("click", () => {
@@ -54,7 +60,8 @@ export function wireFilm() {
     sync();
   });
   new IntersectionObserver(([e]) => {
-    seen = e.isIntersecting;
+    // isIntersecting stays true for a sliver of the film, so the ratio decides.
+    seen = e.intersectionRatio >= 0.2;
     clearTimeout(timer);
     if (seen && !settled) timer = setTimeout(() => { settled = seen; sync(); }, 300);
     sync();

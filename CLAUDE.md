@@ -62,6 +62,8 @@ Cloudflare Pages, which Safari needs to play video.
 - WebKit on GitHub runners is slow at decoding video. The film (`src/ui/film.js`)
   attaches its sources only after it has been on screen for a moment; keep it that way
   or WebKit tests time out.
+- WebKit on GitHub runners is also slow per action, so its projects get a 60-second test
+  timeout on CI (`playwright.config.js`). Keep tests short rather than raising it again.
 - Let CI finish on all six browser projects before merging.
 - Code comments are plain sentences about what the code does and why. Match the
   surrounding style.

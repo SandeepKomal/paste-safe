@@ -7,7 +7,7 @@ import { join, extname } from "node:path";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 /** Everything tools/build-site.sh publishes, apart from the _headers file. */
-const SHIPPED = ["index.html", "privacy.html", "terms.html", "security.html", "changelog.html", "source.html", "404.html", "sw.js", "manifest.webmanifest", "css", "src", "assets"];
+const SHIPPED = ["index.html", "privacy.html", "terms.html", "security.html", "changelog.html", "source.html", "404.html", "robots.txt", "sitemap.xml", "sw.js", "manifest.webmanifest", "css", "src", "assets"];
 
 const walk = p => (statSync(join(ROOT, p)).isDirectory() ? readdirSync(join(ROOT, p)).flatMap(f => walk(join(p, f))) : [p]);
 const files = SHIPPED.flatMap(walk);
@@ -19,7 +19,7 @@ test("no font files are shipped", () => {
 });
 
 test("only expected kinds of files are shipped", () => {
-  const unexpected = files.filter(f => ![".html", ".css", ".js", ".svg", ".png", ".mp4", ".webm", ".webmanifest"].includes(extname(f)));
+  const unexpected = files.filter(f => ![".html", ".css", ".js", ".svg", ".png", ".mp4", ".webm", ".webmanifest", ".txt", ".xml"].includes(extname(f)));
   assert.deepEqual(unexpected, []);
 });
 
@@ -35,7 +35,9 @@ test("styles declare no web fonts and import nothing", () => {
 test("every page loads scripts and styles only from this site", () => {
   for (const page of files.filter(f => f.endsWith(".html"))) {
     const html = read(page);
-    for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/gi)) {
+    for (const [tag, url] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"[^>]*>/gi)) {
+      // A canonical link names the page's own address; browsers do not fetch it.
+      if (/\brel="canonical"/.test(tag)) continue;
       assert.ok(!/^(?:https?:)?\/\//i.test(url), `${page} loads ${url}`);
     }
     assert.match(html, /font-src 'none'/, `${page}: security policy should block fonts`);
@@ -163,4 +165,19 @@ test("the film is encoded so phones can start it on their own", () => {
     const html = read("index.html");
     assert.ok(html.indexOf(`paste-safe-${cut}.mp4`) < html.indexOf(`paste-safe-${cut}.webm`), `${cut}.webm is listed first`);
   }
+});
+
+// Search engines index the site under pastesafe.in. Every page names that address as
+// its canonical one, and the sitemap lists exactly the pages that do.
+test("every page has a canonical address on pastesafe.in, and the sitemap lists them all", () => {
+  const pages = files.filter(f => f.endsWith(".html") && f !== "404.html");
+  const canonical = pages.map(p => {
+    const href = /<link rel="canonical" href="([^"]+)">/.exec(read(p))?.[1];
+    assert.equal(href, `https://pastesafe.in/${p === "index.html" ? "" : p}`, `${p} canonical`);
+    return href;
+  });
+  const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual([...listed].sort(), [...canonical].sort());
+  assert.match(read("robots.txt"), /^Sitemap: https:\/\/pastesafe\.in\/sitemap\.xml$/m);
+  assert.match(read("404.html"), /<meta name="robots" content="noindex">/);
 });

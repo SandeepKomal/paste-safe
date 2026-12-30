@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- A new picture for shared links, in the dark design, made from `tools/og/card.html` with `node tools/og.mjs`
 - The film's poster images load again. Since 3.0.0 the film's server function answered only for the videos and returned 404 for the posters beside them
 - The daily live-site check fails if the host adds scripts to the pages, which would show as requests to other sites in the header's counter
 - Paste-Safe now lives at pastesafe.in. Every page names it as its address for search engines, and a sitemap and robots.txt list the pages. Settings saved in the browser belong to the address they were saved on, so a word list kept on paste-safe.pages.dev needs exporting there and importing on pastesafe.in

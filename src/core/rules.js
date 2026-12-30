@@ -35,6 +35,26 @@ export function isIPv6(/** @type {string} */ v) {
 // Accounts that belong to the machine or CI system rather than a person.
 const SYSTEM_USERS = new Set(["runner", "root", "ubuntu", "ec2-user", "admin", "administrator", "default", "public", "shared", "node", "app", "user", "vagrant", "jenkins", "circleci", "gitlab-runner", "travis", "docker", "www-data", "nobody", "all users", "default user"]);
 
+// Names and company names are found only where the words around them say what they
+// are, such as "approved by" or "customer:", so ordinary capitalised words stay.
+// The look-behinds allow only a few spaces around ":" or "=", since an unbounded
+// run of spaces would be rescanned from every position after it.
+// One to three capitalised words, letters from any script: "Priya Sharma", "José".
+const NAME_WORD = String.raw`\p{Lu}\p{Ll}(?:[\p{L}'’-]{0,29}\p{L})?`;
+const NAME = String.raw`${NAME_WORD}(?: ${NAME_WORD}){0,2}`;
+// A word in a company name may also be short capitals or contain digits: "HCL", "3M".
+const ORG_WORD = String.raw`(?:\p{Lu}[\p{Ll}\p{N}&'’-]{0,30}|\p{Lu}{2,6}|\p{N}\p{Lu}{1,5})`;
+const ORG = String.raw`${ORG_WORD}(?: ${ORG_WORD}){0,3}`;
+// Tools, roles and groups that fill the same places as a person's name.
+const NOT_PEOPLE = new Set(["all", "everyone", "team", "folks", "there", "jenkins", "github", "gitlab", "dependabot", "renovate", "bot", "system", "admin", "administrator", "root", "support", "ops", "devops", "sre", "qa", "security", "platform", "engineering", "release", "kubernetes", "terraform", "ansible", "argo", "argocd", "flux", "atlantis", "automation", "scheduler", "cron", "service", "server", "user", "users", "default", "unknown", "none", "null", "the", "a", "an", "this", "that", "me", "you", "us", "them", "him", "her", "copyright"]);
+// A last word that makes the name a group rather than a person: "Gulp Team".
+const GROUP_WORDS = new Set(["team", "group", "bot", "bots", "support", "admins", "maintainers", "contributors", "authors", "developers", "squad", "crew", "committee", "foundation"]);
+const lastWord = (/** @type {string} */ v) => v.slice(v.lastIndexOf(" ") + 1).toLowerCase();
+const NOT_COMPANIES = new Set(["default", "none", "null", "unknown", "test", "demo", "example", "internal", "public", "private", "true", "false", "yes", "no", "n/a"]);
+const firstWord = (/** @type {string} */ v) => v.split(" ")[0].toLowerCase();
+// Ways people sign in that are not passwords.
+const SIGN_IN_METHODS = /^(?:2fa|mfa|otp|totp|u2f|fido2|oauth2?|saml2?|sso|ssh|ldaps?|kerberos|passkeys?|webauthn)$/i;
+
 /** @type {readonly Rule[]} */
 export const RULES = Object.freeze([
   {
@@ -157,6 +177,30 @@ export const RULES = Object.freeze([
     group: 2,
     skip: (v, m) =>
       !SECRET_NAME.test(m[1] ?? "") || /^[$<{%]/.test(v) || /^(?:true|false|null|none|changeme|\*+)$/i.test(v),
+  },
+  {
+    type: "PASSWORD", label: "Password in a sentence", category: "credential",
+    // "the password is hunter2", "logged in with hunter2". The value must hold a digit or
+    // a symbol other than "-", "." or "_", so "password is incorrect", "logged in with
+    // Google" and "with ssh-key" stay. Emails, paths and versions are not passwords.
+    re: /(?<![\w-])(?:(?:pass(?:word|wd|code|phrase)?|pwd|pin)\s+(?:(?:is|was)(?:\s+(?:set|changed|reset)\s+to)?|(?:set|changed|reset)\s+to)|(?:log(?:ged)?|sign(?:ed)?)[ -]?in\s+(?:with|using)(?:\s+(?:the\s+)?password)?):?\s+["'“‘]?([^\s"'“”‘’,;]{3,63}[^\s"'“”‘’,;.!?:)])/gid,
+    group: 1,
+    skip: v =>
+      !/\d|[^\w.-]/.test(v) || /^[$<{%]/.test(v) || /^\*+$/.test(v) || SIGN_IN_METHODS.test(v) ||
+      /[@/\\]/.test(v) || /^v?\d+(?:\.\d+)+$/.test(v),
+  },
+  {
+    type: "COMPANY", label: "Company name", category: "personal",
+    // After a key such as "customer:", or anywhere it ends in a legal suffix like "Ltd".
+    re: new RegExp(String.raw`(?<=(?<![\p{L}\p{N}_-])(?:[Cc]ustomer|[Cc]lient|[Tt]enant|[Oo]rg|[Oo]rgani[sz]ation|[Cc]ompany|[Vv]endor|[Ee]mployer|[Pp]artner|[Mm]erchant|[Ss]upplier)(?:_?[Nn]ame)?["']?[ \t]{0,4}[:=][ \t]{0,4}["']?)${ORG}(?![\p{L}\p{N}'’-])|(?<![\p{L}\p{N}_-])(?:${ORG_WORD} ){1,4}(?:Inc|Incorporated|Ltd|Limited|LLC|LLP|PLC|GmbH|Pty Ltd|Pvt Ltd|Pvt\. Ltd|Private Limited|Corp|Corporation)(?![\p{L}\p{N}])\.?`, "gu"),
+    skip: v => NOT_COMPANIES.has(v.toLowerCase()),
+  },
+  {
+    type: "PERSON", label: "Person's name", category: "personal",
+    // After words that introduce a person ("approved by", "Signed-off-by:", "owner:",
+    // a greeting at the start of a line), or right before an email in angle brackets.
+    re: new RegExp(String.raw`(?<=(?<![\p{L}\p{N}_-])(?:(?:[Aa]pproved|[Rr]equested|[Rr]eported|[Rr]eviewed|[Cc]reated|[Aa]ssigned|[Ss]ubmitted|[Ss]igned|[Mm]erged|[Ee]scalated|[Rr]aised|[Oo]pened|[Cc]losed|[Rr]esolved|[Hh]anded over|[Ss]ent|[Pp]aged|[Cc]alled|[Ee]mailed|[Ss]igned off) (?:by|to) |(?:Signed-off-by|Co-authored-by|Reviewed-by|Acked-by|Tested-by|Author|Committer): |(?:[Oo]wner|[Aa]uthor|[Aa]ssignee|[Rr]eporter|[Aa]pprover|[Rr]equester|[Cc]ontact|[Mm]anager|[Oo]n[-_ ]?call|full_?name|display_?name|user_?name|customer_?name)["']?[ \t]{0,4}[:=][ \t]{0,4}["']?|(?:^|\n)[ \t]*(?:Hi|Hello|Hey|Dear|Thanks|Regards|Cheers),? ))${NAME}(?![\p{L}\p{N}'’(-])|(?<![\p{L}\p{N}_-])${NAME}(?= <[^\s<>@]+@)`, "gu"),
+    skip: v => NOT_PEOPLE.has(firstWord(v)) || GROUP_WORDS.has(lastWord(v)),
   },
   {
     type: "CARD", label: "Payment card number", category: "personal",

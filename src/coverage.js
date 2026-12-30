@@ -27,7 +27,8 @@ export const SAMPLES = Object.freeze([
   { name: "Password flag", text: "docker login -u ci --password Hunter2Pass", secret: "Hunter2Pass", gap: false },
   { name: "Password hash", text: "admin:$2b$12$KIXQ8z3f9jR1mVq0aYp7.eG5nH2oL4wT6uS8bD0cF1gJ3kM5pQ7rS", secret: "$2b$12$KIXQ8z3f9jR1mVq0aYp7.eG5nH2oL4wT6uS8bD0cF1gJ3kM5pQ7rS", gap: false },
   { name: "Payment card", text: "card 4111 1111 1111 1111 declined", secret: "4111 1111 1111 1111", gap: false },
-  { name: "Person's name", text: "approved by Priya Sharma", secret: "Priya Sharma", gap: true },
-  { name: "Company name", text: "customer: Northwind Traders", secret: "Northwind Traders", gap: true },
-  { name: "Password in plain prose", text: "I logged in with hunter2 again", secret: "hunter2", gap: true },
+  { name: "Person's name", text: "approved by Priya Sharma", secret: "Priya Sharma", gap: false },
+  { name: "Company name", text: "customer: Northwind Traders", secret: "Northwind Traders", gap: false },
+  { name: "Password in plain prose", text: "I logged in with hunter2 again", secret: "hunter2", gap: false },
+  { name: "Name with nothing around it", text: "ask Priya before the rollout", secret: "Priya", gap: true },
 ]);

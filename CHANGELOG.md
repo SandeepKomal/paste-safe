@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 3.0.0
+- The first public release: a dark design with the tool as a raised terminal window, a guided three-step tool with Paste buttons and keyboard shortcuts, a shorter home page, hosting on Cloudflare Pages with full security headers, and a security review before launch
 - Two detection patterns, for JWTs and private keys, slowed down sharply on long repetitive text: a crafted 200 KB log could freeze detection for seconds, and a large file for much longer. Both now read the text once; every pattern is checked to stay fast, and a test keeps it that way
 - The film's byte-range function answers only GET and HEAD for its video files: other methods get 405 and other paths 404, instead of a slice of the home page
 - Unknown addresses show a "Page not found" page with a 404 status, instead of the home page with 200

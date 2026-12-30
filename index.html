@@ -277,7 +277,7 @@ connect <span class="demo__label">[IP_1]</span>:5432</pre>
           <p>MIT licensed and small enough to read in an evening. Or run your own copy with one command.</p>
           <a href="source.html">View the source</a>
         </div>
-        <pre class="proof__policy" aria-label="Part of the security policy every page sends"><code><span class="c"># sent with every page</span>
+        <pre class="proof__policy" tabindex="0" aria-label="Part of the security policy every page sends"><code><span class="c"># sent with every page</span>
 <span class="k">content-security-policy:</span> default-src 'self';
   connect-src <span class="v">'none'</span>; frame-ancestors <span class="v">'none'</span>
 <span class="c"># no fetch, no beacons, nothing from other sites</span></code></pre>
@@ -306,7 +306,7 @@ connect <span class="demo__label">[IP_1]</span>:5432</pre>
         <details>
           <summary>How do I check the code I'm running?</summary>
           <p>This tab runs <b id="verifyVersion">v2.1.0</b><span id="verifyCommit"></span>. Compare it with the <a href="changelog.html">changelog</a>, or run your own copy:</p>
-          <pre class="selfhost__code"><code>git clone https://github.com/SandeepKomal/paste-safe
+          <pre class="selfhost__code" tabindex="0"><code>git clone https://github.com/SandeepKomal/paste-safe
 cd paste-safe
 python3 -m http.server 8080</code></pre>
         </details>

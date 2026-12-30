@@ -1,7 +1,8 @@
 #!/bin/sh
 # Checks the deployed site the way visitors' browsers meet it: the security headers,
 # the service worker's own policy, byte ranges for the film, which Safari needs to
-# play it, and 404s for anything that is not a published page. With EXPECT_COMMIT
+# play it, the film's posters, pages free of scripts the host adds, and 404s for
+# anything that is not a published page. With EXPECT_COMMIT
 # set, it first waits for that commit to go live.
 set -eu
 
@@ -34,6 +35,17 @@ for cut in tall wide; do
     echo "$range" | grep -q "^content-range: bytes 0-1/" || fail "$cut.$ext Content-Range"
     echo "$range" | grep -q "^x-content-type-options: nosniff" || fail "$cut.$ext X-Content-Type-Options"
   done
+  headers "$site/assets/film/paste-safe-$cut.png" | grep -q "^content-type: image/png" || fail "$cut poster"
+done
+
+# Cloudflare can insert its own scripts into pages, such as Web Analytics or bot
+# detection. The CSP blocks them, but each shows up as a request to another site in
+# the header's counter, so the pages as served must carry only the site's own scripts.
+for page in / /privacy.html /security.html; do
+  html=$(curl -fsS "$site$page")
+  if echo "$html" | grep -qiE '<script>|<script [^>]*src="(https?:)?//|cloudflareinsights|challenge-platform'; then
+    fail "$page carries a script the site did not ship"
+  fi
 done
 
 # Unknown addresses get the 404 page, and nothing outside the published files is served.

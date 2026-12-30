@@ -27,9 +27,9 @@ export async function onRequest({ request, env }) {
   }
   const asset = await env.ASSETS.fetch(request.url);
   if (!asset.ok) return asset;
-  // Only the film's own video files are served in ranges. Any other path under this
-  // folder gets a plain 404 rather than a slice of whatever page Pages falls back to.
-  if (!asset.headers.get("Content-Type")?.startsWith("video/")) return new Response(null, { status: 404 });
+  // Only the film's own files are served: its videos and their poster images. Any other
+  // path under this folder gets a plain 404 rather than whatever page Pages falls back to.
+  if (!/^(?:video|image)\//.test(asset.headers.get("Content-Type") ?? "")) return new Response(null, { status: 404 });
   const body = await asset.arrayBuffer();
   const size = body.byteLength;
   const headers = new Headers(asset.headers);

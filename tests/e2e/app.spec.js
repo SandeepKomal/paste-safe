@@ -515,7 +515,7 @@ test("the page links are in the header, behind a menu button on narrow screens",
   await expect(links.first()).toBeHidden();
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(links).toHaveText(["How it works", "Security", "FAQ", "Privacy", "Sandeep Komal"]);
+  await expect(links).toHaveText(["How it works", "Security", "FAQ", "Privacy"]);
   // Phones have no room for the version pill in the header, so the menu shows it.
   await expect(page.locator("#buildMenu")).toHaveText(/^v\d+\.\d+\.\d+/);
   await expect(page.locator("#buildMenu")).toBeVisible({ visible: (viewport?.width ?? 1280) <= 640 });
@@ -535,7 +535,7 @@ test("the logo is in the header and the footer", async ({ page }) => {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(e => /** @type {HTMLImageElement} */ (e).naturalWidth)).toBeGreaterThan(0);
   }
-  await expect(page.locator(".footer")).toContainText("© 2026 Paste-Safe · Sandeep Komal Pothu");
+  await expect(page.locator(".footer")).toContainText("© 2026 Paste-Safe · Built by Sandeep Komal Pothu");
 });
 
 test("the hero shows live counts", async ({ page }) => {

@@ -4,7 +4,7 @@ import { watchProblems } from "./problems.js";
 // Every page in every browser project: no sideways scrolling, nothing past the right
 // edge unless a scroller clips it, and a full-page screenshot that CI keeps as the
 // visual audit. Reduced motion keeps the fade-ins from leaving sections blank.
-const PAGES = ["/", "/privacy.html", "/terms.html", "/security.html", "/changelog.html", "/source.html"];
+const PAGES = ["/", "/privacy.html", "/terms.html", "/security.html", "/changelog.html", "/source.html", "/404.html"];
 
 for (const path of PAGES) {
   test(`${path} renders within the screen`, async ({ page }, info) => {

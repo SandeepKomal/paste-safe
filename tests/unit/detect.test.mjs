@@ -298,3 +298,25 @@ test("an answer is told apart from a new log by the labels it names", () => {
   assert.equal(mentionsLabels("[IP_2] is new", labels), false);
   assert.equal(mentionsLabels("anything", []), false);
 });
+
+// Every pattern runs on whatever a visitor pastes, so none may slow down sharply on
+// long, repetitive input. These strings made the old JWT and private-key patterns
+// take seconds; each must now finish quickly and still find real values.
+test("patterns stay fast on long repetitive input", () => {
+  const attacks = [
+    "-END PRIVATE KEY-----BEGIN PRIVATE KEY-----E".repeat(5000) + "-END PRIVATE KEY-----",
+    "eyJyyyyyyy-".repeat(20000) + "J-00ey0e",
+    "a".repeat(200000), "aA1-_.".repeat(40000), "a:".repeat(100000), "Ab+/".repeat(50000),
+  ];
+  for (const text of attacks) {
+    const start = performance.now();
+    detect(text);
+    const ms = performance.now() - start;
+    assert.ok(ms < 1500, `${text.slice(0, 20)}… took ${Math.round(ms)} ms`);
+  }
+  const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
+  const key = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----";
+  for (const [text, type] of [[`token=${jwt}`, "JWT"], [`Bearer ${jwt}`, "JWT"], [`-----BEGIN PRIVATE KEY-----\n${key}`, "PRIVATE_KEY"]]) {
+    assert.ok(detect(text).findings.some(f => f.type === type), `${type} not found in ${text.slice(0, 30)}…`);
+  }
+});

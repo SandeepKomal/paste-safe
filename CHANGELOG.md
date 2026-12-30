@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Two detection patterns, for JWTs and private keys, slowed down sharply on long repetitive text: a crafted 200 KB log could freeze detection for seconds, and a large file for much longer. Both now read the text once; every pattern is checked to stay fast, and a test keeps it that way
+- The film's byte-range function answers only GET and HEAD for its video files: other methods get 405 and other paths 404, instead of a slice of the home page
+- Unknown addresses show a "Page not found" page with a 404 status, instead of the home page with 200
+- Small grey text (window titles, hints, upcoming steps) is lighter, to meet the WCAG contrast minimum, and code blocks that scroll can be reached from the keyboard
+- The lint tools' minimatch is updated past a denial-of-service advisory. None of it ships to visitors
 - The header no longer shows the author's name; the footer on every page reads "Built by Sandeep Komal Pothu"
 - The home page says each thing once and is a quarter shorter: no badge, labels above headings or two-tone section headlines, no stat tiles that repeated the header's request count, and no closing banner below the questions. The footer is one row of links on every page
 - On phones, "Paste a log" stops with the Paste button fully on screen again, not at the bottom edge

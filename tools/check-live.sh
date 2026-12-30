@@ -1,7 +1,8 @@
 #!/bin/sh
 # Checks the deployed site the way visitors' browsers meet it: the security headers,
-# the service worker's own policy, and byte ranges for the film, which Safari needs
-# to play it. With EXPECT_COMMIT set, it first waits for that commit to go live.
+# the service worker's own policy, byte ranges for the film, which Safari needs to
+# play it, and 404s for anything that is not a published page. With EXPECT_COMMIT
+# set, it first waits for that commit to go live.
 set -eu
 
 site=${SITE:-https://paste-safe.pages.dev}
@@ -34,6 +35,13 @@ for cut in tall wide; do
     echo "$range" | grep -q "^x-content-type-options: nosniff" || fail "$cut.$ext X-Content-Type-Options"
   done
 done
+
+# Unknown addresses get the 404 page, and nothing outside the published files is served.
+status() { curl -sS -o /dev/null -w "%{http_code}" "$@"; }
+for path in /no-such-page /.git/config /package.json /tests/ /assets/film/no-such-file; do
+  [ "$(status "$site$path")" = 404 ] || fail "$path did not get 404"
+done
+[ "$(status -X POST "$site/assets/film/paste-safe-tall.mp4")" = 405 ] || fail "film POST did not get 405"
 
 [ "$failed" -eq 0 ] && echo "Live site checks passed: $site"
 exit "$failed"

@@ -118,8 +118,6 @@ code { font-family: var(--font-mono); font-size: .88em; }
 .nav { display: flex; gap: 26px; margin-left: auto; }
 .nav a { color: var(--ink-soft); font-size: .8125rem; letter-spacing: -.005em; }
 .nav a:hover { color: var(--violet-ink); text-decoration: none; }
-.nav .nav__author { color: var(--ink); font-weight: 600; }
-.nav .nav__author:hover { color: var(--violet-ink); }
 .github {
   display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 11px; border-radius: 99px;
   background: var(--ink); color: var(--bg); font-size: .8125rem; font-weight: 600; letter-spacing: -.005em; text-decoration: none; white-space: nowrap;
@@ -617,6 +615,9 @@ tr.is-shown .ph { text-decoration: line-through; color: var(--faint); }
 .footer a { color: var(--muted); text-decoration: none; }
 .footer a:hover { color: var(--ink); }
 .footer__legal { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--rule); font-size: .75rem; }
+/* The author's name is the one link in the legal line, so it reads as a link. */
+.footer__legal a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+.footer__legal a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .noscript { padding: 16px; text-align: center; }
 
 /* Motion */

@@ -5,7 +5,7 @@
 # set, it first waits for that commit to go live.
 set -eu
 
-site=${SITE:-https://paste-safe.pages.dev}
+site=${SITE:-https://pastesafe.in}
 failed=0
 fail() { echo "FAIL: $1" >&2; failed=1; }
 headers() { curl -fsS -o /dev/null -D - "$@" | tr -d '\r' | tr 'A-Z' 'a-z'; }

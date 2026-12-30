@@ -13,7 +13,7 @@ fi
 
 rm -rf _site
 mkdir _site
-cp -r index.html privacy.html terms.html security.html changelog.html source.html 404.html \
+cp -r index.html privacy.html terms.html security.html changelog.html source.html 404.html robots.txt sitemap.xml \
   sw.js manifest.webmanifest _headers css src assets _site/
 
 sed -i "s/export const COMMIT = \"dev\";/export const COMMIT = \"$sha\";/" _site/src/version.js

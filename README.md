@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://paste-safe.pages.dev/"><img alt="Try it online" src="https://img.shields.io/badge/try_it-online-5039ee?style=flat-square"></a>
+  <a href="https://pastesafe.in/"><img alt="Try it online" src="https://img.shields.io/badge/try_it-online-5039ee?style=flat-square"></a>
   <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/ci.yml?branch=main&label=CI&style=flat-square"></a>
   <a href="https://github.com/SandeepKomal/paste-safe/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://img.shields.io/github/actions/workflow/status/SandeepKomal/paste-safe/codeql.yml?branch=main&label=CodeQL&style=flat-square"></a>
   <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/github/package-json/v/SandeepKomal/paste-safe?style=flat-square&color=3f2bd6"></a>
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://paste-safe.pages.dev/">Open Paste-Safe</a></b> · free, no sign-up, nothing to install
+  <b><a href="https://pastesafe.in/">Open Paste-Safe</a></b> · free, no sign-up, nothing to install
 </p>
 
 ![Paste-Safe home page: "Paste logs into AI. Keep the secrets." above the film](docs/screenshots/hero.jpg)
@@ -130,7 +130,7 @@ Everything runs in your browser. There is no backend, no analytics and no accoun
 
 The build is hardened as well: every GitHub Action is pinned to a commit, checkouts don't keep the token, CodeQL runs the extended security queries, and the tests fail on any request to another site.
 
-Read the [privacy notice](https://paste-safe.pages.dev/privacy.html), the [terms](https://paste-safe.pages.dev/terms.html) and, for India's DPDP Act, the [compliance checklist](docs/DPDP-COMPLIANCE.md). To report a vulnerability privately, see [SECURITY.md](SECURITY.md).
+Read the [privacy notice](https://pastesafe.in/privacy.html), the [terms](https://pastesafe.in/terms.html) and, for India's DPDP Act, the [compliance checklist](docs/DPDP-COMPLIANCE.md). To report a vulnerability privately, see [SECURITY.md](SECURITY.md).
 
 ## Install it or use it offline
 

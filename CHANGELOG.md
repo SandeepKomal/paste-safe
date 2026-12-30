@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Paste-Safe now lives at pastesafe.in. Every page names it as its address for search engines, and a sitemap and robots.txt list the pages. Settings saved in the browser belong to the address they were saved on, so a word list kept on paste-safe.pages.dev needs exporting there and importing on pastesafe.in
+- The privacy notice (version 1.3) names pastesafe.in and says Cloudflare, not GitHub, serves the files
+
 ## 3.0.0
 - The first public release: a dark design with the tool as a raised terminal window, a guided three-step tool with Paste buttons and keyboard shortcuts, a shorter home page, hosting on Cloudflare Pages with full security headers, and a security review before launch
 - Two detection patterns, for JWTs and private keys, slowed down sharply on long repetitive text: a crafted 200 KB log could freeze detection for seconds, and a large file for much longer. Both now read the text once; every pattern is checked to stay fast, and a test keeps it that way

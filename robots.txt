@@ -1,0 +1,5 @@
+# Every page is public. The sitemap lists the pages worth showing in search.
+User-agent: *
+Allow: /
+
+Sitemap: https://pastesafe.in/sitemap.xml

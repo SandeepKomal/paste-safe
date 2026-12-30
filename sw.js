@@ -12,6 +12,8 @@ const FILES = [
   "changelog.html",
   "source.html",
   "404.html",
+  "robots.txt",
+  "sitemap.xml",
   "manifest.webmanifest",
   "css/style.css",
   "assets/logo-dark.svg",

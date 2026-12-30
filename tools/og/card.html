@@ -2,54 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Paste-Safe sharing card</title>
-<!-- The picture shown when pastesafe.in is shared. tools/og.mjs renders it to
-     assets/og.png at 1200 by 630. It uses the site's own colours and logo. -->
+<title>Paste-Safe sharing image</title>
+<!-- The square picture chat apps show beside a shared pastesafe.in link, the way
+     they show a site's logo. tools/og.mjs renders it to assets/og.png at 600 by 600. -->
 <style>
-  * { box-sizing: border-box; margin: 0; }
-  html, body { width: 1200px; height: 630px; }
-  body {
-    background: #0b0b0e; color: #f5f5f7;
-    font-family: "Inter Display", "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
-    padding: 64px 72px; display: grid; grid-template-columns: 1fr 470px; gap: 56px; align-items: center;
-    position: relative;
-  }
-  .logo { position: absolute; top: 54px; left: 72px; height: 46px; }
-  .copy { padding-top: 36px; }
-  h1 { font-size: 68px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; }
-  h1 span { display: block; color: #9a9aa6; }
-  p { margin-top: 26px; font-size: 25px; line-height: 1.4; color: #c9c9d2; max-width: 560px; }
-  .foot { position: absolute; left: 72px; bottom: 54px; display: flex; gap: 22px; align-items: center; font-size: 21px; color: #9a9aa6; }
-  .foot b { color: #f5f5f7; font-weight: 600; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: #363641; }
-
-  .win { background: #1b1b21; border: 1px solid #363641; border-radius: 14px; overflow: hidden; margin-top: 36px; }
-  .bar { height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #24242c; }
-  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #363641; }
-  .bar em { margin-left: 10px; font-style: normal; font-size: 15px; color: #83838f; font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
-  pre { padding: 22px 22px 20px; font-family: ui-monospace, "DejaVu Sans Mono", Menlo, monospace; font-size: 17.5px; line-height: 1.95; color: #c9c9d2; white-space: pre; }
-  .k { color: #83838f; }
-  .l { background: #211c45; color: #b3a8ff; border: 1px solid #3b3285; border-radius: 6px; padding: 1px 7px; }
-  .status { display: flex; align-items: center; gap: 10px; border-top: 1px solid #24242c; padding: 14px 22px; font-size: 15px; color: #9a9aa6; font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
-  .live { width: 8px; height: 8px; border-radius: 50%; background: #3db8ff; }
-  .status b { color: #7fd0ff; font-weight: 600; }
+  * { margin: 0; }
+  html, body { width: 600px; height: 600px; }
+  body { background: #fff; display: grid; place-items: center; }
+  img { width: 560px; height: 560px; }
 </style>
 </head>
 <body>
-  <img class="logo" src="../../assets/logo-dark.svg" alt="Paste-Safe">
-  <div class="copy">
-    <h1>Paste logs into AI.<span>Keep the secrets.</span></h1>
-    <p>Keys, passwords, tokens and IPs become labels before you share. Your real values come back in the answer.</p>
-  </div>
-  <div class="win">
-    <div class="bar"><i></i><i></i><i></i><em>safe text</em></div>
-    <pre><span class="k">ERROR</span> db timeout <span class="l">[HOST_1]</span>
-<span class="k">user</span>=<span class="l">[EMAIL_1]</span>
-<span class="k">password</span>=<span class="l">[PASSWORD_1]</span>
-<span class="k">aws_key</span>=<span class="l">[AWS_KEY_1]</span>
-<span class="k">from</span> <span class="l">[IP_1]</span>:5432</pre>
-    <div class="status"><span class="live"></span><b>0</b> requests to other sites</div>
-  </div>
-  <div class="foot"><b>pastesafe.in</b><span class="dot"></span>Free and open source<span class="dot"></span>Runs in your browser</div>
+  <img src="../../assets/icon-512.png" alt="Paste-Safe">
 </body>
 </html>

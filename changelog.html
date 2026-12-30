@@ -34,9 +34,10 @@
       <h1>What's new</h1>
       <p class="doc__lede">Every change to Paste-Safe, newest first. The version running in your tab is shown in the header of the tool.</p>
       <div class="timeline">
-      <section class="release" id="vunreleased">
-        <h2>Coming next <span class="release__tag">In progress</span></h2>
+      <section class="release" id="v3-0-0">
+        <h2>Version 3.0.0 <span class="release__tag release__tag--latest">Latest</span></h2>
         <ul>
+          <li>The first public release: a dark design with the tool as a raised terminal window, a guided three-step tool with Paste buttons and keyboard shortcuts, a shorter home page, hosting on Cloudflare Pages with full security headers, and a security review before launch</li>
           <li>Two detection patterns, for JWTs and private keys, slowed down sharply on long repetitive text: a crafted 200 KB log could freeze detection for seconds, and a large file for much longer. Both now read the text once; every pattern is checked to stay fast, and a test keeps it that way</li>
           <li>The film's byte-range function answers only GET and HEAD for its video files: other methods get 405 and other paths 404, instead of a slice of the home page</li>
           <li>Unknown addresses show a "Page not found" page with a 404 status, instead of the home page with 200</li>
@@ -127,7 +128,7 @@
         </ul>
       </section>
       <section class="release" id="v2-1-0">
-        <h2>Version 2.1.0 <span class="release__tag release__tag--latest">Latest</span></h2>
+        <h2>Version 2.1.0</h2>
         <ul>
           <li>New white and grey design: one theme, system fonts, a centred hero and a cleaner workbench on desktop and phones</li>
           <li>The header shows the version (and, on the live site, the commit) next to the request counter</li>

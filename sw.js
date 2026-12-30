@@ -2,7 +2,7 @@
 // files are cached. Network first, so online visits always get the latest version.
 
 // tools/build-site.sh appends the deployed commit, so each deploy gets a fresh cache.
-const CACHE = "paste-safe-2.1.0";
+const CACHE = "paste-safe-3.0.0";
 const FILES = [
   "./",
   "index.html",

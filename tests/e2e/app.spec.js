@@ -536,6 +536,8 @@ test("the logo is in the header and the footer", async ({ page }) => {
     await expect.poll(() => img.evaluate(e => /** @type {HTMLImageElement} */ (e).naturalWidth)).toBeGreaterThan(0);
   }
   await expect(page.locator(".footer")).toContainText("© 2026 Paste-Safe · Built by Sandeep Komal Pothu");
+  await expect(page.locator(".footer__legal a")).toHaveAttribute("href", "https://github.com/SandeepKomal");
+  expect(await page.locator(".footer__legal a").evaluate(a => getComputedStyle(a).textDecorationLine)).toBe("underline");
 });
 
 test("the hero shows live counts", async ({ page }) => {

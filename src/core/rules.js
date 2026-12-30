@@ -39,7 +39,9 @@ const SYSTEM_USERS = new Set(["runner", "root", "ubuntu", "ec2-user", "admin", "
 export const RULES = Object.freeze([
   {
     type: "PRIVATE_KEY", label: "Private key", category: "credential",
-    re: /-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/g,
+    // The body may not contain another BEGIN line, so a log full of unclosed BEGIN
+    // lines is read once rather than once per line.
+    re: /-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----(?:(?!-----BEGIN )[\s\S])*?-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/g,
   },
   { type: "AWS_KEY", label: "AWS access key ID", category: "credential", re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
   {
@@ -116,7 +118,9 @@ export const RULES = Object.freeze([
   { type: "GOOGLE_KEY", label: "Google API key", category: "credential", re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
   {
     type: "JWT", label: "JWT token", category: "credential",
-    re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g,
+    // A token starts only where a run of token characters starts. Starting inside a
+    // run would rescan the same run from every "eyJ" in it.
+    re: /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g,
   },
   {
     type: "DB_PASSWORD", label: "Password in a connection URL", category: "credential",

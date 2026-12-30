@@ -22,7 +22,9 @@ test("byteRange refuses ranges past the end", () => {
 
 const file = Uint8Array.from({ length: 100 }, (_, i) => i);
 const env = { ASSETS: { fetch: async (/** @type {string} */ url) =>
-  url.endsWith("missing.mp4") ? new Response("not found", { status: 404 }) : new Response(file, { headers: { "Content-Type": "video/mp4" } }) } };
+  url.endsWith("missing.mp4") ? new Response("not found", { status: 404 })
+    : url.endsWith("page") ? new Response("<!doctype html>", { headers: { "Content-Type": "text/html" } })
+      : new Response(file, { headers: { "Content-Type": "video/mp4" } }) } };
 const call = (/** @type {Record<string, string>} */ headers, method = "GET", path = "tall.mp4") =>
   onRequest({ request: new Request(`https://example.test/assets/film/${path}`, { method, headers }), env });
 
@@ -51,6 +53,17 @@ test("a range past the end gets 416, HEAD gets no body, a missing file stays mis
   assert.equal(head.status, 206);
   assert.equal(head.body, null);
   assert.equal((await call({}, "GET", "missing.mp4")).status, 404);
+});
+
+test("only GET and HEAD are answered, and only for video files", async () => {
+  for (const method of ["POST", "PUT", "DELETE", "OPTIONS"]) {
+    const res = await call({}, method);
+    assert.equal(res.status, 405, method);
+    assert.equal(res.headers.get("Allow"), "GET, HEAD");
+  }
+  const page = await call({ Range: "bytes=0-9" }, "GET", "page");
+  assert.equal(page.status, 404);
+  assert.equal(page.body, null);
 });
 
 test("film responses carry the security headers _headers cannot add to a Function", async () => {

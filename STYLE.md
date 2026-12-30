@@ -7,11 +7,12 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 
 - One dark theme. The page is near-black `--bg`; sections sit on it with hairline
   `--rule` borders, and cards use `--surface`.
-- The hero: a badge, a two-line headline (the promise in ink, the second line in
+- The hero: a two-line headline (the promise in ink, the second line in
   grey), one sentence, the actions and one quiet line of facts, centred above the
   film. The film plays in place inside a raised window with a title bar, like the
   tool; nothing pins or grows it. On phones the window keeps only its frame.
-- The tool comes right after the film, under a short heading ("Try it now"). Every
+- The tool comes right after the film. Its window introduces itself, so it has no
+  visible section heading, only one for screen readers. Every
   "Paste a log" jumps straight to its Paste button. One primary action per screen. Primary buttons show their keyboard shortcut in a small key chip where there
   is a keyboard, and every box that holds text has a Clear button.
 - The tool is a raised terminal window: a title bar with three dots and a
@@ -28,16 +29,17 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   opens into the list; the AI's own text sits behind "Show the AI's answer", with a
   caption on each box, and an answer that uses no labels says so instead. Tools most people
   never need (open a file, the example, plain mode) live in a small More menu.
-- After the tool, in order, each under the same section heading, centred above its
-  panel (a violet eyebrow, a two-part headline, one sentence): "How it works" (one line of a log through the
-  three steps, as three panes of one panel), "Safe by design" (three numbers, the
-  source and the security policy), the questions (one centred column), and
-  one closing call to paste a log. Add to one of these before you add a section,
-  and do not explain the same thing twice.
+- After the tool, in order, each under one plain heading in ink, centred above its
+  panel: "How it works" (one line of a log through the three steps, as three panes
+  of one panel), "Check it yourself" (one sentence, the source and the security
+  policy) and "Questions" (one centred column). No eyebrows above headings, no
+  two-tone headlines after the hero, no stat tiles and no closing banner: the tool is
+  already on the page. Add to one of these before you add a section, and say each
+  thing once; the live request count belongs to the header and the hero's facts.
 - Long reference material (the full coverage list, how to check the build) goes
   into a question or onto its own page, not into a section of the home page.
-- The footer has the logo, three columns of links (Product, Trust, Code) and the
-  legal line, the same on every page.
+- The footer has the logo, one row of links and the legal line, the same on every
+  page. Links read as plain words, with no trailing chevrons.
 
 ## Colour
 
@@ -54,10 +56,9 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   - visor blue `--visor` (`#3db8ff`) marks only what is live or scanning, and stays
     small.
 - The three steps wear these colours wherever they appear (the stepper, the
-  numbers in "How it works", the three figures in "Safe by design"): pasting and
+  numbers in "How it works"): pasting and
   scanning in blue, hiding in violet, getting values back in pink. "Copy answer" is
-  the one pink button, with dark text. A section's eyebrow may take the accent of
-  what the section is about; headings and body text stay ink and grey.
+  the one pink button, with dark text. Headings and body text stay ink and grey.
 - On touch screens every text box uses 16px text: Safari on iPhone zooms the page
   into smaller text when a box is tapped. Pages fit phones down to 320px wide.
 - Text uses ink `#f5f5f7`, the greys, or an accent's `-ink` shade (light enough for
@@ -68,8 +69,8 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
 
 ## Shape and type
 
-- Raised windows are rounded at 20px, section panels and cards at 22px, the closing
-  call at 28px, buttons and pills fully round.
+- Raised windows are rounded at 20px, section panels and cards at 22px, buttons and
+  pills fully round.
 - The system font, and the system monospace for logs, labels and window titles.
   Sentence case for every label and heading. No uppercase labels.
 

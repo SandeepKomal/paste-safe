@@ -87,7 +87,6 @@ const el = {
   coverageFoot: req("#coverageFoot", HTMLElement),
   figRequests: req("#figRequests", HTMLElement),
   figRules: req("#figRules", HTMLElement),
-  trustRules: req("#trustRules", HTMLElement),
   actionbar: req("#actionbar", HTMLElement),
   actionHidden: req("#actionHidden", HTMLElement),
   actionCopy: req("#actionCopy", HTMLButtonElement),
@@ -677,7 +676,7 @@ if (COMMIT !== "dev") {
   el.verifyCommit.replaceChildren(" from commit ", h("a", { text: COMMIT, attrs: { href: `${REPO}/commit/${COMMIT}` } }));
 }
 
-el.figRules.textContent = el.trustRules.textContent = String(RULES.length);
+el.figRules.textContent = String(RULES.length);
 
 // The phone action bar shows while the tool is on screen but its own Copy button is not.
 const onScreen = new Map();

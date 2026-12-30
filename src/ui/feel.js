@@ -13,7 +13,7 @@ export const buzz = () => navigator.vibrate?.(8);
  * click follows the release in the same task, so the guard is gone by the next one
  * and can never eat a later, real click.
  */
-export function eatClick(/** @type {Element} */ el) {
+function eatClick(/** @type {Element} */ el) {
   const eat = (/** @type {Event} */ e) => e.preventDefault();
   el.addEventListener("click", eat, true);
   setTimeout(() => el.removeEventListener("click", eat, true));

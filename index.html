@@ -56,12 +56,11 @@
     <section class="hero" aria-labelledby="heroTitle">
       <div class="film__stage">
         <div class="hero__copy">
-          <p class="hero__badge"><span class="hero__dot" aria-hidden="true"></span>Free and open source. Runs in your browser.</p>
           <h1 id="heroTitle">Paste logs into AI. <span>Keep the secrets.</span></h1>
           <p class="hero__lede">Keys, passwords, tokens, IPs and emails become labels before you share. The AI's answer comes back with your real values in it. Nothing leaves this tab.</p>
           <div class="hero__actions">
             <a class="btn btn--primary btn--lg" href="#tool" data-start>Paste a log</a>
-            <a class="btn btn--quiet btn--lg" href="#how">See how it works <span aria-hidden="true">›</span></a>
+            <a class="btn btn--quiet btn--lg" href="#how">How it works</a>
           </div>
           <p class="hero__facts"><b id="figRequests">0</b> requests to other sites <span aria-hidden="true">·</span> <b id="figRules">53</b> kinds of secret <span aria-hidden="true">·</span> MIT licence</p>
         </div>
@@ -84,12 +83,9 @@
     </section>
 
     <section class="tool" id="tool" data-stage="paste" aria-labelledby="toolTitle">
-      <header class="section-head">
-        <p class="eyebrow">Try it now</p>
-        <h2 id="toolTitle">Paste your log. <span>Nothing leaves this tab.</span></h2>
-      </header>
+      <h2 class="visually-hidden" id="toolTitle">The tool</h2>
       <div class="card wizard">
-        <p class="chrome" aria-hidden="true"><span class="chrome__dots"><i></i><i></i><i></i></span><span class="chrome__title">paste-safe · runs in this tab</span></p>
+        <p class="chrome" aria-hidden="true"><span class="chrome__dots"><i></i><i></i><i></i></span><span class="chrome__title">paste-safe</span></p>
         <div class="wizard__bar">
           <p class="visually-hidden" id="stepCount" aria-live="polite">Step 1 of 3</p>
           <ol class="stepper" aria-hidden="true">
@@ -247,25 +243,23 @@ connect <span class="demo__label">[IP_1]</span>:5432</pre>
 
     <section class="how" id="how" aria-labelledby="howTitle">
       <header class="section-head" data-reveal>
-        <p class="eyebrow eyebrow--pink">How it works</p>
-        <h2 id="howTitle">Three steps. <span>Your secrets never reach the AI.</span></h2>
-        <p class="section-head__lede">One line of a log, on its way through Paste-Safe.</p>
+        <h2 id="howTitle">How it works</h2>
       </header>
       <ol class="flow" data-reveal>
         <li class="flow__step">
-          <p class="flow__num">01 · Paste</p>
+          <p class="flow__num">1 · Paste</p>
           <h3>Your log goes in</h3>
           <p>Every value that looks secret is found as you paste.</p>
           <code class="flow__line">password=<span class="flow__raw">Tr0ub4dor&amp;3</span></code>
         </li>
         <li class="flow__step">
-          <p class="flow__num">02 · Ask</p>
+          <p class="flow__num">2 · Ask</p>
           <h3>The AI sees a label</h3>
           <p>Copy the safe text into ChatGPT, Claude or Gemini.</p>
           <code class="flow__line">password=<span class="flow__label">[PASSWORD_1]</span></code>
         </li>
         <li class="flow__step">
-          <p class="flow__num">03 · Restore</p>
+          <p class="flow__num">3 · Restore</p>
           <h3>Your values come back</h3>
           <p>Paste the answer here and each label turns back into its value.</p>
           <code class="flow__line">rotate <span class="flow__back">Tr0ub4dor&amp;3</span> today</code>
@@ -275,20 +269,14 @@ connect <span class="demo__label">[IP_1]</span>:5432</pre>
 
     <section class="trust" id="trust" aria-labelledby="trustTitle">
       <header class="section-head" data-reveal>
-        <p class="eyebrow eyebrow--visor">Safe by design</p>
-        <h2 id="trustTitle">Don't trust us. <span>Check it.</span></h2>
+        <h2 id="trustTitle">Check it yourself</h2>
         <p class="section-head__lede">Your browser itself stops this page from sending your text anywhere, even if the code tried.</p>
       </header>
-      <ul class="proof" data-reveal>
-        <li class="proof__stat"><b>0</b><span>requests to other sites. The header counts them live.</span></li>
-        <li class="proof__stat"><b>0</b><span>bytes of your log stored. Close the tab and it's gone.</span></li>
-        <li class="proof__stat"><b id="trustRules">53</b><span>kinds of secret found, from cloud keys to emails.</span></li>
-      </ul>
       <div class="proof__row" data-reveal>
         <div class="proof__card">
           <h3>Read the code</h3>
           <p>MIT licensed and small enough to read in an evening. Or run your own copy with one command.</p>
-          <a href="source.html">View the source <span aria-hidden="true">›</span></a>
+          <a href="source.html">View the source</a>
         </div>
         <pre class="proof__policy" aria-label="Part of the security policy every page sends"><code><span class="c"># sent with every page</span>
 <span class="k">content-security-policy:</span> default-src 'self';
@@ -299,8 +287,7 @@ connect <span class="demo__label">[IP_1]</span>:5432</pre>
 
     <section class="faq" id="faq" aria-labelledby="faqTitle">
       <header class="section-head">
-        <p class="eyebrow">Questions</p>
-        <h2 id="faqTitle">Short answers.</h2>
+        <h2 id="faqTitle">Questions</h2>
       </header>
       <div class="faq__list">
         <details>
@@ -327,11 +314,6 @@ python3 -m http.server 8080</code></pre>
       </div>
     </section>
 
-    <section class="cta" aria-labelledby="ctaTitle">
-      <h2 id="ctaTitle">Paste your next log safely.</h2>
-      <p>Free, open source and nothing to install.</p>
-      <a class="btn btn--light btn--lg" href="#tool" data-start>Paste a log</a>
-    </section>
   </main>
 
   <footer class="footer">
@@ -340,12 +322,8 @@ python3 -m http.server 8080</code></pre>
         <img src="assets/logo-dark.svg" alt="Paste-Safe" width="134" height="32" loading="lazy">
         <p>Hide secrets in logs before you paste them into AI.</p>
       </div>
-      <nav class="footer__cols" aria-label="More about Paste-Safe">
-        <div><p class="footer__title">Product</p><a href="./#how">How it works</a><a href="./#faq">Questions</a><a href="changelog.html">Changelog</a></div>
-        <div><p class="footer__title">Trust</p><a href="security.html">Security</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
-        <div><p class="footer__title">Code</p><a href="source.html">Source</a><a href="https://github.com/SandeepKomal/paste-safe">GitHub</a></div>
-      </nav>
-      <p class="footer__legal">© 2026 Paste-Safe · <a href="https://github.com/SandeepKomal">Sandeep Komal Pothu</a> · MIT License · Uses your device's own fonts</p>
+      <nav class="footer__links" aria-label="More about Paste-Safe"><a href="./#how">How it works</a><a href="./#faq">Questions</a><a href="security.html">Security</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="changelog.html">Changelog</a><a href="source.html">Source</a><a href="https://github.com/SandeepKomal/paste-safe">GitHub</a></nav>
+      <p class="footer__legal">© 2026 Paste-Safe · <a href="https://github.com/SandeepKomal">Sandeep Komal Pothu</a> · MIT License</p>
     </div>
   </footer>
 

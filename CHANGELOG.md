@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The home page says each thing once and is a quarter shorter: no badge, labels above headings or two-tone section headlines, no stat tiles that repeated the header's request count, and no closing banner below the questions. The footer is one row of links on every page
 - On phones, "Paste a log" stops with the Paste button fully on screen again, not at the bottom edge
 - "Paste a log" always lands on the tool: if the browser stops its smooth scroll short, the page jumps the rest of the way
 - On touch screens the text boxes use 16px text, so Safari on iPhone no longer zooms into the page when you tap one and leave it wider than the screen

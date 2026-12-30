@@ -855,7 +855,8 @@ test.describe("privacy and terms", () => {
     await page.goto("/");
     await page.locator('.footer a[href="changelog.html"]').click();
     await expect(page.locator("h1")).toHaveText("What's new");
-    await expect(page.locator(".release").first()).toContainText("In progress");
+    // The newest section is the upcoming one, or the latest release right after a release.
+    await expect(page.locator(".release").first()).toContainText(/In progress|Latest/);
     for (const [name, heading] of [["Security", "Security"], ["Source", "Source"], ["Terms", "Terms"], ["Privacy", "Privacy"], ["Changelog", "What's new"]]) {
       await page.locator(".nav--doc a", { hasText: name }).click();
       await expect(page.locator("h1")).toHaveText(heading);

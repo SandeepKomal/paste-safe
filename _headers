@@ -10,6 +10,24 @@
   Cross-Origin-Resource-Policy: same-origin
   Strict-Transport-Security: max-age=31536000
 
+# Pages carry no-transform, so Cloudflare does not insert its own scripts into them,
+# such as bot detection. The page's CSP would block those scripts, but each blocked
+# script still shows as a request to another site in the header's counter. The rest
+# of the value is what Pages sends by default.
+/
+/index.html
+/privacy
+/privacy.html
+/security
+/security.html
+/terms
+/terms.html
+/changelog
+/changelog.html
+/source
+/source.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 # The service worker fetches this site's own files to keep them offline, so its
 # policy allows that and nothing else. A new worker must reach visitors on their
 # next visit.

@@ -13,19 +13,20 @@
 # Pages carry no-transform, so Cloudflare does not insert its own scripts into them,
 # such as bot detection. The page's CSP would block those scripts, but each blocked
 # script still shows as a request to another site in the header's counter. The rest
-# of the value is what Pages sends by default.
+# of the value is what Pages sends by default. Each path needs its own header line:
+# Pages applies a header only to the path right above it. The .html addresses only
+# redirect here, so they are not listed.
 /
-/index.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /privacy
-/privacy.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /security
-/security.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /terms
-/terms.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /changelog
-/changelog.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /source
-/source.html
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 # The service worker fetches this site's own files to keep them offline, so its

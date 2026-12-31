@@ -148,6 +148,14 @@ test("the response headers repeat the pages' CSP and refuse framing", () => {
   }
   assert.match(headers, /^ {2}X-Frame-Options: DENY$/m);
   assert.match(headers, /^ {2}X-Content-Type-Options: nosniff$/m);
+  // Pages carry no-transform, which stops Cloudflare inserting its own scripts into them.
+  const pagesBlock = headers.slice(headers.indexOf("\n/\n"), headers.indexOf("\n/sw.js\n"));
+  for (const page of files.filter(f => f.endsWith(".html") && f !== "404.html")) {
+    const route = page === "index.html" ? "/" : `/${page.replace(/\.html$/, "")}`;
+    assert.match(pagesBlock, new RegExp(`^${route}$`, "m"), `_headers does not list ${route}`);
+    assert.match(pagesBlock, new RegExp(`^${route === "/" ? "/index" : route}\\.html$`, "m"), `_headers does not list ${route}.html`);
+  }
+  assert.match(pagesBlock, /^ {2}Cache-Control: public, max-age=0, must-revalidate, no-transform$/m);
   // The service worker swaps the pages' policy for one that only lets it fetch this site.
   const worker = headers.slice(headers.indexOf("\n/sw.js\n"));
   assert.match(worker, /^ {2}! Content-Security-Policy\n {2}Content-Security-Policy: default-src 'none'; connect-src 'self'$/m);
@@ -173,7 +181,9 @@ test("every page has a canonical address on pastesafe.in, and the sitemap lists 
   const pages = files.filter(f => f.endsWith(".html") && f !== "404.html");
   const canonical = pages.map(p => {
     const href = /<link rel="canonical" href="([^"]+)">/.exec(read(p))?.[1];
-    assert.equal(href, `https://pastesafe.in/${p === "index.html" ? "" : p}`, `${p} canonical`);
+    // Cloudflare Pages answers privacy.html with a redirect to /privacy, so the canonical
+    // address is the one it lands on.
+    assert.equal(href, `https://pastesafe.in/${p === "index.html" ? "" : p.replace(/\.html$/, "")}`, `${p} canonical`);
     return href;
   });
   const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);

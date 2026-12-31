@@ -26,6 +26,7 @@ home=$(headers "$site/")
 echo "$home" | grep -q "^content-security-policy: .*connect-src 'none'.*frame-ancestors 'none'" || fail "home page CSP"
 echo "$home" | grep -q "^x-frame-options: deny" || fail "home page X-Frame-Options"
 echo "$home" | grep -q "^x-content-type-options: nosniff" || fail "home page nosniff"
+echo "$home" | grep -q "^cache-control: .*no-transform" || fail "home page no-transform"
 headers "$site/sw.js" | grep -q "^content-security-policy: default-src 'none'; connect-src 'self'" || fail "service worker CSP"
 
 for cut in tall wide; do
@@ -41,8 +42,8 @@ done
 # Cloudflare can insert its own scripts into pages, such as Web Analytics or bot
 # detection. The CSP blocks them, but each shows up as a request to another site in
 # the header's counter, so the pages as served must carry only the site's own scripts.
-for page in / /privacy.html /security.html; do
-  html=$(curl -fsS "$site$page")
+for page in / /privacy /security; do
+  html=$(curl -fsSL "$site$page")
   if echo "$html" | grep -qiE '<script>|<script [^>]*src="(https?:)?//|cloudflareinsights|challenge-platform'; then
     fail "$page carries a script the site did not ship"
   fi

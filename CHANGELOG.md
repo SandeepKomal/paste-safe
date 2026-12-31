@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Pages are sent with `Cache-Control: no-transform`, so Cloudflare no longer adds its bot-detection script to them and the header's counter of requests to other sites stays at 0. The page's security policy already blocked that script from running
+- Each page's canonical address and the sitemap use the address Cloudflare Pages serves, such as /privacy, rather than privacy.html, which redirects there
 - People's names, company names and passwords written in a sentence are now hidden when the words around them say what they are: "approved by Priya Sharma", "customer: Northwind Traders", "Infosys Pvt Ltd", "I logged in with hunter2". Bots, teams and sign-in methods in the same places, such as "approved by Jenkins" or "logged in with Google", are left alone. A name with nothing around it still needs the word list
 - Shared links show the Paste-Safe logo as a small square beside the title, as most sites do, in place of a large card in the old light design. `node tools/og.mjs` makes it from `tools/og/card.html`
 - The film's poster images load again. Since 3.0.0 the film's server function answered only for the videos and returned 404 for the posters beside them

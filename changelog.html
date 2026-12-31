@@ -35,9 +35,10 @@
       <h1>What's new</h1>
       <p class="doc__lede">Every change to Paste-Safe, newest first. The version running in your tab is shown in the header of the tool.</p>
       <div class="timeline">
-      <section class="release" id="vunreleased">
-        <h2>Coming next <span class="release__tag">In progress</span></h2>
+      <section class="release" id="v3-1-0">
+        <h2>Version 3.1.0 <span class="release__tag release__tag--latest">Latest</span></h2>
         <ul>
+          <li>Names of people and companies, and passwords written in a sentence, are now hidden from the words around them, and Paste-Safe moves to pastesafe.in with pages that arrive exactly as published</li>
           <li>The Security page explains why browser extensions and a compromised browser can see what is pasted, and lists steps to keep a browser safe to paste into: private windows, few extensions, updates, clearing the clipboard and trusted devices</li>
           <li>Pages are sent with <code>Cache-Control: no-transform</code>, so Cloudflare no longer adds its bot-detection script to them and the header's counter of requests to other sites stays at 0. The page's security policy already blocked that script from running</li>
           <li>Each page's canonical address and the sitemap use the address Cloudflare Pages serves, such as /privacy, rather than privacy.html, which redirects there</li>
@@ -50,7 +51,7 @@
         </ul>
       </section>
       <section class="release" id="v3-0-0">
-        <h2>Version 3.0.0 <span class="release__tag release__tag--latest">Latest</span></h2>
+        <h2>Version 3.0.0</h2>
         <ul>
           <li>The first public release: a dark design with the tool as a raised terminal window, a guided three-step tool with Paste buttons and keyboard shortcuts, a shorter home page, hosting on Cloudflare Pages with full security headers, and a security review before launch</li>
           <li>Two detection patterns, for JWTs and private keys, slowed down sharply on long repetitive text: a crafted 200 KB log could freeze detection for seconds, and a large file for much longer. Both now read the text once; every pattern is checked to stay fast, and a test keeps it that way</li>

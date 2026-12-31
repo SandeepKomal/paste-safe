@@ -19,7 +19,7 @@
   <a href="#privacy-and-security"><img alt="0 requests to other sites" src="https://img.shields.io/badge/requests_to_other_sites-0-3db8ff?style=flat-square"></a>
   <a href="#privacy-and-security"><img alt="No backend" src="https://img.shields.io/badge/backend-none-3db8ff?style=flat-square"></a>
   <a href="package.json"><img alt="Runtime dependencies: 0" src="https://img.shields.io/badge/runtime_dependencies-0-3db8ff?style=flat-square"></a>
-  <a href="#what-gets-hidden"><img alt="53 detectors" src="https://img.shields.io/badge/detectors-53-f968cf?style=flat-square"></a>
+  <a href="#what-gets-hidden"><img alt="56 detectors" src="https://img.shields.io/badge/detectors-56-f968cf?style=flat-square"></a>
   <a href="docs/ACCURACY.md"><img alt="94.5% hidden in benchmark" src="https://img.shields.io/badge/benchmark-94.5%25_hidden-f968cf?style=flat-square"></a>
   <a href="#install-it-or-use-it-offline"><img alt="Works offline" src="https://img.shields.io/badge/works-offline-f968cf?style=flat-square"></a>
 </p>
@@ -53,7 +53,7 @@ Paste-Safe sits in between. It swaps each secret for a stable label such as `[AW
 
 <p align="center"><img src="docs/diagrams/flow.svg" alt="How it works: 1. your log has password=Tr0ub4dor; 2. the safe text reads password=[SECRET_1]; any AI sees labels, never values; 3. its answer says rotate [SECRET_1]; 4. Paste-Safe puts the value back: rotate Tr0ub4dor. The label map is kept only in this tab." width="880"></p>
 
-1. **Detect.** 53 rules for known key and token formats, connection strings, auth headers, personal details and network addresses run in your browser, followed by a check for long random-looking strings. Large files are checked in a background worker so the page stays responsive.
+1. **Detect.** 56 rules for known key and token formats, connection strings, auth headers, personal details and network addresses run in your browser, followed by a check for long random-looking strings. Large files are checked in a background worker so the page stays responsive.
 2. **Mask.** Each distinct value gets one label, used everywhere it appears, so the AI can still tell that two log lines mention the same host.
 3. **Restore.** Labels in the reply are matched even when the AI changes them slightly (`IP_1`, `[ip-1]`, `[IP 1]`). Anything that still looks like a label afterwards is flagged, so you never act on a half-restored answer.
 
@@ -103,6 +103,7 @@ The page's "What does it catch?" question runs the real detector on made-up samp
 - Auth headers and logins: bearer tokens, `Authorization: Basic`, Docker registry logins, session cookies, tokens in URLs (`?access_token=`, signed S3/GCS links)
 - Passwords in connection URLs and in settings like `DB_PASSWORD=`, `client_secret:`, `api_key=`
 - Personal details: emails, phone numbers, payment card numbers (Luhn-checked), usernames in paths like `/home/jane` or `C:\Users\jane`
+- Names where the words around them say what they are: people after "approved by", "assigned to", "owner:" or in a `Signed-off-by:` line; companies after "customer:" or "client:", or ending in Ltd, Inc, LLC, GmbH and similar; passwords in a sentence, like "the password is hunter2" or "logged in with hunter2"
 - Network details: IPv4 and IPv6 addresses, MAC addresses, internal/cloud hostnames
 - Your own words, such as client, company or server names (under Findings → Words, saved in your browser only). Lists can be imported and exported as a text file, so a team can share one without sharing any logs; lines starting with `#` are notes
 - Long random-looking strings that none of the above matched

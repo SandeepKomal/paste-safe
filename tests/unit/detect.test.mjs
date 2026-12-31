@@ -146,12 +146,43 @@ const ignored = {
   "CI runner path": "/home/runner/work/app/app/src/index.ts",
   "short port list": "ports 8080-8090, 9000",
   "URL with a harmless query": "https://example.com/search?q=timeout&page=2",
+  "a bot or tool where a person would be": "approved by Jenkins\nmerged by dependabot\nassigned to GitHub Actions",
+  "a team in a greeting": "Hi Team,\nthe build failed",
+  "capitalised words with no context": "Error: Connection refused by upstream at Load Balancer",
+  "a YAML step name": "- name: Build And Push",
+  "a placeholder customer": "customer: Default\ntenant: t-1234",
+  "a password sentence with no value": "password is incorrect\npassword was reset by the admin",
+  "signing in with a provider": "logged in with Google\nsigned in with SSO\nlogged in using MFA",
+  "signing in with a key, a path or a client version": "logged in with ssh-key\nlogged in with ~/.ssh/id_rsa\nlogged in with v2.3.1",
+  "a group where a person would be": "reported by Gulp Team\nreviewed by Platform Team",
   "flag with a variable": "deploy --token $DEPLOY_TOKEN --password=${PASS}",
   "flag with a masked value": "login --password=****",
   "shell positional arguments": "echo $1 $2 and $10",
   "single MD5 checksum": "md5 d41d8cd98f00b204e9800998ecf8427e",
   "ARN without an account": "arn:aws:s3:::my-bucket/logs",
 };
+test("names, company names and passwords are found from the words around them", () => {
+  const cases = [
+    ["approved by Priya Sharma", "PERSON", "Priya Sharma"],
+    ["assigned to José Álvarez", "PERSON", "José Álvarez"],
+    ["Signed-off-by: Jane Doe <jane@example.com>", "PERSON", "Jane Doe"],
+    ["owner: Ravi Kumar", "PERSON", "Ravi Kumar"],
+    ["Hi Priya,\nthe deploy is done", "PERSON", "Priya"],
+    ["customer: Northwind Traders", "COMPANY", "Northwind Traders"],
+    ["invoice for Infosys Pvt Ltd is overdue", "COMPANY", "Infosys Pvt Ltd"],
+    ["contract with Acme Corp. renewed", "COMPANY", "Acme Corp."],
+    ["I logged in with hunter2 again", "PASSWORD", "hunter2"],
+    ["the password is s3cret!", "PASSWORD", "s3cret"],
+    ["pin is 4821", "PASSWORD", "4821"],
+    ["password was changed to Pa$$w0rd yesterday", "PASSWORD", "Pa$$w0rd"],
+    ["author: Microsoft Corp", "COMPANY", "Microsoft Corp"],
+  ];
+  for (const [text, type, value] of cases) {
+    assert.deepEqual(found(text).find(([t]) => t === type), [type, value], text);
+    assert.ok(!safe(text).includes(value), `${value} leaked`);
+  }
+});
+
 for (const [name, text] of Object.entries(ignored)) {
   test(`leaves alone: ${name}`, () => {
     assert.deepEqual(found(text), []);
@@ -246,6 +277,9 @@ test("no rule slows down on hostile input (ReDoS guard)", () => {
     ("x".repeat(30) + ".").repeat(N / 31), "https://" + "u:".repeat(N / 2), "Bearer " + " ".repeat(N),
     "1.".repeat(N / 2), "key=".repeat(N / 4), "1 ".repeat(N / 2), "+1 ".repeat(N / 3), "a:".repeat(N / 2),
     ":".repeat(N), "?key=".repeat(N / 5), "/home/".repeat(N / 6), "0".repeat(N),
+    "Or&" + " ".repeat(N), "owner=".repeat(N / 6), "approved by ".repeat(N / 12), "Aaaa ".repeat(N / 5),
+    "Aa <".repeat(N / 4), "\nHi ".repeat(N / 4), "customer: ".repeat(N / 10), "password is ".repeat(N / 12),
+    "logged in with ".repeat(N / 15), "Acme ".repeat(N / 5) + "Ltd", "PWD\tIS\t" + "\t".repeat(N) + ",",
   ];
   for (const rule of [...wordRules(["a", "aa", "password"]), ...RULES, RANDOM_RULE]) {
     for (const text of hostile) {

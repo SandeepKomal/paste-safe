@@ -362,11 +362,12 @@ test("the coverage card runs the detector and lists known gaps", async ({ page }
   const rows = page.locator("#coverageList li");
   await expect(rows.first()).toBeAttached();
   await expect(page.locator("#coverageList li.is-caught", { hasText: "AWS access key" })).toContainText("[AWS_KEY_1]");
-  const name = page.locator("#coverageList li", { hasText: "Person's name" });
+  await expect(page.locator("#coverageList li.is-caught", { hasText: "Person's name" })).toContainText("[PERSON_1]");
+  const name = page.locator("#coverageList li", { hasText: "Name with nothing around it" });
   await expect(name).toHaveClass(/is-missed/);
   await expect(name).toContainText("Known gap");
   await openWords(page);
-  await page.locator("#words").fill("Priya Sharma");
+  await page.locator("#words").fill("Priya");
   await expect(name).toContainText("Caught by your words");
 });
 

@@ -75,9 +75,11 @@ digests, MD5 checksums, versions, timestamps and log lines that only mention the
 
 These are known limits, also listed on the site under "What this copy catches":
 
-- **People's names and company names.** Add them under Findings → Words; they are then
-  hidden every time.
-- **Secrets written in plain prose**, for example "the password is hunter2".
+- **Names with nothing around them.** Since 3.1, people's and company names are found
+  after words that say what they are ("approved by", "customer:", a legal suffix like
+  "Ltd"), and passwords in a sentence ("the password is hunter2"). A name on its own, as
+  in "ask Priya", is not. Add those under Findings → Words; they are then hidden every
+  time. The figures above predate these rules.
 - **Formats it has no rule for**, unless they look random enough for the catch-all.
 
 ## Recommended fixes

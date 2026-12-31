@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 3.1.0
+- Names of people and companies, and passwords written in a sentence, are now hidden from the words around them, and Paste-Safe moves to pastesafe.in with pages that arrive exactly as published
 - The Security page explains why browser extensions and a compromised browser can see what is pasted, and lists steps to keep a browser safe to paste into: private windows, few extensions, updates, clearing the clipboard and trusted devices
 - Pages are sent with `Cache-Control: no-transform`, so Cloudflare no longer adds its bot-detection script to them and the header's counter of requests to other sites stays at 0. The page's security policy already blocked that script from running
 - Each page's canonical address and the sitemap use the address Cloudflare Pages serves, such as /privacy, rather than privacy.html, which redirects there

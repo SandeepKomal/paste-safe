@@ -149,13 +149,11 @@ test("the response headers repeat the pages' CSP and refuse framing", () => {
   assert.match(headers, /^ {2}X-Frame-Options: DENY$/m);
   assert.match(headers, /^ {2}X-Content-Type-Options: nosniff$/m);
   // Pages carry no-transform, which stops Cloudflare inserting its own scripts into them.
-  const pagesBlock = headers.slice(headers.indexOf("\n/\n"), headers.indexOf("\n/sw.js\n"));
+  // Pages applies a header only to the path line right above it, so each page needs its own.
   for (const page of files.filter(f => f.endsWith(".html") && f !== "404.html")) {
     const route = page === "index.html" ? "/" : `/${page.replace(/\.html$/, "")}`;
-    assert.match(pagesBlock, new RegExp(`^${route}$`, "m"), `_headers does not list ${route}`);
-    assert.match(pagesBlock, new RegExp(`^${route === "/" ? "/index" : route}\\.html$`, "m"), `_headers does not list ${route}.html`);
+    assert.match(headers, new RegExp(`^${route}\\n {2}Cache-Control: public, max-age=0, must-revalidate, no-transform$`, "m"), `${route} does not send no-transform`);
   }
-  assert.match(pagesBlock, /^ {2}Cache-Control: public, max-age=0, must-revalidate, no-transform$/m);
   // The service worker swaps the pages' policy for one that only lets it fetch this site.
   const worker = headers.slice(headers.indexOf("\n/sw.js\n"));
   assert.match(worker, /^ {2}! Content-Security-Policy\n {2}Content-Security-Policy: default-src 'none'; connect-src 'self'$/m);

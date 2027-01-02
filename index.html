@@ -155,7 +155,7 @@ connect <span class="demo__label">[IP_1]</span>:5432</pre>
         <div class="wizard__step" data-step="copy">
           <div class="wizard__head">
             <h3 id="safeTitle">Your text is safe to share</h3>
-            <p class="hint">Each secret is swapped for a label. The AI sees the label, never the value. Tap a label to peek at it, or start typing to change the text.</p>
+            <p class="hint">Each secret is swapped for a label like [IP_1]. The AI only ever sees the labels, and you get the real values back in step 3.</p>
             <p class="hint" id="statPlain" hidden>This text is very large, so the labels are not highlighted.</p>
           </div>
           <div class="ledger" aria-labelledby="ledgerTitle">
@@ -195,26 +195,39 @@ connect <span class="demo__label">[IP_1]</span>:5432</pre>
             </div>
           </div>
           <div class="scan" id="scan"><pre class="sheet" id="safe" tabindex="0" aria-labelledby="safeTitle" data-empty="Your safe text appears here."></pre></div>
-          <div class="wizard__actions">
-            <button class="btn btn--primary btn--lg" id="copySafe" type="button"><span class="btn__label">Copy safe text <kbd class="btn__key" aria-hidden="true"><span data-mod>Ctrl</span> C</kbd></span><span class="btn__done" aria-hidden="true">Copied</span></button>
-            <p class="open-chat">then paste it into
-              <a class="chat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-              <a class="chat" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
-              <a class="chat" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
-            </p>
-          </div>
-          <p class="copy-note" id="copyNote" aria-live="polite"></p>
-          <label class="check"><input type="checkbox" id="withNote" checked> Add a note asking the AI to keep the labels</label>
-          <div class="wizard__nav">
+          <ol class="todo" aria-label="What to do now">
+            <li class="todo__step" id="todoCopy">
+              <p class="todo__title">Copy the safe text</p>
+              <div class="todo__do">
+                <button class="btn btn--primary btn--lg" id="copySafe" type="button"><span class="btn__label">Copy safe text <kbd class="btn__key" aria-hidden="true"><span data-mod>Ctrl</span> C</kbd></span><span class="btn__done" aria-hidden="true">Copied</span></button>
+              </div>
+              <p class="copy-note" id="copyNote" aria-live="polite"></p>
+            </li>
+            <li class="todo__step" id="todoAsk">
+              <p class="todo__title">Paste it into your AI chat and ask your question</p>
+              <p class="todo__do open-chat">
+                <a class="chat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+                <a class="chat" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
+                <a class="chat" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+              </p>
+            </li>
+            <li class="todo__step" id="todoBack">
+              <p class="todo__title">When the AI replies, copy its answer and come back here</p>
+              <div class="todo__do">
+                <button class="btn btn--lg" id="toRestore" type="button" data-goto="restore">I have the AI's answer →</button>
+              </div>
+            </li>
+          </ol>
+          <label class="check"><input type="checkbox" id="withNote" checked> Ask the AI to keep labels like [IP_1] as they are, so they can be put back (recommended)</label>
+          <div class="wizard__nav wizard__nav--start">
             <button class="btn btn--quiet" type="button" data-goto="paste">← Edit my text</button>
-            <button class="btn btn--lg" id="toRestore" type="button" data-goto="restore">I have the AI's answer →</button>
           </div>
         </div>
 
         <div class="wizard__step" data-step="restore" id="restoreCard">
           <div class="wizard__head">
             <h3 id="restoredTitle">Paste the AI's answer</h3>
-            <p class="hint" id="restoreNote">The labels turn back into your real values, here in this tab.</p>
+            <p class="hint" id="restoreNote">In your AI chat, copy its reply (most chats have a copy button under each answer), then press Paste. Your real values go back in, here in this tab.</p>
           </div>
           <p class="sheet__cap sheet__cap--raw">What the AI wrote</p>
           <div class="editor editor--plain is-empty" id="answerBox">

@@ -25,7 +25,12 @@ How Paste-Safe looks and moves. Every page shares `css/style.css`, and the token
   the AI's answer back), with the current one in violet and finished ones checked,
   so the idea of the tool never scrolls away; on phones only the current step keeps
   its name. It opens on a drop area that shows a two-line before and after, a Paste
-  button, "Type it instead" and an example. The findings are a one-line summary that
+  button, "Type it instead" and an example. The copy step ends in a numbered list of
+  what to do now (copy the safe text, paste it into an AI, come back with the answer),
+  as three cards side by side where there is room and stacked on phones. The card to
+  do now has a violet outline and number, cards still to come are dimmed (not under
+  more contrast), and done ones are ticked: copying ticks the first, leaving for an AI
+  chat ticks the second. The findings are a one-line summary that
   opens into the list; the AI's own text sits behind "Show the AI's answer", with a
   caption on each box, and an answer that uses no labels says so instead. Tools most people
   never need (open a file, the example, plain mode) live in a small More menu.

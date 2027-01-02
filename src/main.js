@@ -69,6 +69,7 @@ const el = {
   statPlain: req("#statPlain", HTMLElement),
   restoreNote: req("#restoreNote", HTMLElement),
   copySafe: req("#copySafe", HTMLButtonElement),
+  toRestore: req("#toRestore", HTMLButtonElement),
   copyNote: req("#copyNote", HTMLElement),
   copyRestored: req("#copyRestored", HTMLButtonElement),
   loadExample: req("#loadExample", HTMLButtonElement),
@@ -164,7 +165,11 @@ function paint() {
   const text = el.input.value;
   const { spans, findings } = state.detection;
   const segments = mask(text, spans, state.shown);
-  state.safeText = toText(segments);
+  const safeText = toText(segments);
+  // A copy of older safe text is no longer what the AI should see, so the list of what
+  // to do starts again from copying.
+  if (safeText !== state.safeText) el.tool.classList.remove("is-copied", "is-asked");
+  state.safeText = safeText;
 
   const current = new Set(spans.map(s => s.placeholder));
   for (const p of seenLabels) if (!current.has(p)) seenLabels.delete(p);
@@ -217,7 +222,7 @@ function paintAnswer() {
   const bare = !!el.answer.value && n === 0 && left === 0;
   el.restoredTitle.textContent = !el.answer.value ? "Paste the AI's answer"
     : bare ? "This answer has no labels to put back" : "Here's the answer with your real values";
-  el.restoreNote.textContent = !el.answer.value ? "The labels turn back into your real values, here in this tab."
+  el.restoreNote.textContent = !el.answer.value ? "In your AI chat, copy its reply (most chats have a copy button under each answer), then press Paste. Your real values go back in, here in this tab."
     : bare ? "It doesn't use any of your labels, so it reads the same as the AI wrote it. Copy it as it is."
     : `${n} label${n === 1 ? "" : "s"} put back.${left ? ` ${left} still look${left === 1 ? "s" : ""} like a label.` : ""}` +
       (offsite ? ` ${offsite} went into a link to a site your text never named. Check it before you open or run it.` : "");
@@ -276,7 +281,7 @@ function takeText(/** @type {string} */ text) {
   state.shown.clear();
   analyse();
   el.input.blur();
-  el.tool.classList.remove("is-copied");
+  el.tool.classList.remove("is-copied", "is-asked");
   go("copy");
   arrive();
 }
@@ -612,14 +617,24 @@ let noteReset;
 const safeToCopy = () => (el.withNote.checked ? withNote(state.safeText) : state.safeText);
 const copiedSafe = () => {
   const n = state.detection.findings.filter(f => !state.shown.has(f.value)).length;
-  const msg = `Copied, with ${n} secret${n === 1 ? "" : "s"} hidden. Paste it into your AI chat, then come back with its answer.`;
+  const msg = `Copied, with ${n} secret${n === 1 ? "" : "s"} hidden. Now paste it into your AI chat.`;
   el.copyNote.textContent = msg;
   clearTimeout(noteReset);
   noteReset = setTimeout(() => (el.copyNote.textContent = ""), 8000);
   if (step === "paste") go("copy");
+  el.tool.classList.remove("is-asked");
   el.tool.classList.add("is-copied");
+  el.toRestore.scrollIntoView({ behavior: smooth(), block: "nearest" });
   return msg;
 };
+// Once the safe text is copied, leaving for an AI chat (one of its links, another tab or
+// another app) ticks off step 2 of the list, so coming back lands on step 3.
+const asked = () => {
+  if (el.tool.classList.contains("is-copied") && el.tool.dataset.stage === "copy") el.tool.classList.add("is-asked");
+};
+for (const link of document.querySelectorAll("#todoAsk .chat")) link.addEventListener("click", asked);
+addEventListener("blur", asked);
+document.addEventListener("visibilitychange", () => { if (document.hidden) asked(); });
 wireCopy(el.copySafe, safeToCopy, el.safe, copiedSafe);
 wireCopy(el.actionCopy, safeToCopy, el.safe, copiedSafe);
 wireCopy(
@@ -636,7 +651,7 @@ el.clear.addEventListener("click", () => {
   state.shown.clear();
   setShowAnswer(false);
   setReview(false);
-  el.tool.classList.remove("is-copied");
+  el.tool.classList.remove("is-copied", "is-asked");
   analyse();
   go("paste");
   el.pasteInput.focus({ preventScroll: true });

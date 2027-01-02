@@ -282,6 +282,28 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .wizard__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .wizard__nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .wizard__nav--end { justify-content: flex-end; }
+.wizard__nav--start { justify-content: flex-start; }
+/* Step 2 as a numbered list of what to do: copy, paste into an AI, come back. Side by
+   side where there is room, stacked on phones. Step 1 shows a tick once it is done. */
+.todo { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: todo; }
+.todo__step { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface); counter-increment: todo; }
+.todo__title { display: flex; align-items: flex-start; gap: 10px; color: var(--ink); font-weight: 600; font-size: .9375rem; line-height: 1.35; }
+.todo__title::before {
+  content: counter(todo); flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -2px;
+  border: 1px solid var(--rule-strong); border-radius: 50%; color: var(--ink-soft); font-size: .8125rem; font-weight: 600;
+}
+.todo__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.todo__do .btn--lg { width: 100%; justify-content: center; }
+/* One card at a time is the thing to do now: copy, then ask the AI, then come back. It
+   gets a violet outline and number; cards still to come are dimmed, done ones ticked. */
+.todo__step { transition: border-color .2s var(--ease-out), opacity .2s var(--ease-out); }
+:is(.tool:not(.is-copied) #todoCopy, .tool.is-copied:not(.is-asked) #todoAsk, .tool.is-asked #todoBack) { border-color: var(--violet); }
+:is(.tool:not(.is-copied) #todoCopy, .tool.is-copied:not(.is-asked) #todoAsk, .tool.is-asked #todoBack) .todo__title::before { border-color: var(--violet); color: var(--ink); }
+@media not (prefers-contrast: more) {
+  :is(.tool:not(.is-copied) :is(#todoAsk, #todoBack), .tool.is-copied:not(.is-asked) #todoBack) { opacity: .6; }
+}
+:is(.tool.is-copied #todoCopy, .tool.is-asked #todoAsk) .todo__title::before { content: "✓"; border-color: transparent; background: var(--violet); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .todo__step { transition: none; } }
 /* Once the safe text is copied, the way on to step 3 becomes the main button. */
 .tool.is-copied #toRestore { background: var(--violet); border-color: transparent; color: #fff; }
 .tool.is-copied #toRestore:hover { background: var(--violet-ink); }

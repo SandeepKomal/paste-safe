@@ -141,12 +141,21 @@ test("copy puts the safe text on the clipboard and says what was copied", async 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.locator("#copySafe").click();
   await expect(page.locator("#copySafe")).toHaveAttribute("data-state", "done");
-  await expect(page.locator("#copyNote")).toHaveText("Copied, with 11 secrets hidden. Paste it into your AI chat, then come back with its answer.");
+  await expect(page.locator("#copyNote")).toHaveText("Copied, with 11 secrets hidden. Now paste it into your AI chat.");
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   expect(clip).toContain("[GITHUB_TOKEN_1]");
   expect(clip).not.toContain("ghp_");
-  // The way on to step 3 becomes the main button once the text is copied.
+  // The way on to step 3 becomes the main button once the text is copied, and is on screen.
   await expect(page.locator("#tool")).toHaveClass(/is-copied/);
+  await expect(page.locator("#toRestore")).toBeInViewport();
+  // Leaving for an AI chat ticks off step 2, so coming back lands on step 3.
+  await expect(page.locator("#tool")).not.toHaveClass(/is-asked/);
+  await page.evaluate(() => dispatchEvent(new Event("blur")));
+  await expect(page.locator("#tool")).toHaveClass(/is-asked/);
+  // Letting a value through changes the safe text, so the old copy no longer counts.
+  await page.locator("#review").click();
+  await page.locator("#ledger tbody tr", { hasText: "[IP_1]" }).locator(".switch").click();
+  await expect(page.locator("#tool")).not.toHaveClass(/is-copied|is-asked/);
   await page.locator("#toRestore").click();
   await expect(page.locator("#restoredTitle")).toHaveText("Here's the answer with your real values");
 });

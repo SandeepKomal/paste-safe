@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Step 2 ends in a numbered list of what to do now: copy the safe text, paste it into your AI chat, then come back with its answer. The item to do now is outlined in violet and the rest are dimmed: copying ticks off the first, and leaving for an AI chat ticks off the second, so coming back lands on the last.
+- Step 3 explains how to get the AI's answer, and the option to keep labels is described in plain words.
+
 ## 3.1.0
 - Names of people and companies, and passwords written in a sentence, are now hidden from the words around them, and Paste-Safe moves to pastesafe.in with pages that arrive exactly as published
 - The Security page explains why browser extensions and a compromised browser can see what is pasted, and lists steps to keep a browser safe to paste into: private windows, few extensions, updates, clearing the clipboard and trusted devices
